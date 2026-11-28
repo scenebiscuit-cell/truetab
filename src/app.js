@@ -249,11 +249,14 @@
 
   function card(r, out, q, topPick, n) {
     const b = r.best;
+    const itemById = new Map((r.restaurant.items || []).map((i) => [i.id, i]));
     const st = STATUS[r.status];
     const rating = r.restaurant.rating;
+    const photoOf = (l) => (itemById.get(l.baseItemId || l.itemId) || {}).photo;
     const lines = el("ul", { class: "lines", "aria-label": "Order" },
       b.order.lines.map((l) =>
         el("li", {},
+          photoOf(l) ? el("img", { class: "line-thumb", src: photoOf(l).src, alt: "", loading: "lazy", width: "48", height: "48" }) : null,
           el("span", {}, `${l.qty} × ${l.name}`),
           el("span", { class: "num" },
             l.deal ? el("span", { class: "was" }, money(l.deal.was * l.qty))
@@ -318,7 +321,22 @@
 
     const extra = b.order.portions - out.portions;
     const verdict = b.check ? VERDICT[b.check.verdict] : null;
+    const tags = el("div", { class: "tags" },
+      topPick ? el("span", { class: "tag tag-top" }, "Top pick") : null,
+      el("span", { class: `tag ${st.cls}` }, st.text),
+      b.bogo ? el("span", { class: "tag tag-bogo" }, "BOGO") : null,
+      verdict ? el("span", { class: `tag ${verdict[1]}` }, verdict[0]) : null);
+    // A restaurant photo, else a photo of a dish in this order. All are Nick's own (docs/DATA.md).
+    const photo = r.restaurant.photo || b.order.lines.map(photoOf).find(Boolean);
+    const top = photo
+      ? el("figure", { class: "card-photo" },
+        el("img", { src: photo.src, alt: photo.alt, loading: "lazy", width: "640", height: "360" }),
+        el("figcaption", {}, `Photo: ${photo.by}`), tags)
+      : el("div", { class: "card-photo no-photo" },
+        el("span", { class: "no-photo-cuisine" }, (r.restaurant.cuisines || []).join(" · ")),
+        el("span", { class: "no-photo-note" }, "Photo coming soon"), tags);
     return el("article", { class: "card" + (topPick ? " top-pick" : "") },
+      top,
       el("div", { class: "card-head" },
         el("div", {},
           el("h3", {}, r.restaurant.name),
@@ -327,12 +345,7 @@
             rating && typeof rating.stars === "number"
               ? ` · ${rating.stars.toFixed(1)} stars (${rating.count.toLocaleString()} ${rating.source} ratings)` : "",
             r.restaurant.address ? el("span", { class: "addr" }, r.restaurant.address) : null)
-        ),
-        el("div", { class: "tags" },
-          topPick ? el("span", { class: "tag tag-top" }, "Top pick") : null,
-          el("span", { class: `tag ${st.cls}` }, st.text),
-          b.bogo ? el("span", { class: "tag tag-bogo" }, "BOGO") : null,
-          verdict ? el("span", { class: `tag ${verdict[1]}` }, verdict[0]) : null)
+        )
       ),
       el("div", { class: "price-row" },
         el("span", { class: "price-label" }, "Estimated total"),

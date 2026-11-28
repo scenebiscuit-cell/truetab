@@ -1,34 +1,39 @@
 # TrueTab design
 
-TrueTab has its own look, **the guest check**: the green diner order pad a server writes your tab on. It is deliberately different from Nick's other sites (which use the Nick Lax 2026 Design System). Tokens live at the top of `src/styles.css`; the guest-check pieces are in its "Guest check look" section.
+TrueTab looks like a modern food-ordering app: bright, photo-first, rounded and easy to scan. It is inspired by apps like Uber Eats and Grubhub, but it has its own name, teal accent and wording; it never copies their logos, colors or screens. Tokens live at the top of `src/styles.css`; the app-style pieces are in its "App look" section.
 
 ## Look
 
-- Pale check-green `paper`, deep green `ink`, bottle-green `accent` for links, selected tabs and focus.
-- Carbon red `stamp` for what a server writes in red: check numbers, totals, the selected page tab and the pen underline in the hero ("actually").
-- Archivo (condensed via its width axis) for headings, the brand and page tabs; Public Sans for reading; Courier Prime for prices, totals, table numbers and stamp-like labels.
-- Each result card is a guest check: a header strip "Guest check · No. N" (N = its place in the list), ruled order lines, a "Total" double rule above the est. total in `stamp` red, and a torn bottom edge.
-- Tags look like rubber stamps (outlined, Courier caps). "Top pick" is the one tilted red stamp; it's the one bold element on the page.
-- Tabs inside a view are tear-off tickets: dashed outline, solid `accent` outline and `accent-soft` fill when selected.
-- Square-ish corners (2–4px): paper, not app chrome. No glass or blur.
-- Dark theme: the same check under late-night diner lights (deep green paper, light green ink, coral `stamp`).
-- No small label above a heading. The heading carries itself; "Top pick" is a tag, not a kicker.
+- White `paper` and cards, light grey `paper-sunken` for chips and inactive controls, near-black `ink`. One accent, teal `accent`, for links, focus, the "Top pick" tag and the first letter of the brand.
+- Figtree for everything: heavy (800) for headings, the brand and prices; 400–700 for reading. Numbers use tabular figures so prices line up.
+- Rounded: 8px small, 12px inputs, 16px cards, full pills for buttons, tabs, chips and tags.
+- Selected states are solid `ink` pills with `paper` text (step tabs, card tabs, cuisine chips); page tabs are a grey segmented switcher whose selected tab is a raised white pill.
+- Soft shadows only: a light lift on the search panel and the top pick. The top bar and the cuisine row are frosted glass.
+- Dark theme: near-black paper, dark grey cards, light ink, a brighter teal.
+- The hero highlight ("actually") is a yellow `marker` underline in light; teal text in dark.
+
+## Photos
+
+- Every result card starts with a 16:9 photo area. It shows the restaurant's `photo`, or else a photo of a dish in that order, with a "Photo: <who>" caption.
+- Without a photo it shows the cuisine in large type over a soft teal wash and says "Photo coming soon". Never a stand-in picture of someone else's food.
+- Ordered dishes that have a photo get a 48px rounded thumbnail in the Order tab (decorative: `alt=""`, the dish name is next to it).
+- Photos are Nick's own, or a restaurant's with its written OK (docs/DATA.md). Never from the delivery apps, Google, Yelp or a restaurant's site without permission.
+- Tags sit over the top-right of the photo with a small shadow so they read on any picture.
 
 ## Layout
 
-- Show one thing at a time. The home page uses tabs: page tabs (Feed my group, Compare a dish, How it works) are condensed caps underlined in `stamp`; tabs inside a view (search settings, How it works topics, each result card's details) are tickets, selected = `accent-soft` with a solid `accent` border. Every tab is at least 44px tall and works with Left/Right/Home/End.
-- Feed my group is step by step: numbered step tabs (the number in a small stamped box), Back / Next, and a solid `accent` **Show results** button on every step, the one filled button on the page. Results appear after Show results, then update live.
+- Show one thing at a time. Page tabs (Feed my group, Compare a dish, How it works), then tabs inside a view (search steps, How it works topics, each card's details). Every tab is at least 44px tall and works with Left/Right/Home/End.
+- Feed my group is step by step: numbered step pills, Back / Next, and a solid `accent` **Show results** button on every step, the one filled button on the page. Results appear after Show results, then update live.
 - Settings hidden in another step are always summarized in one visible line ("Search settings: ...").
-- Cuisine is a filter above the results, not a search setting: ticket chips with counts, "All" selected by default, a cuisine with no results greyed out. It never remembers a choice between visits.
-- Each result card always shows its name, tags, estimated total and cheapest way to order; the order, price breakdown, ways to order, deal check and reviews are its tabs.
+- Cuisine is a filter above the results: one horizontally scrolling row of chips with counts that sticks under the top bar while you scroll. "All" is selected by default; a cuisine with no results is greyed out. It never remembers a choice between visits.
+- Each result card always shows its photo area, name, tags, estimated total and cheapest way to order; the order, price breakdown, ways to order, deal check and reviews are its tabs.
 
 ## Meaning
 
 - Budget tags: `success` Fits budget, `warning` Just over, `danger` Over budget. Always a word, never color alone.
 - Dish badges: Cheaper (`success`), About the same (neutral), Pricier (`danger`).
 - Estimated portions are marked with "~" and the words "Estimated ... (typical for this dish)".
-- Every big total sits under a dark "Estimated total" label, so the label is as easy to see as the number. Smaller amounts, like per person, start with "est."
-- Courier is thin at small sizes: small caps labels and stamp tags are bold, tags at least 13px.
+- Every big total sits under an "Estimated total" label. Smaller amounts, like per person, start with "est."
 
 ## Copy
 

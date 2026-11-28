@@ -1,54 +1,52 @@
 /*
- * TrueTab styles: the "guest check" look, TrueTab's own (see DESIGN.md).
- * The green diner order pad a server writes your tab on: pale ruled green paper,
- * deep green ink, carbon-red check numbers and totals.
+ * TrueTab styles: a bright, photo-first app look (see DESIGN.md).
+ * White surfaces, rounded cards with a photo on top, bold friendly type, one teal accent.
  */
 
 :root {
-  --paper: #e6eedd; --paper-raised: #f4f8ee; --paper-sunken: #d8e3cc;
-  --line: #bccdae; --line-strong: #5f7757;
-  --ink: #142a1d; --ink-muted: #435a48;
-  --accent: #1d6a43; --accent-hover: #155234; --accent-soft: #d2e7d6; --on-accent: #ffffff;
-  --stamp: #b3261e; --stamp-soft: #f6dcd6;
-  --marker: #f3d36b; --on-marker: #142a1d; --flare: #c9492c; --moss: #1d6a43;
-  --success: #0b6b4b; --success-soft: #cfe8da;
-  --warning: #8a5208; --warning-soft: #f3e3bd;
-  --danger: #a3231a; --danger-soft: #f4d8d2;
-  --glass: rgba(244, 248, 238, 0.94);
-  --shadow-lift: 0 1px 0 rgba(20, 42, 29, 0.08), 0 14px 26px -16px rgba(20, 42, 29, 0.45);
-  --shadow-print: 0 1px 0 rgba(20, 42, 29, 0.08), 0 18px 32px -18px rgba(20, 42, 29, 0.55);
+  --paper: #ffffff; --paper-raised: #ffffff; --paper-sunken: #f3f3f1;
+  --line: #e6e6e3; --line-strong: #8c8c88;
+  --ink: #191919; --ink-muted: #5c5c58;
+  --accent: #0f766e; --accent-hover: #0b5f58; --accent-soft: #e1f3f0; --on-accent: #ffffff;
+  --stamp: #191919; --stamp-soft: #f3f3f1;
+  --marker: #ffd84d; --on-marker: #191919; --flare: #c2410c; --moss: #0f766e;
+  --success: #0a6f3e; --success-soft: #e3f5ea;
+  --warning: #8a5208; --warning-soft: #fdf0d5;
+  --danger: #b42318; --danger-soft: #fde7e5;
+  --glass: rgba(255, 255, 255, 0.92);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 28px -14px rgba(0, 0, 0, 0.22);
+  --shadow-print: 0 1px 2px rgba(0, 0, 0, 0.08), 0 16px 34px -14px rgba(0, 0, 0, 0.28);
 
-  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Courier Prime", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
   --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
-  --radius-sm: 2px; --radius-md: 3px; --radius-lg: 4px; --radius-pill: 3px;
-  --fluid-display: clamp(2.5rem, 1.6rem + 4.5vw, 5.5rem);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --fluid-display: clamp(2.25rem, 1.5rem + 3.5vw, 4.25rem);
   --fluid-title-2: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
   --fluid-gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
   --fluid-section: clamp(4rem, 2.5rem + 5vw, 6rem);
-  --page-max: 72rem; --measure: 68ch; --target-min: 44px;
+  --page-max: 76rem; --measure: 68ch; --target-min: 44px;
   --duration-fast: 160ms; --duration-base: 240ms; --duration-reveal: 720ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   color-scheme: light;
 }
 
-/* Dark: the same check under the diner's late-night lights. */
 [data-theme="dark"] {
-  --paper: #0f1913; --paper-raised: #16241b; --paper-sunken: #0a120d;
-  --line: #2b3d31; --line-strong: #6f8a73;
-  --ink: #e3eddb; --ink-muted: #a8bba8;
-  --accent: #82d3a5; --accent-hover: #a5e3bf; --accent-soft: #1d3a29; --on-accent: #0a1a10;
-  --stamp: #ff8676; --stamp-soft: #3d1a16;
-  --marker: #e9c75a; --on-marker: #142a1d; --flare: #ff8a66; --moss: #82d3a5;
+  --paper: #121212; --paper-raised: #1c1c1c; --paper-sunken: #262626;
+  --line: #2f2f2f; --line-strong: #7a7a76;
+  --ink: #f2f2f0; --ink-muted: #b3b3ae;
+  --accent: #4fd1c0; --accent-hover: #7fe0d3; --accent-soft: #12332f; --on-accent: #06201d;
+  --stamp: #f2f2f0; --stamp-soft: #262626;
+  --marker: #ffd84d; --on-marker: #191919; --flare: #ff9a6b; --moss: #4fd1c0;
   --success: #6fd0a2; --success-soft: #133325;
   --warning: #f0b44c; --warning-soft: #36280e;
   --danger: #ff8f80; --danger-soft: #3b1712;
-  --glass: rgba(22, 36, 27, 0.95);
-  --shadow-lift: 0 1px 0 rgba(0, 0, 0, 0.4), 0 14px 30px -14px rgba(0, 0, 0, 0.75);
-  --shadow-print: 0 1px 0 rgba(0, 0, 0, 0.4), 0 18px 34px -16px rgba(0, 0, 0, 0.85);
+  --glass: rgba(18, 18, 18, 0.9);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 30px -14px rgba(0, 0, 0, 0.8);
+  --shadow-print: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 34px -16px rgba(0, 0, 0, 0.9);
   color-scheme: dark;
 }
 
@@ -228,9 +226,9 @@ a.brand { color: var(--ink); text-decoration: none; }
 @media print {
   @page { size: letter; margin: 11mm 13mm; }
   html[data-theme] {
-    --paper: #fff; --paper-raised: #fff; --paper-sunken: #eef3e8; --line: #c4d2b8; --line-strong: #5f7757;
-    --ink: #142a1d; --ink-muted: #435a48; --accent: #1d6a43; --accent-soft: #e3f0e5;
-    --stamp: #b3261e; --stamp-soft: #f6dcd6;
+    --paper: #fff; --paper-raised: #fff; --paper-sunken: #f3f3f1; --line: #d6d6d2; --line-strong: #8c8c88;
+    --ink: #191919; --ink-muted: #5c5c58; --accent: #0f766e; --accent-soft: #e1f3f0;
+    --stamp: #191919; --stamp-soft: #f3f3f1;
     --success: #0b6b4b; --success-soft: #cfe8da; --warning: #8a5208; --warning-soft: #f3e3bd;
     --danger: #a3231a; --danger-soft: #f4d8d2; color-scheme: light;
   }
@@ -303,54 +301,6 @@ a.brand { color: var(--ink); text-decoration: none; }
 .view.how h2 { margin-bottom: var(--space-4); }
 .view.how .subpanel ul { margin-top: var(--space-2); }
 
-/* ---------- Guest check look (TrueTab's own; see DESIGN.md) ---------- */
-/* Printed-header voice: condensed caps for the brand and page tabs. */
-.top { background: var(--paper-raised); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 3px double var(--line-strong); }
-.brand { font: 800 24px/1 var(--font-display); font-stretch: 72%; text-transform: uppercase; letter-spacing: 0.03em; }
-h1 { font-weight: 800; font-stretch: 78%; letter-spacing: -0.02em; line-height: 0.95; }
-h2, h3 { font-stretch: 88%; }
-.mark { background: none; padding: 0; text-decoration: underline var(--stamp); text-decoration-thickness: 0.08em; text-underline-offset: 0.06em; text-decoration-skip-ink: none; }
-.notice { border: 1px dashed var(--line-strong); }
-
-.tab { font: 700 15px/1 var(--font-display); font-stretch: 85%; text-transform: uppercase; letter-spacing: 0.06em; }
-.tab[aria-selected="true"] { border-bottom-color: var(--stamp); }
-
-/* Tabs inside a view: tear-off tickets. */
-.subtab { border-style: dashed; }
-.subtab[aria-selected="true"] { border-style: solid; background: var(--accent-soft); border-color: var(--accent); }
-
-.search { border: 1px solid var(--line-strong); border-top-width: 3px; border-top-style: double; border-radius: 0; }
-
-/* Each result is a guest check: a printed header strip with its number, ruled order lines,
-   a carbon-red total, and a torn bottom edge. */
-.results { counter-reset: check; }
-.card { --pad: var(--space-5); counter-increment: check; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-.card::before { content: "Guest check"; content: "Guest check  ·  No. " counter(check) / ""; display: block;
-  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0; padding: var(--space-2) var(--pad);
-  background: var(--paper-sunken); border-bottom: 1px solid var(--line-strong);
-  font: 700 12px/1.3 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--stamp); white-space: pre; }
-.card::after { content: ""; display: block; height: 10px; margin: auto calc(-1 * var(--pad)) calc(-1 * var(--pad));
-  background: radial-gradient(circle at 7px 10px, var(--paper) 5px, transparent 5.6px) 0 0 / 14px 10px repeat-x,
-    linear-gradient(var(--paper-raised), var(--paper-raised)); }
-.card.top-pick { border-color: var(--accent); box-shadow: var(--shadow-print); }
-.card h3 { font-size: 24px; font-weight: 750; letter-spacing: -0.005em; }
-.price-row { border-top: 3px double var(--line-strong); padding-top: var(--space-3); }
-.price-label { flex-basis: 100%; font: 700 15px/1.2 var(--font-sans); color: var(--ink); }
-.price-note { font-size: 15px; }
-/* Courier is thin at small sizes: small caps labels are bold. */
-.label, .eyebrow, .dish-table th { font-weight: 700; color: var(--ink-muted); }
-.price { font: 700 clamp(28px, 2.2vw + 14px, 34px)/1 var(--font-mono); letter-spacing: -0.04em; color: var(--stamp); white-space: nowrap; }
-.lines li { border-bottom-color: var(--line); }
-.lines .num, .breakdown td:last-child, .channels td:last-child { font-family: var(--font-mono); font-weight: 700; }
-
-/* Tags read as rubber stamps. */
-.tag { border: 1px solid currentColor; font-weight: 700; font-size: 13px; padding: 5px 9px; letter-spacing: 0.05em; border-radius: var(--radius-sm); }
-.tag-same { border-color: var(--line-strong); }
-.tag-bogo { border-color: var(--on-marker); }
-.tag-top { background: var(--stamp-soft); color: var(--stamp); border-width: 2px; transform: rotate(-4deg); letter-spacing: 0.12em; }
-@media (prefers-reduced-motion: reduce) { .tag-top { transform: none; } }
-
-.page-title, .doc h1, .how h2, .view.how h2, .check-h2, .doc-section h2, .post-check h2 { font-stretch: 85%; }
 ::selection { background: var(--accent-soft); color: var(--ink); }
 
 /* Step-by-step search (index.html) */
@@ -379,3 +329,73 @@ h2, h3 { font-stretch: 88%; }
 .chip[aria-pressed="true"] { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
 .chip:disabled { color: var(--ink-muted); cursor: default; }
 .results-area .summary { margin-top: var(--space-4); }
+
+/* ---------- App look (see DESIGN.md) ---------- */
+body { font-size: 16px; }
+h1 { font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; max-width: 18ch; }
+h2, h3 { letter-spacing: -0.015em; }
+.mark { background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 88% / 100% 0.34em; padding: 0 0.04em; }
+[data-theme="dark"] .mark { background: none; color: var(--accent); }
+.brand { font: 800 22px/1 var(--font-display); letter-spacing: -0.03em; }
+.brand::first-letter { color: var(--accent); }
+.eyebrow, .label, .step-count, .filter-label, .dish-table th {
+  font: 700 12px/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+.notice { border-radius: var(--radius-md); }
+.btn { border-radius: var(--radius-pill); font-weight: 700; padding: 0 var(--space-5); }
+.btn-ghost { border-color: var(--line); background: var(--paper-sunken); }
+@media (hover: hover) { .btn-ghost:hover { background: var(--line); } }
+
+/* Page tabs: a pill switcher. */
+.tabs { border-bottom: 0; background: var(--paper-sunken); border-radius: var(--radius-pill); padding: 4px; width: fit-content; max-width: 100%; overflow-x: auto; }
+.tab { border: 0; border-radius: var(--radius-pill); margin: 0; color: var(--ink-muted); font-weight: 700; white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--paper-raised); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+
+/* Search panel */
+.search { border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); padding: var(--space-5); }
+.field input, .field select { border-radius: var(--radius-md); border-color: var(--line-strong); background: var(--paper-raised); }
+.subtab { border-radius: var(--radius-pill); border-color: var(--line); background: var(--paper-sunken); }
+@media (hover: hover) { .subtab:hover { background: var(--line); } }
+.subtab[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.step-num { font: 800 13px/1 var(--font-sans); color: inherit; border: 0; background: var(--paper-raised); border-radius: var(--radius-pill); min-width: 1.7em; height: 1.7em; }
+.step[aria-selected="true"] .step-num { color: var(--ink); background: var(--paper); }
+.step-actions { border-top: 1px solid var(--line); }
+.check-row label { border-color: var(--line); background: var(--paper-sunken); }
+fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
+
+/* Cuisine chips: one scrolling row that stays under the top bar while you browse. */
+.filter { position: sticky; top: 60px; z-index: 4; background: var(--glass); margin: 0 calc(-1 * var(--fluid-gutter)); padding: var(--space-3) var(--fluid-gutter);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); flex-wrap: nowrap; }
+.filter-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip { border: 1px solid var(--line); background: var(--paper-sunken); white-space: nowrap; font-weight: 700; }
+@media (hover: hover) { .chip:not(:disabled):hover { background: var(--line); } }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* Result cards: photo on top, then name, total and details. */
+.results { gap: var(--space-5); }
+.card { --pad: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.card.top-pick { border-color: var(--accent); box-shadow: var(--shadow-print); }
+.card-photo { position: relative; margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0; aspect-ratio: 16 / 9; background: var(--paper-sunken); overflow: hidden; }
+.card-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card-photo figcaption { position: absolute; left: var(--space-2); bottom: var(--space-2); font-size: 12px; font-weight: 600; color: #fff;
+  background: rgba(0, 0, 0, 0.6); padding: 2px var(--space-2); border-radius: var(--radius-pill); }
+.card-photo.no-photo { display: flex; flex-direction: column; justify-content: flex-end; padding: var(--space-4) var(--pad);
+  background: linear-gradient(135deg, var(--accent-soft), var(--paper-sunken)); }
+.no-photo .no-photo-cuisine { font: 800 26px/1.05 var(--font-display); letter-spacing: -0.03em; color: var(--ink); }
+.no-photo .no-photo-note { font-size: 13px; color: var(--ink-muted); margin-top: var(--space-1); }
+.card-photo .tags { position: absolute; top: var(--space-3); right: var(--space-3); }
+.card h3 { font-size: 21px; font-weight: 800; }
+.price-row { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+.price-label { flex-basis: 100%; font: 700 14px/1.2 var(--font-sans); color: var(--ink-muted); }
+.price { font: 800 34px/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.price-note { font-size: 15px; font-weight: 600; }
+.lines .num, .breakdown td:last-child, .channels td:last-child, .dish-table td.num { font-family: var(--font-sans); font-weight: 700; font-variant-numeric: tabular-nums; }
+.line-thumb { grid-row: span 2; width: 48px; height: 48px; border-radius: var(--radius-sm); object-fit: cover; }
+.lines li:has(.line-thumb) { grid-template-columns: 48px 1fr auto; }
+.lines li:has(.line-thumb) .src { grid-column: 2 / -1; }
+
+/* Tags: rounded pills; the ones over a photo get a solid backing so they read on any picture. */
+.tag { font: 700 12px/1 var(--font-sans); letter-spacing: 0.02em; text-transform: none; border-radius: var(--radius-pill); padding: 6px 10px; }
+.tag-top { background: var(--accent); color: var(--on-accent); }
+.card-photo .tag { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.card-photo .tag-same { background: var(--paper-raised); }

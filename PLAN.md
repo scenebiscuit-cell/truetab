@@ -72,6 +72,7 @@ Help people in Austin find the best meal for their money at any budget, from a $
 - 2026-11-23: Replaced Super Bowl Restaurant with Bee Dumpling (1901 W William Cannon Dr #115) at Nick's choice. Song La (Thicket Food Park, 7800 S 1st St) is a candidate with full prices on its own Square ordering page; held for later.
 - 2026-11-23: Bee Dumpling's 8-piece dumplings and pot stickers count as 1 portion, soup dumplings as 0.75 (estimates; the menu gives piece counts only). Nick to confirm.
 - 2026-11-25: Tip is opt-in. Totals are before tip unless the visitor checks "Add a tip to the totals" (15/18/20%); each result's Price breakdown shows what a usual tip would add. The app markup control is removed from the search: it confused visitors. Apps stay at 20% above the restaurant's prices, explained on each estimated result and in How it works.
+- 2026-11-28: New look, app style (bright, rounded, photo-first cards, sticky cuisine chips), chosen by Nick to feel like a modern ordering app; replaces the guest check. Font: Figtree. Menu photos are Nick's own only (or a restaurant's with written permission), added as `photo` in the data; cards say "Photo coming soon" until then. Copying photos from restaurant sites or the apps was ruled out (copyright; rule 5).
 
 ## Making money
 

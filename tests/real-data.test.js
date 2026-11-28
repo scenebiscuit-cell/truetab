@@ -145,3 +145,23 @@ test("Bee Dumpling: open daily, on DoorDash, every portion marked as an estimate
 test("no price history on the real data yet, so no price changes are listed", () => {
   assert.deepEqual(M.priceChanges(real, "2026-11-24", 30), []);
 });
+
+// A photo entry must point at a real file in img/ and say what it shows, who took it and when.
+function photoProblems(p) {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const out = [];
+  if (!/^img\/[a-z0-9-]+\/[a-z0-9-]+\.(jpe?g|webp|png)$/.test(p.src || "")) out.push("src");
+  else if (!fs.existsSync(path.join(__dirname, "..", p.src))) out.push("missing file");
+  if (!(p.alt && p.alt.trim().length > 3)) out.push("alt");
+  if (!p.by) out.push("by");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.taken || "")) out.push("taken");
+  return out;
+}
+
+test("every photo is a file in img/ with alt text, who took it and when", () => {
+  const photos = real.restaurants.flatMap((x) => [x.photo, ...x.items.map((i) => i.photo)]).filter(Boolean);
+  for (const p of photos) assert.deepEqual(photoProblems(p), [], p.src);
+  assert.deepEqual(photoProblems({ src: "https://example.com/x.jpg", alt: "", by: "", taken: "soon" }), ["src", "alt", "by", "taken"]);
+  assert.deepEqual(photoProblems({ src: "img/nowhere/none.jpg", alt: "A plate of food", by: "Nick Lax", taken: "2026-12-01" }), ["missing file"]);
+});
