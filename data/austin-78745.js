@@ -48,6 +48,10 @@
     ],
     defaultMarkupPct: 0.2,
 
+    // Visitor photo form (docs/PHOTO-FORM.md): paste the form's link and its two prefill field ids.
+    // Until url is set, no "Add a photo" link shows.
+    photoForm: { url: null, restaurantField: null, dishField: null },
+
     dishTypes: {
       "breakfast-taco":   { label: "Breakfast taco",            group: "tacos",   defaultServes: 0.34 },
       "taco":             { label: "Taco",                      group: "tacos",   defaultServes: 0.34 },

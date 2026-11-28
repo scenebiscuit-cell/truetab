@@ -303,9 +303,15 @@
       )
     );
 
+    const addPhoto = M.photoFormLink(data.photoForm, r.restaurant.name, b.order.lines.map((l) => l.name));
+    const addPhotoLink = (text) => addPhoto
+      ? el("a", { href: addPhoto, target: "_blank", rel: "noopener" }, text, el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)"))
+      : null;
+
     // Details live in tabs; only the ones that have something to show are added.
     const sections = [
-      ["order", "Order", [lines, el("p", { class: "meta" }, CONFIDENCE[b.confidence] || "")]],
+      ["order", "Order", [lines, el("p", { class: "meta" }, CONFIDENCE[b.confidence] || ""),
+        addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null]],
       ["price", "Price breakdown", breakdown],
       r.options.length > 1 ? ["ways", "Ways to order", [channels]] : null,
       b.check ? ["deal", "Deal check", [dealBlock(b)]] : null,
@@ -334,7 +340,7 @@
         el("figcaption", {}, `Photo: ${photo.by}`), tags)
       : el("div", { class: "card-photo no-photo" },
         el("span", { class: "no-photo-cuisine" }, (r.restaurant.cuisines || []).join(" · ")),
-        el("span", { class: "no-photo-note" }, "Photo coming soon"), tags);
+        el("span", { class: "no-photo-note" }, "Photo coming soon", addPhoto ? " · " : "", addPhotoLink("Add yours")), tags);
     return el("article", { class: "card" + (topPick ? " top-pick" : "") },
       top,
       el("div", { class: "card-head" },

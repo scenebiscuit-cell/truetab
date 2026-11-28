@@ -66,5 +66,6 @@ npm test
 | `tests/weekly-check.test.js` | 11 tests for the weekly list and market triggers, including that only the BLS is ever contacted |
 | `tests/report.test.js` | 15 restaurant report and weekly post tests (real data) |
 | `docs/DATA.md` | The data format and how to collect real data |
+| `docs/PHOTO-FORM.md` | How to set up and review the visitor photo form |
 | `PLAN.md` | Milestones, decisions and the money plan |
 | `PITCH.md` | Restaurant report listing, outreach message and sample report |

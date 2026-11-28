@@ -17,7 +17,7 @@ TrueTab looks like a modern food-ordering app: bright, photo-first, rounded and 
 - Every result card starts with a 16:9 photo area. It shows the restaurant's `photo`, or else a photo of a dish in that order, with a "Photo: <who>" caption.
 - Without a photo it shows the cuisine in large type over a soft teal wash and says "Photo coming soon". Never a stand-in picture of someone else's food.
 - Ordered dishes that have a photo get a 48px rounded thumbnail in the Order tab (decorative: `alt=""`, the dish name is next to it).
-- Photos are Nick's own, or a restaurant's with its written OK (docs/DATA.md). Never from the delivery apps, Google, Yelp or a restaurant's site without permission.
+- Photos are Nick's own, a visitor's sent through the photo form with consent and approved by Nick, or a restaurant's with its written OK (docs/DATA.md, docs/PHOTO-FORM.md). Once the form is connected, the placeholder says "Photo coming soon · Add yours" and the Order tab ends with "Ate here? Send a photo of your food." Never from the delivery apps, Google, Yelp or a restaurant's site without permission.
 - Tags sit over the top-right of the photo with a small shadow so they read on any picture.
 
 ## Layout
