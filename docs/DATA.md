@@ -54,6 +54,11 @@ All data lives in one file loaded by the page (`data/sample-data.js` now; `data/
 - `promo: "bogo"` with `pairOf: "<single item id>"` marks a restaurant's own two-for-one item, so the deal check can compare it with buying two singly.
 - `costDrivers` (optional): which ingredient prices an item follows, from `beef`, `chicken`, `pork`, `eggs`, `rice`, `bread`. Normally guessed from the item's name (`scripts/weekly-check.js`); set it to override the guess, or `[]` when none fits (e.g. lamb). The weekly reminder uses it to bring a menu forward when those prices jump. Can also be set on a dish type.
 - A `defaultServes` of 0 marks an add-on (queso, fries, sides) that doesn't count toward feeding anyone.
+- `photo` (optional, on a restaurant or an item): a photo **you took yourself**, e.g.
+  `photo: { src: "img/bee-dumpling/bd-dump-pork.jpg", alt: "Pork dumplings in a takeout tray", by: "Nick Lax", taken: "2026-12-02" }`.
+  Never copy photos from a restaurant's site, social pages, Google, Yelp or the delivery apps (they belong to someone else); a restaurant's own photo is fine only with its written OK, and then `by` is the restaurant's name.
+  Save it under `img/<restaurant id>/`, about 1200 px wide and under 300 KB (Windows Photos: ... > Resize image). `alt` says what's in the picture for people who can't see it.
+  The card shows the restaurant photo, or else a photo of a dish in the order; ordered dishes with a photo get a small thumbnail. With none, the card says "Photo coming soon". `npm test` checks every photo file exists.
 
 ## Deals
 
