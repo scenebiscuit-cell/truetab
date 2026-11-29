@@ -23,6 +23,7 @@ Created by Nick Lax.
 - **Price breakdown** for every order, and a comparison of every way to order from that spot.
 - **Compare a dish:** the same kind of dish across restaurants, with price per portion and a Cheaper / About the same / Pricier tag against the typical price.
 - **One thing at a time:** the home page uses tabs for its views, the search settings, How it works, and each result card's details. A one-line summary always shows the settings in other tabs.
+- **Installs like an app:** an **Install the app** button (one tap on Android and in Chrome or Edge; Add to Home Screen steps on iPhone) and **Share TrueTab**. Installed, it opens full screen and still shows the last menus it loaded when offline. Friends testing it: `docs/TESTERS.md`.
 - Light and dark themes, keyboard friendly, no accessibility issues found by axe-core.
 
 ## How the math works
@@ -66,6 +67,9 @@ npm test
 | `tests/weekly-check.test.js` | 11 tests for the weekly list and market triggers, including that only the BLS is ever contacted |
 | `tests/report.test.js` | 15 restaurant report and weekly post tests (real data) |
 | `docs/DATA.md` | The data format and how to collect real data |
+| `manifest.webmanifest`, `sw.js`, `img/icon*` | Installable app: name and icon, and the offline copy (network first, so prices are always fresh online) |
+| `tests/app-files.test.js` | 2 checks that the app manifest, icons and offline files exist |
+| `docs/TESTERS.md` | How friends install and test TrueTab |
 | `docs/PHOTO-FORM.md` | How to set up and review the visitor photo form |
 | `PLAN.md` | Milestones, decisions and the money plan |
 | `PITCH.md` | Restaurant report listing, outreach message and sample report |
