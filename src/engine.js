@@ -639,7 +639,19 @@
     return out.sort((a, b) => b.pct - a.pct);
   }
 
+  // Link to Nick's Google Form for visitor photos, with the restaurant and dishes filled in.
+  // form: { url, restaurantField, dishField } from the data file; null until the form exists.
+  function photoFormLink(form, restaurantName, dishNames) {
+    if (!form || !form.url || !form.url.startsWith("https://docs.google.com/forms/")) return null;
+    const u = new URL(form.url);
+    u.searchParams.set("usp", "pp_url");
+    if (form.restaurantField) u.searchParams.set(form.restaurantField, restaurantName);
+    if (form.dishField && dishNames && dishNames.length) u.searchParams.set(form.dishField, dishNames.join(", "));
+    return u.toString();
+  }
+
   return {
+    photoFormLink,
     cents,
     fmtServes,
     channelFor,

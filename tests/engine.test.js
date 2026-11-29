@@ -346,3 +346,15 @@ test("with no tip added, the price shows what a usual tip would add without coun
   assert.equal(added.tipIfAdded, 0, "already counted");
   assert.equal(M.allInPrice(20, ch("pickup"), 0, 0).tipIfAdded, 0, "pickup has no tip");
 });
+
+test("the photo form link fills in the restaurant and dishes, and only ever points at Google Forms", () => {
+  const form = { url: "https://docs.google.com/forms/d/e/ABC/viewform", restaurantField: "entry.111", dishField: "entry.222" };
+  const u = new URL(M.photoFormLink(form, "Bee Dumpling", ["Pork dumplings", "Egg roll"]));
+  assert.equal(u.origin + u.pathname, form.url);
+  assert.equal(u.searchParams.get("usp"), "pp_url");
+  assert.equal(u.searchParams.get("entry.111"), "Bee Dumpling");
+  assert.equal(u.searchParams.get("entry.222"), "Pork dumplings, Egg roll");
+  assert.equal(M.photoFormLink({ url: null }, "X", []), null, "no form yet: no link");
+  assert.equal(M.photoFormLink(null, "X", []), null);
+  assert.equal(M.photoFormLink({ url: "https://evil.example/forms/x" }, "X", []), null, "not Google Forms: no link");
+});
