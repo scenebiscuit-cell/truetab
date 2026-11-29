@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-11-29">
+  <link rel="stylesheet" href="src/styles.css?v=2026-11-29b">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -117,6 +117,16 @@
             <div class="field" id="when-time-field" hidden>
               <label for="when-time">Time</label>
               <input id="when-time" name="whenTime" type="time" value="18:00">
+            </div>
+            <div class="field">
+              <label for="meal">Meal</label>
+              <select id="meal" name="meal" aria-describedby="meal-help">
+                <option value="auto">Match the time</option>
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch-dinner">Lunch or dinner</option>
+                <option value="any">Anything</option>
+              </select>
+              <p class="help" id="meal-help">Breakfast dishes, like migas, only show before 11 am unless you pick Breakfast.</p>
             </div>
             <div class="field wide">
               <label class="inline-check"><input type="checkbox" id="deals-only" name="dealsOnly"> Only show spots with a deal or buy-one-get-one right now</label>
@@ -260,8 +270,8 @@
     </div>
   </footer>
 
-  <script src="data/austin-78745.js?v=2026-11-29"></script>
-  <script src="src/engine.js?v=2026-11-29"></script>
-  <script src="src/app.js?v=2026-11-29"></script>
+  <script src="data/austin-78745.js?v=2026-11-29b"></script>
+  <script src="src/engine.js?v=2026-11-29b"></script>
+  <script src="src/app.js?v=2026-11-29b"></script>
 </body>
 </html>

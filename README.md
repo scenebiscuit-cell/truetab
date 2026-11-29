@@ -10,6 +10,7 @@ Created by Nick Lax.
 
 - **Feed my group, step by step:** 1 Budget & group, 2 When & how, 3 Diet, 4 Costs (spend at least, sort, and an optional "Add a tip to the totals" checkbox), with Back and Next, and **Show results** on every step so you can search as soon as you've said what matters. Each restaurant shows its cheapest order that feeds everyone, the cheapest way to get it, cost per person, and a Fits / Just over / Over budget tag.
 - **Cuisine filter and diet:** results start with every cuisine; chips above the results (with counts) narrow them, and All brings everything back. Vegetarian, vegan and gluten-free meals are built only from items the menu tags that way. Not an allergy guarantee, and the page says so.
+- **Meal:** Match the time (default: breakfast dishes like migas only before 11 am), Breakfast, Lunch or dinner, or Anything. Breakfast dishes are marked in the data.
 - **Deals:** set prices, percent off, dollars off and kids eat free, applied only on their days, hours and ways to order. Each card shows the deal and how much it saves.
 - **App price estimator:** DoorDash and Uber Eats menu prices estimated from the restaurant's price plus 20% (set by `defaultMarkupPct` in the data file, explained on each result), then typical fees. Always labeled "est."
 - **Deal check:** every deal is graded Real deal, Small saving or Not worth it, with reasons: savings versus the same order, versus the cheapest way to order without any deal, versus similar dishes nearby, and versus the item's recent prices.
@@ -59,8 +60,8 @@ npm test
 | `data/austin-78745.js` | Real 78745 data the page uses |
 | `data/sample-data.js` | Fictional sample data for tests |
 | `check.html` | Weekly data checklist |
-| `tests/engine.test.js` | 41 engine tests (sample data) |
-| `tests/real-data.test.js` | 15 checks on the real data |
+| `tests/engine.test.js` | 43 engine tests (sample data) |
+| `tests/real-data.test.js` | 19 checks on the real data, including breakfast vs. dinner |
 | `scripts/fetch-market.js` | Fetches monthly price data from the BLS public API (its only web access) |
 | `scripts/weekly-check.js` | Writes the weekly hand-check list from the data and the price data (no web access) |
 | `.github/workflows/weekly-check.yml` | Runs it every Monday and opens the GitHub issue |

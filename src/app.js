@@ -205,6 +205,7 @@
       kids: Math.floor(num("kids", 0)),
       mode: $("mode").value,
       diet: checked(dietList),
+      meal: $("meal").value,
       sort: $("sort").value,
       tipPct: addTip ? parseFloat($("tip").value) : 0,
       dealsOnly: $("deals-only").checked,
@@ -219,6 +220,7 @@
       q.budget > 0 ? `up to ${money(q.budget)}` : "no budget limit",
       [q.adults && `${q.adults} adult${q.adults === 1 ? "" : "s"}`, q.kids && `${q.kids} kid${q.kids === 1 ? "" : "s"}`].filter(Boolean).join(", ") || "nobody yet",
       label("mode"), $("when-day").value === "now" ? "right now" : `${DAYS[q.when.day]} at ${clock(q.when.minutes)}`];
+    if (q.meal !== "auto") parts.push(label("meal").toLowerCase());
     if (q.budgetMin > 0) parts.push(`at least ${money(q.budgetMin)}`);
     if (q.diet.length) parts.push(q.diet.map((d) => data.dietTags[d].toLowerCase()).join(" and ") + " only");
     if (q.dealsOnly) parts.push("deals only");
@@ -297,6 +299,7 @@
     );
     if (!out.results.length) {
       const why = picked.length ? "None of the cuisines you picked match. Try All cuisines."
+        : q.meal === "breakfast" ? "No breakfast spots match then. Try another time, or set Meal to Anything (step 2)."
         : q.dealsOnly ? "No deals or buy-one-get-one offers match right now. Untick Deals only (step 2) or try another time."
         : out.hiddenBelow && !all.results.length ? "Every spot costs less than your minimum spend. Lower it in step 4."
         : out.closedNow && !all.results.length ? "Every spot is closed then. Try another day or time (step 2)."
