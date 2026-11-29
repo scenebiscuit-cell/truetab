@@ -46,6 +46,56 @@
   });
   syncThemeButton();
 
+  /* ---------- Install the app, share it ---------- */
+  // Chrome/Edge/Android fire beforeinstallprompt when the site can be installed: then one tap installs it.
+  // iPhone has no install prompt, so the button explains Add to Home Screen instead.
+  const installBtn = $("install-btn");
+  const appMsg = $("app-msg");
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {}); // offline copy; the site works without it
+  }
+  if (ios && !standalone) {
+    installBtn.textContent = "Add to Home Screen";
+    installBtn.hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    if (!standalone) installBtn.hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    installBtn.hidden = true;
+    appMsg.textContent = "Installed. Look for TrueTab on your home screen or in your apps.";
+  });
+  installBtn.addEventListener("click", async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      installPrompt = null;
+      if (choice.outcome === "accepted") installBtn.hidden = true;
+      return;
+    }
+    appMsg.textContent = ios
+      ? "In Safari, tap the Share button (the square with an arrow), then Add to Home Screen."
+      : "Open your browser's menu and choose Install app or Add to Home screen.";
+  });
+  $("share-btn").addEventListener("click", async () => {
+    const url = new URL("./", location.href).href;
+    if (navigator.share) {
+      try { await navigator.share({ title: "TrueTab", text: "What does your budget actually get you in Austin?", url }); } catch (e) {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      appMsg.textContent = "Link copied. Paste it to a friend.";
+    } catch (e) {
+      appMsg.textContent = "Copy this link: " + url;
+    }
+  });
+
   /* ---------- Tabs (page, search settings, How it works, each result card) ---------- */
   // Click, or Left/Right/Home/End on a focused tab, shows its panel. Returns select(i).
   function wireTabs(tabEls, panelEls, onSelect) {
@@ -216,6 +266,12 @@
       box.append(el("div", { class: "empty" }, el("p", {}, "Add at least one adult or kid (step 1) to see what fits.")));
       return;
     }
+    if (q.budget > 0 && q.budgetMin > q.budget) {
+      $("feed-summary").textContent = "";
+      $("cuisine-filter").replaceChildren();
+      box.append(el("div", { class: "empty" }, el("p", {}, `Your minimum spend (${money(q.budgetMin)}, step 4) is more than your budget (${money(q.budget)}, step 1). Lower the minimum or raise the budget.`)));
+      return;
+    }
     // Search every cuisine, then filter: the chips can show a count for each one.
     const all = M.search(data, q);
     cuisineFilter(all.results);
@@ -228,8 +284,8 @@
     const range = q.budgetMin > 0 && q.budget > 0 ? `${money(q.budgetMin)}–${money(q.budget)}`
       : q.budget > 0 ? `${money(q.budget)}` : null;
     summary.replaceChildren(
-      "Feeding ", el("strong", {}, who), ` (${fmt(out.portions)} adult portions). `,
-      ...(range
+      "Feeding ", el("strong", {}, who), ` (${fmt(out.portions)} adult portion${out.portions === 1 ? "" : "s"}). `,
+      ...(range && out.results.length
         ? [el("strong", {}, `${fits} of ${out.results.length}`), ` spot${out.results.length === 1 ? "" : "s"} fit${out.results.length === 1 ? "s" : ""} ${range} all-in.`]
         : [`${out.results.length} spot${out.results.length === 1 ? "" : "s"}.`]),
       out.hiddenBelow ? ` ${out.hiddenBelow} cheaper spot${out.hiddenBelow === 1 ? "" : "s"} hidden by your minimum.` : "",
@@ -240,8 +296,12 @@
       })()
     );
     if (!out.results.length) {
-      const why = q.dealsOnly ? "No deals or buy-one-get-one offers match right now." : "Nothing matches.";
-      box.append(el("div", { class: "empty" }, el("p", {}, `${why} Try All cuisines, a different diet setting, or another way to eat.`)));
+      const why = picked.length ? "None of the cuisines you picked match. Try All cuisines."
+        : q.dealsOnly ? "No deals or buy-one-get-one offers match right now. Untick Deals only (step 2) or try another time."
+        : out.hiddenBelow && !all.results.length ? "Every spot costs less than your minimum spend. Lower it in step 4."
+        : out.closedNow && !all.results.length ? "Every spot is closed then. Try another day or time (step 2)."
+        : "Nothing matches. Try a different diet setting or another way to eat.";
+      box.append(el("div", { class: "empty" }, el("p", {}, why)));
       return;
     }
     out.results.forEach((r, i) => box.append(card(r, out, q, i === 0 && r.status === "fits", i)));
@@ -360,7 +420,7 @@
       ),
       el("p", { class: "via" }, "Cheapest way: ", el("strong", {}, b.channelLabel),
         b.freeKids
-          ? `. Buys ${fmt(b.order.portions)} adult portions; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
+          ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
       el("div", { class: "card-tabs" },
         el("div", { class: "subtabs subtabs-card", role: "tablist", "aria-label": `${r.restaurant.name} details` }, tabEls),

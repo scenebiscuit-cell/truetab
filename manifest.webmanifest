@@ -1,0 +1,15 @@
+{
+  "name": "TrueTab: what your budget actually gets you",
+  "short_name": "TrueTab",
+  "description": "Compare Austin restaurant prices across pickup and delivery apps, all-in, for one person or a whole family.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -26,6 +26,9 @@ TrueTab looks like a modern food-ordering app: bright, photo-first, rounded and 
 - Feed my group is step by step: numbered step pills, Back / Next, and a solid `accent` **Show results** button on every step, the one filled button on the page. Results appear after Show results, then update live.
 - Settings hidden in another step are always summarized in one visible line ("Search settings: ...").
 - Cuisine is a filter above the results: one horizontally scrolling row of chips with counts that sticks under the top bar while you scroll. "All" is selected by default; a cuisine with no results is greyed out. It never remembers a choice between visits.
+- Under the hero notice: **Install the app** (only when the browser can install it, or on iPhone, where it explains Add to Home Screen) and **Share TrueTab**, both ghost pills. Messages appear below them in a polite live region.
+- On phones (480px and under) the three page tabs share the width and may wrap to two lines rather than scroll.
+- App icon: white T on teal, square (`img/icon.svg`; PNGs at 180, 192 and 512 are rendered from it).
 - Each result card always shows its photo area, name, tags, estimated total and cheapest way to order; the order, price breakdown, ways to order, deal check and reviews are its tabs.
 
 ## Meaning
