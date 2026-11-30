@@ -762,7 +762,7 @@
           el("td", { class: "num" }, el("strong", {}, est + money(p.total))), el("td", {}, copy));
       });
       result.append(
-        el("div", { class: "table-wrap" }, el("table", { class: "dish-table split-table" },
+        el("div", { class: "table-wrap", role: "region", "aria-label": "Split", tabindex: "0" }, el("table", { class: "dish-table split-table" },
           el("thead", {}, el("tr", {}, ["Person", "Owes"].map((h) => el("th", { scope: "col" }, h)), el("th", { scope: "col" }, el("span", { class: "sr-only" }, "Copy")))),
           el("tbody", {}, rows),
           el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "Estimated total"), el("td", { class: "num" }, el("strong", {}, money(s.price.total))), el("td", {}))))),
@@ -821,7 +821,7 @@
       ...v.tiles.map((t) => el("img", { src: `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png`, alt: "", width: "256", height: "256", loading: "lazy", style: `left:${t.left}px;top:${t.top}px` })),
       ...pins.map((p, i) => el("a", { class: "map-pin", href: "#r-" + p.r.restaurant.id, style: `left:${v.points[i].left}px;top:${v.points[i].top}px` },
         String(p.n), el("span", { class: "sr-only" }, `. ${p.r.restaurant.name}, estimated ${money(p.r.best.price.total)}`))),
-      near ? el("span", { class: "map-you", style: `left:${v.points[pins.length].left}px;top:${v.points[pins.length].top}px`, role: "img", "aria-label": "You" }) : null);
+      ...(near ? [el("span", { class: "map-you", style: `left:${v.points[pins.length].left}px;top:${v.points[pins.length].top}px`, role: "img", "aria-label": "You" })] : []));
     if (missing.length) $("map-msg").textContent = `Not on the map yet: ${missing.join(", ")}.`;
   }
   let resizeTimer = null;
