@@ -102,7 +102,7 @@
         onApps: ["ubereats"],
         hours: { 0: [["07:15", "20:00"]], 1: [["07:15", "20:15"]], 2: [["07:15", "20:00"]], 3: [["07:15", "20:00"]],
                  4: [["07:15", "20:00"]], 5: [["07:15", "20:30"]], 6: [["07:15", "20:30"]] },
-        sources: { website: null, toast: "https://www.toasttab.com/local/order/elchilito-manchaca", instagram: null, facebook: null, do512: null },
+        sources: { website: "https://www.elchilito.com/menu", toast: "https://www.toasttab.com/local/order/elchilito-manchaca", instagram: null, facebook: null, do512: null },
         lastChecked: COLLECTED, verifiedBy: null, rating: null,
         channelFees: {},
         // Breakfast all day (its website, confirmed by Nick 2026-11-30), so no breakfastUntil.
