@@ -105,6 +105,7 @@
         sources: { website: null, toast: "https://www.toasttab.com/local/order/elchilito-manchaca", instagram: null, facebook: null, do512: null },
         lastChecked: COLLECTED, verifiedBy: null, rating: null,
         channelFees: {},
+        // Breakfast all day (its website, confirmed by Nick 2026-11-30), so no breakfastUntil.
         items: [
           { id: "ec-bt-bean", meal: "breakfast", name: "Bean & cheese breakfast taco", dishType: "breakfast-taco", prices: { direct: 2.5 } },
           { id: "ec-bt-migas", meal: "breakfast", name: "Migas breakfast taco", dishType: "breakfast-taco", prices: { direct: 3.3 } },
