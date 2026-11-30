@@ -1,0 +1,41 @@
+# Brief for Claude Code: add the F-series features to PLAN.md
+
+Work in `C:\Projects\truetab`. Read `CLAUDE.md` and `PLAN.md` first and follow every rule in `CLAUDE.md`. This is a plan-only change: no code.
+
+## Steps
+
+1. Run `git status`. Branch `plan-toast-api` has an open plan change; leave it alone.
+2. Create branch `plan-new-features` from the current `main` (pull `main` first).
+3. In `PLAN.md`, insert the milestones below as a new block just above the `- [ ] **Later ideas:**` line. Copy the text exactly.
+4. In the `**Later ideas:**` line, remove "pickup-savings callouts with distance, " (it's now part of F8).
+5. Add the decision lines below to the end of the `## Decisions` list.
+6. Commit as "PLAN: F-series features (checkout check, Tonight, savings, calendar, share cards, group split, usual orders, map)", add this brief file to the same commit, push, and open a pull request into `main`. Don't merge until Nick says "merge."
+7. Tell Nick the PR link. If `plan-toast-api` merges first and `PLAN.md` conflicts, keep both changes.
+
+How to check it worked: the PR shows only `PLAN.md` and this brief changed, with F1 to F8 listed above "Later ideas."
+
+## Milestones to insert
+
+- [ ] **F1 Checkout check (real app prices).** Makes the delivery numbers trustworthy. Step 1: a Google Form Nick owns, "Send a delivery checkout," where a visitor (or Nick) enters the restaurant, the app, the date, each item and its app price, and every fee line (delivery, service, small order, other), with a note to never include their address or name; the form says the numbers will be used to improve TrueTab's estimates. Nick reviews each one and adds it to the data as a `checkouts` entry on the restaurant (app, date, item prices, fees, source "visitor checkout" or "Nick's checkout"). The engine then uses real checkouts: per restaurant and app, the measured markup (app item price ÷ restaurant price) and the median fees replace the 20% default and the typical fees, once at least one checkout exists and it's under 90 days old; older ones fall back to the defaults. Each estimated result says what it's based on: "Based on 3 real Uber Eats checkouts (latest Nov 30)" or "Typical app markup (no real checkouts yet)." Step 2 (with M4): paste a checkout screenshot and AI fills in the form fields for Nick to approve.
+  *Check:* add 2 checkouts for one restaurant on one app; its estimate uses their markup and fees and says "Based on 2 real checkouts"; a checkout dated 91+ days ago is ignored; `npm test` covers all three.
+- [ ] **F2 Tonight button.** One tap for the hungry-at-6-pm case. The home page gets a big "Tonight" button that runs a search with: right now, open places only, the visitor's usual group and budget (remembered on their device after their first full search; never sent anywhere), and deals first. Shows the top 5 with a "See all" link into the full results. First-time visitors without saved settings get 1 adult and no budget limit, with a line inviting them to set their usual group.
+  *Check:* do one full search for 2 adults, 2 kids, $50; close the page; open it again and tap Tonight: it searches for the same group and budget at the current time, shows only open places, and lists spots with a deal running first.
+- [ ] **F3 Savings tracker.** A reason to come back. Each result gets "I'm getting this." TrueTab logs it on the visitor's device only (no account, nothing sent): date, restaurant, the way they ordered, the total, and the saving compared with the same order on the delivery app that restaurant is on (estimated, and labeled that way; no saving is claimed when the restaurant isn't on any app). A "My savings" tab shows this month's total, the list, and buttons to clear the history or copy it. Never shows a saving bigger than the gap TrueTab itself showed at the time.
+  *Check:* log 2 pickup orders; "My savings" shows both with a monthly total equal to the sum of the two app-vs-pickup gaps shown on their cards; clearing the history empties it; the browser's network tab shows nothing sent.
+- [ ] **F4 Weekly deals calendar.** A Monday-to-Sunday grid of every verified, unexpired deal in the data, with times, the restaurant, the deal check verdict, and a link to its result. Hides expired deals. Prints and screenshots cleanly for the weekly post (link it from `post.html`).
+  *Check:* every deal in `data/austin-78745.js` that hasn't expired shows on each of its days within its hours; an expired deal doesn't show; it fits on one printed page.
+- [ ] **F5 Share cards.** One tap turns a result or a deal verdict into a clean image: restaurant, the all-in total for the group, the cheapest way to order, the verdict if there's a deal, "est." on every estimated number, the date, and scenebiscuit.com/truetab. Drawn in the browser (canvas), no server. On phones it opens the share sheet with the image (Web Share API) where supported; elsewhere it downloads the PNG.
+  *Check:* sharing a result on an Android phone opens the share sheet with the image; on a desktop it downloads a PNG; every number in the image matches the card, and estimated numbers say "est."
+- [ ] **F6 Group order split.** For office lunches and friends ordering together. Pick a restaurant and a way to order, add people by first name, each picks items. TrueTab splits tax by each person's food, and delivery, service and small-order fees evenly or by share of food (the visitor picks; even by default), and the tip, if added, by share of food. Shows each person's share and a "Copy for Venmo" text per person. TrueTab never handles payments. Leftover pennies from rounding go to the person who ordered (shown).
+  *Check:* 3 people with different items: the shares add up exactly to the order's all-in total, to the cent, in both fee-split modes; `npm test` covers the penny rounding.
+- [ ] **F7 My usual orders.** Save an order (restaurant, way to order, items) on the device. On each visit, saved orders show their price today against the price when saved ("Up $1.20 since Nov 30"), and a badge when a deal on it is running now. Uses the price `history` already in the data. Portion and special changes come with M7. Notifications come only with the store apps (M9 step 2).
+  *Check:* save an order, raise one of its items' prices in a copy of the data, reload: the order shows the increase and the date it was saved; set a deal on it for now: the deal badge shows.
+- [ ] **F8 Map and "worth the drive?"** Includes the old "pickup-savings callouts with distance" idea. Add `lat`/`lng` to each restaurant (Nick copies them from the map pin, or a one-time lookup with OpenStreetMap's Nominatim within its usage policy, credited). A Map tab draws the results with Leaflet and OpenStreetMap tiles (free, with the required credit). With the visitor's permission, the browser's location gives a straight-line distance and a rough drive time (labeled rough; no paid routing service); the location is never stored or sent. Each pickup result says what pickup saves compared with delivery and how far it is. A "Worth the drive if I save at least $__" setting hides the callout below the visitor's threshold.
+  *Check:* every restaurant has coordinates and shows on the map; allowing location shows distances in miles; denying it still shows the map and results; the callout follows the threshold setting.
+
+## Decision lines to add
+
+- 2026-11-29: F-series planned (Nick's request). Order: F1 checkout check (trust in the app numbers), F2 Tonight button (speed), F3 savings tracker (return visits), then F4 calendar and F5 share cards (they feed the weekly post), F6 group split, F7 usual orders, F8 map. The installable app idea from the same list is already built (M9 step 1).
+- 2026-11-29: Personal features stay on the visitor's device: usual group and budget, savings history, saved orders and location are never sent to TrueTab or stored anywhere else. No accounts until there's a reason to need them.
+- 2026-11-29: Real checkouts come in through a Google Form Nick owns (same approach as visitor photos), never by reading the apps. Addresses and names are never kept; Nick strips anything personal before adding a checkout to the data.
+- 2026-11-29: Not planned for now: nutrition or "protein per dollar." It would need a second dataset, and a wrong number there matters more than a wrong price.
