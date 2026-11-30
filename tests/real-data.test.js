@@ -165,3 +165,31 @@ test("every photo is a file in img/ with alt text, who took it and when", () => 
   assert.deepEqual(photoProblems({ src: "https://example.com/x.jpg", alt: "", by: "", taken: "soon" }), ["src", "alt", "by", "taken"]);
   assert.deepEqual(photoProblems({ src: "img/nowhere/none.jpg", alt: "A plate of food", by: "Nick Lax", taken: "2026-12-01" }), ["missing file"]);
 });
+
+// Breakfast dishes (meal: "breakfast") only show when they make sense for the meal asked for.
+const usesBreakfast = (res) => res.best.order.lines.some((l) => r("el-chilito").items.find((i) => i.id === (l.baseItemId || l.itemId))?.meal === "breakfast");
+const elChilito = (q) => M.search(real, Object.assign({ adults: 1, kids: 0, mode: "pickup" }, q)).results.find((x) => x.restaurant.id === "el-chilito");
+const wed = (h) => ({ day: 3, minutes: h * 60 });
+
+test("at 6 pm the migas burrito is no longer suggested; with Anything it still can be", () => {
+  assert.ok(usesBreakfast(elChilito({ meal: "any", when: wed(18) })), "migas burrito is the cheapest single meal");
+  assert.ok(!usesBreakfast(elChilito({ meal: "auto", when: wed(18) })));
+  assert.ok(!usesBreakfast(elChilito({ meal: "lunch-dinner", when: wed(8) })));
+});
+
+test("before 11 am, Match the time allows breakfast; Breakfast uses only breakfast dishes", () => {
+  assert.ok(usesBreakfast(elChilito({ meal: "auto", when: wed(8) })));
+  const b = elChilito({ meal: "breakfast", when: wed(14) });
+  assert.ok(b.best.order.lines.every((l) => r("el-chilito").items.find((i) => i.id === (l.baseItemId || l.itemId)).meal === "breakfast"));
+  const out = M.search(real, { adults: 1, kids: 0, meal: "breakfast", when: wed(12) });
+  assert.deepEqual(out.results.map((x) => x.restaurant.id), ["el-chilito"], "only spots with breakfast dishes");
+});
+
+test("a restaurant's stated breakfast end time is respected", () => {
+  const data = JSON.parse(JSON.stringify(real));
+  data.restaurants.find((x) => x.id === "el-chilito").breakfastUntil = "10:30";
+  const find = (q) => M.search(data, Object.assign({ adults: 1, kids: 0, mode: "pickup" }, q)).results.find((x) => x.restaurant.id === "el-chilito");
+  assert.ok(find({ meal: "breakfast", when: wed(9) }));
+  assert.equal(find({ meal: "breakfast", when: wed(11) }), undefined);
+  assert.equal(M.mealFor({ meal: "auto" }), "any", "no time set: anything");
+});

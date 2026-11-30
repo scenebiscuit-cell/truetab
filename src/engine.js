@@ -350,6 +350,26 @@
     return items.filter((i) => diet.every((t) => (i.tags || []).includes(t)));
   }
 
+  // Which meal a search is for. "auto" follows the time: before 11 am anything goes (breakfast or not),
+  // from 11 am on breakfast dishes are left out. No time set means anything.
+  const BREAKFAST_ENDS = 11 * 60;
+  function mealFor(query) {
+    const meal = query.meal || "any";
+    if (meal !== "auto") return meal;
+    if (!query.when) return "any";
+    return query.when.minutes < BREAKFAST_ENDS ? "any" : "lunch-dinner";
+  }
+
+  // Items allowed for the meal. Breakfast items carry meal: "breakfast"; a restaurant's
+  // breakfastUntil ("10:30"), when its menu states one, stops them after that time.
+  function mealItems(restaurant, items, meal, when) {
+    const servedNow = !restaurant.breakfastUntil || !when || when.minutes < toMinutes(restaurant.breakfastUntil);
+    const isBreakfast = (i) => i.meal === "breakfast";
+    if (meal === "breakfast") return items.filter((i) => isBreakfast(i) && servedNow);
+    if (meal === "lunch-dinner") return items.filter((i) => !isBreakfast(i));
+    return items.filter((i) => !isBreakfast(i) || servedNow);
+  }
+
   function cuisineAllowed(restaurant, cuisines) {
     if (!cuisines) return true; // no filter set: show everything
     return (restaurant.cuisines || []).some((c) => cuisines.includes(c));
@@ -358,7 +378,8 @@
   /*
    * The main search. For each restaurant, find the cheapest order that feeds the group
    * on every allowed channel, apply any deal running at that time, price it all-in, and rank.
-   * query: { adults, kids, budget, budgetMin, stretch, mode, cuisines, diet, sort, tipPct, when }
+   * query: { adults, kids, budget, budgetMin, stretch, mode, cuisines, diet, meal, sort, tipPct, when }
+   * meal: "any" (default) | "auto" (follows the time) | "breakfast" | "lunch-dinner"
    * mode: "any" | "takeout" (pickup or delivery) | "pickup" | "delivery" | "dine-in"
    */
   function search(data, query) {
@@ -374,10 +395,11 @@
     let closedNow = 0;
     // query.medians: typical prices from the full data, so a trimmed copy (one deal's items) is still compared with the whole area.
     const medians = query.medians || perPortionMedians(data);
+    const meal = mealFor(query);
     for (const r of data.restaurants) {
       if (!cuisineAllowed(r, query.cuisines)) continue;
       if (!isOpen(r, query.when)) { closedNow++; continue; }
-      const allowedItems = dietItems(r.items, query.diet);
+      const allowedItems = mealItems(r, dietItems(r.items, query.diet), meal, query.when);
       const options = [];
       for (const base of data.channels) {
         const inMode = modeAllows(query.mode, base.kind);
@@ -670,6 +692,8 @@
     activeDeals,
     itemsWithDeals,
     dietItems,
+    mealFor,
+    mealItems,
     cuisineAllowed,
     search,
     dealCheck,
