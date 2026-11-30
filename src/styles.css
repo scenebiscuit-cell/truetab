@@ -407,7 +407,10 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 /* Phones: the three page tabs share the width instead of scrolling sideways (How it works was hidden off-screen). */
 @media (max-width: 480px) {
   .tabs { width: 100%; }
-  .tabs .tab { flex: 1 1 0; padding: 0 var(--space-2); font-size: 15px; line-height: 1.15; white-space: normal; text-align: center; }
+  .tabs .tab { flex: 1 1 0; min-width: 0; padding: 4px; font-size: 14px; line-height: 1.15; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  .tabs .tab { font-size: 13px; padding: 4px 2px; }
 }
 
 /* Tonight (F2): the big one-tap search in the hero */
@@ -415,3 +418,9 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 .btn-big { min-height: 56px; font-size: 20px; padding: 0 var(--space-6); }
 .tonight .help { margin: 0; max-width: 40ch; }
 .see-all { margin: var(--space-4) 0 0; }
+/* My orders (F3) */
+.mine h2 { font-size: var(--fluid-title-2); line-height: 1.12; font-weight: 650; letter-spacing: -0.015em; margin-bottom: var(--space-3); }
+.mine-lead { max-width: var(--measure); margin: 0; }
+.mine-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.getting { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0 0; }
+.getting .help { margin: 0; }

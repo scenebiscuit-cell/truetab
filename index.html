@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-01">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01b">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -53,6 +53,7 @@
     <div class="wrap"><div class="tabs" role="tablist" aria-label="Views">
       <button type="button" class="tab" id="tab-feed" aria-selected="true" aria-controls="view-feed" role="tab">Feed my group</button>
       <button type="button" class="tab" id="tab-dish" aria-selected="false" aria-controls="view-dish" role="tab">Compare a dish</button>
+      <button type="button" class="tab" id="tab-mine" aria-selected="false" aria-controls="view-mine" role="tab">My orders</button>
       <button type="button" class="tab" id="tab-how" aria-selected="false" aria-controls="view-how" role="tab">How it works</button>
     </div></div>
 
@@ -230,6 +231,26 @@
       </div>
     </section>
 
+    <!-- My orders: kept on this device only -->
+    <section class="wrap view mine" id="view-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
+      <h2>My savings</h2>
+      <p class="mine-lead">When you pick a spot, tap <strong>I'm getting this</strong> on its card. TrueTab keeps the list on this device only; nothing is sent anywhere.</p>
+      <p class="summary" id="savings-summary"></p>
+      <div class="table-wrap" id="savings-wrap" hidden>
+        <table class="dish-table" id="savings-table">
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Restaurant</th><th scope="col">Est. total</th><th scope="col">Est. saving</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="mine-actions" id="savings-actions" hidden>
+        <button type="button" class="btn btn-ghost" id="savings-copy">Copy the list</button>
+        <button type="button" class="btn btn-ghost" id="savings-clear">Clear my history</button>
+      </div>
+      <p class="help" id="savings-msg" aria-live="polite"></p>
+    </section>
+
     <!-- How it works -->
     <section class="wrap view how" id="view-how" role="tabpanel" aria-labelledby="tab-how" hidden>
       <h2>How the numbers work</h2>
@@ -275,8 +296,8 @@
     </div>
   </footer>
 
-  <script src="data/austin-78745.js?v=2026-12-01"></script>
-  <script src="src/engine.js?v=2026-12-01"></script>
-  <script src="src/app.js?v=2026-12-01"></script>
+  <script src="data/austin-78745.js?v=2026-12-01b"></script>
+  <script src="src/engine.js?v=2026-12-01b"></script>
+  <script src="src/app.js?v=2026-12-01b"></script>
 </body>
 </html>

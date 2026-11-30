@@ -139,8 +139,61 @@
   const showStep = wireStaticTabs(document.querySelector('.steps[role="tablist"]'));
   $("notice-how").addEventListener("click", (e) => {
     e.preventDefault();
-    showView(2, true);
+    showView(3, true);
   });
+
+  /* ---------- My savings (F3): logged on this device only, never sent ---------- */
+  const SAVINGS_KEY = "truetab-savings";
+  function readSavings() {
+    try {
+      const list = JSON.parse(localStorage.getItem(SAVINGS_KEY));
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function writeSavings(list) {
+    try { localStorage.setItem(SAVINGS_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+  }
+  const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  function renderSavings() {
+    const month = isoDate(new Date()).slice(0, 7);
+    const s = M.savingsSummary(readSavings(), month);
+    const monthName = new Date().toLocaleDateString("en-US", { month: "long" });
+    $("savings-summary").replaceChildren(s.count
+      ? el("span", {}, "This month (" + monthName + "): ", el("strong", {}, `est. ${money(s.total)} saved`), ` across ${s.count} order${s.count === 1 ? "" : "s"}, compared with the cheapest delivery app each spot is on.`)
+      : `Nothing logged for ${monthName} yet.`);
+    const body = $("savings-table").querySelector("tbody");
+    body.replaceChildren(...s.entries.map((e) => el("tr", {},
+      el("td", {}, shortDate(e.date)),
+      el("td", {}, e.restaurant, el("span", { class: "sub" }, e.way)),
+      el("td", { class: "num" }, money(e.total)),
+      el("td", { class: "num" }, e.app ? `${money(e.saving)} vs ${e.app}` : "Not on an app"))));
+    $("savings-wrap").hidden = !s.count;
+    $("savings-actions").hidden = !readSavings().length;
+  }
+  function logOrder(r) {
+    const s = M.savingVsApp(r);
+    const list = readSavings();
+    list.push({ date: isoDate(new Date()), restaurant: r.restaurant.name, way: r.best.channelLabel, total: r.best.price.total,
+      app: s ? s.app : null, saving: s ? s.saving : 0 });
+    return writeSavings(list);
+  }
+  $("savings-copy").addEventListener("click", async () => {
+    const lines = readSavings().map((e) => `${e.date}  ${e.restaurant} (${e.way})  est. ${money(e.total)}` + (e.app ? `  saved est. ${money(e.saving)} vs ${e.app}` : ""));
+    try {
+      await navigator.clipboard.writeText(lines.join(String.fromCharCode(10)));
+      $("savings-msg").textContent = "Copied. Paste it anywhere.";
+    } catch (e) {
+      $("savings-msg").textContent = "Couldn't copy here. Select the table and copy it instead.";
+    }
+  });
+  $("savings-clear").addEventListener("click", () => {
+    if (!window.confirm("Clear your whole savings history on this device? This can't be undone.")) return;
+    try { localStorage.removeItem(SAVINGS_KEY); } catch (e) {}
+    renderSavings();
+    $("savings-msg").textContent = "Your savings history is cleared.";
+  });
+  $("tab-mine").addEventListener("click", renderSavings);
+  renderSavings();
 
   /* ---------- Feed my group ---------- */
   const hasRatings = data.restaurants.some((r) => r.rating && typeof r.rating.stars === "number");
@@ -501,10 +554,27 @@
         b.freeKids
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
+      gettingThis(r),
       el("div", { class: "card-tabs" },
         el("div", { class: "subtabs subtabs-card", role: "tablist", "aria-label": `${r.restaurant.name} details` }, tabEls),
         panelEls)
     );
+  }
+
+  /* "I'm getting this": log the order in My savings, with what it saves against the apps. */
+  function gettingThis(r) {
+    const s = M.savingVsApp(r);
+    const note = el("p", { class: "help", "aria-live": "polite" },
+      s && s.saving > 0 ? `Saves est. ${money(s.saving)} vs ${s.app}.` : "");
+    const btn = el("button", { type: "button", class: "btn btn-ghost" }, "I'm getting this");
+    btn.addEventListener("click", () => {
+      if (!logOrder(r)) { note.textContent = "Couldn't save on this device (private browsing?)."; return; }
+      btn.disabled = true;
+      btn.textContent = "Added to My orders";
+      note.textContent = s && s.saving > 0 ? `Logged: est. ${money(s.saving)} saved vs ${s.app}.` : "Logged in My orders.";
+      renderSavings();
+    });
+    return el("div", { class: "getting" }, btn, note);
   }
 
   /* ---------- Is the deal actually a value? ---------- */
