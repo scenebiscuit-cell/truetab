@@ -192,8 +192,67 @@
     renderSavings();
     $("savings-msg").textContent = "Your savings history is cleared.";
   });
-  $("tab-mine").addEventListener("click", renderSavings);
+  $("tab-mine").addEventListener("click", () => { renderSavings(); renderUsual(); });
   renderSavings();
+
+  /* ---------- My usual orders (F7): saved on this device only ---------- */
+  const USUAL_KEY = "truetab-usual-orders";
+  function readUsualOrders() {
+    try {
+      const list = JSON.parse(localStorage.getItem(USUAL_KEY));
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function writeUsualOrders(list) {
+    try { localStorage.setItem(USUAL_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+  }
+  function saveUsual(r) {
+    const today = isoDate(new Date());
+    const menu = new Map(M.menuOn(data, r.restaurant, r.best.channelId, today).map((m) => [m.id, m]));
+    const lines = r.best.order.lines
+      .map((l) => ({ itemId: menu.has(l.itemId) ? l.itemId : l.baseItemId, qty: l.qty }))
+      .filter((l) => menu.has(l.itemId))
+      .map((l) => Object.assign(l, { unitPrice: menu.get(l.itemId).price }));
+    if (!lines.length) return false;
+    const list = readUsualOrders();
+    list.push({ id: Date.now().toString(36), restaurantId: r.restaurant.id, channelId: r.best.channelId, savedOn: today, lines });
+    return writeUsualOrders(list);
+  }
+  function renderUsual() {
+    const now = new Date();
+    const when = { day: now.getDay(), minutes: now.getHours() * 60 + now.getMinutes(), date: isoDate(now) };
+    const list = readUsualOrders();
+    const box = $("usual-list");
+    if (!list.length) {
+      box.replaceChildren(el("p", { class: "help" }, "No saved orders yet."));
+      return;
+    }
+    box.replaceChildren(...list.map((saved) => {
+      const u = M.usualOrder(data, saved, when, isoDate(now));
+      const remove = el("button", { type: "button", class: "btn-link" }, "Remove", el("span", { class: "sr-only" }, u ? ` ${u.restaurantName} order` : " saved order"));
+      remove.addEventListener("click", () => {
+        writeUsualOrders(readUsualOrders().filter((x) => x.id !== saved.id));
+        renderUsual();
+        $("usual-msg").textContent = "Removed.";
+      });
+      if (!u) return el("article", { class: "usual" }, el("p", {}, "This restaurant or way to order isn't on TrueTab anymore."), remove);
+      const since = shortDate(u.savedOn);
+      const change = Math.abs(u.change) < 0.005 ? `Same price as on ${since}`
+        : u.change > 0 ? `Up ${money(u.change)} since ${since}` : `Down ${money(-u.change)} since ${since}`;
+      return el("article", { class: "usual" },
+        el("h3", {}, u.restaurantName),
+        el("p", { class: "meta" }, u.channelLabel, " · ", u.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")),
+        el("p", {}, el("span", { class: "price-label" }, "Estimated total today "), el("strong", { class: "price" }, money(u.total))),
+        el("div", { class: "tags" },
+          el("span", { class: "tag " + (u.change > 0.005 ? "tag-over" : u.change < -0.005 ? "tag-fits" : "tag-same") }, change),
+          u.deals.length ? el("span", { class: "tag tag-fits" }, "Deal on now") : null),
+        u.deals.length ? el("p", { class: "help" }, u.deals.map((d) => d.title).join(" · ")) : null,
+        u.gone ? el("p", { class: "help" }, `${u.gone} item${u.gone === 1 ? " is" : "s are"} no longer on the menu, so ${u.gone === 1 ? "it isn't" : "they aren't"} counted.`) : null,
+        el("p", { class: "help" }, "Before tip, without deals", u.estimated ? "; app prices estimated." : "."),
+        remove);
+    }));
+  }
+  renderUsual();
 
   /* ---------- Feed my group ---------- */
   const hasRatings = data.restaurants.some((r) => r.rating && typeof r.rating.stars === "number");
@@ -586,7 +645,15 @@
       catch (e) { note.textContent = "Couldn't make the image in this browser."; }
       share.disabled = false;
     });
-    return el("div", { class: "getting" }, btn, share, note);
+    const keep = el("button", { type: "button", class: "btn btn-ghost" }, "Save as usual");
+    keep.addEventListener("click", () => {
+      if (!saveUsual(r)) { note.textContent = "Couldn't save on this device (private browsing?)."; return; }
+      keep.disabled = true;
+      keep.textContent = "Saved to My orders";
+      note.textContent = "Saved. My orders shows its price each visit.";
+      renderUsual();
+    });
+    return el("div", { class: "getting" }, btn, keep, share, note);
   }
 
   /* ---------- Split the bill (F6): names stay on this page, nothing is saved or sent ---------- */

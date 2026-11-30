@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-01e">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01f">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -233,7 +233,12 @@
 
     <!-- My orders: kept on this device only -->
     <section class="wrap view mine" id="view-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
-      <h2>My savings</h2>
+      <h2>My usual orders</h2>
+      <p class="mine-lead">Tap <strong>Save as usual</strong> on a result to keep that order here. Each time you visit, it shows today's price, how much it changed since you saved it, and any deal on it right now. Saved on this device only.</p>
+      <div id="usual-list" class="usual-list"></div>
+      <p class="help" id="usual-msg" aria-live="polite"></p>
+
+      <h2 class="mine-second">My savings</h2>
       <p class="mine-lead">When you pick a spot, tap <strong>I'm getting this</strong> on its card. TrueTab keeps the list on this device only; nothing is sent anywhere.</p>
       <p class="summary" id="savings-summary"></p>
       <div class="table-wrap" id="savings-wrap" hidden>
@@ -296,8 +301,8 @@
     </div>
   </footer>
 
-  <script src="data/austin-78745.js?v=2026-12-01e"></script>
-  <script src="src/engine.js?v=2026-12-01e"></script>
-  <script src="src/app.js?v=2026-12-01e"></script>
+  <script src="data/austin-78745.js?v=2026-12-01f"></script>
+  <script src="src/engine.js?v=2026-12-01f"></script>
+  <script src="src/app.js?v=2026-12-01f"></script>
 </body>
 </html>

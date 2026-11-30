@@ -28,6 +28,7 @@ TrueTab looks like a modern food-ordering app: bright, photo-first, rounded and 
 - Page tabs are four: Feed my group, Compare a dish, My orders, How it works. On phones they share the width at 14px (13px under 360px) and wrap to two lines.
 - Each result has a ghost **I'm getting this** button under its price, with the estimated saving next to it.
 - Share images: white, a teal top bar, TrueTab wordmark with the teal T, Figtree 800 for the name and total, muted grey for labels, teal for the deal line and the site address. Never dark, so they read the same everywhere they're posted.
+- Each result's action row: I'm getting this, Save as usual, Share as image (ghost pills). My orders lists usual orders as small cards (today's total, a change tag: red when up, green when down, grey when the same; a green Deal on now tag), then My savings.
 - Settings hidden in another step are always summarized in one visible line ("Search settings: ...").
 - Cuisine is a filter above the results: one horizontally scrolling row of chips with counts that sticks under the top bar while you scroll. "All" is selected by default; a cuisine with no results is greyed out. It never remembers a choice between visits.
 - **Tonight** sits under the hero lead: a large solid `accent` pill (56px) with one line of help. With Show results, it's one of the two filled buttons; both start a search.
