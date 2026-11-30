@@ -19,3 +19,10 @@ test("every file the service worker saves for offline exists", () => {
   const core = JSON.parse(sw.match(/const CORE = (\[[^\]]*\])/)[1]);
   for (const f of core) if (f !== "./") assert.ok(fs.existsSync(path.join(root, f)), f);
 });
+
+test("every page script parses (a typo in app.js would otherwise only show up in the browser)", () => {
+  const { execFileSync } = require("node:child_process");
+  for (const f of ["src/app.js", "src/engine.js", "src/report.js", "sw.js", "data/austin-78745.js"]) {
+    execFileSync(process.execPath, ["--check", path.join(root, f)]);
+  }
+});

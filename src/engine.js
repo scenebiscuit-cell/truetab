@@ -415,6 +415,23 @@
     return items.filter((i) => !isBreakfast(i) || servedNow);
   }
 
+  /*
+   * Savings (F3): what ordering this way saves compared with the cheapest delivery app the restaurant is on,
+   * for the same group. null when it isn't on an app, or this way is the app itself.
+   */
+  function savingVsApp(result) {
+    const alt = result.appAlt;
+    if (!alt || alt.channelId === result.best.channelId) return null;
+    return { app: alt.channelLabel, saving: cents(Math.max(0, alt.total - result.best.price.total)) };
+  }
+
+  // Savings logged on the visitor's device: this month's entries (month = "YYYY-MM"), their total, newest first.
+  function savingsSummary(entries, month) {
+    const list = (entries || []).filter((e) => typeof e.date === "string" && e.date.startsWith(month))
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    return { entries: list, count: list.length, total: cents(list.reduce((n, e) => n + (e.saving || 0), 0)) };
+  }
+
   // Tonight (F2): spots with a deal or BOGO running first, otherwise in their usual order; top n.
   function tonightOrder(results, n) {
     const hasDeal = (r) => r.best.deals.length > 0 || r.best.bogo;
@@ -525,10 +542,14 @@
         hiddenBelow++;
         continue;
       }
+      // The cheapest delivery-app way to get this group fed, even when the search hides apps (F3 savings).
+      const appOpts = allOptions.filter((o) => (data.channels.find((c) => c.id === o.channelId) || {}).requiresApp)
+        .sort((a, b) => a.price.total - b.price.total);
       results.push({
         restaurant: r,
         best,
         options: shown,
+        appAlt: appOpts.length ? { channelId: appOpts[0].channelId, channelLabel: appOpts[0].channelLabel, total: appOpts[0].price.total } : null,
         status: budgetStatus(best.price.total, query.budget, query.stretch),
         value: valueScore(r.rating, best.perPerson)
       });
@@ -755,6 +776,8 @@
     dietItems,
     mealFor,
     tonightOrder,
+    savingVsApp,
+    savingsSummary,
     checkoutBasis,
     mealItems,
     cuisineAllowed,

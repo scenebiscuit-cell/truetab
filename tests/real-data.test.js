@@ -236,3 +236,26 @@ test("checkouts older than 90 days, or for another app, are ignored", () => {
 test("the real data has no checkouts yet, so app estimates use the typical markup", () => {
   for (const x of real.restaurants) assert.equal(M.checkoutBasis(x, "ubereats", "2026-11-30"), null, x.id);
 });
+// F3: savings compared with the cheapest app the restaurant is on, for the same group.
+test("pickup at a spot on an app saves the gap to that app; spots on no app claim no saving", () => {
+  const q = { adults: 2, kids: 0, mode: "pickup", meal: "lunch-dinner", today: "2026-11-30" };
+  const out = M.search(real, q).results;
+  const ec = out.find((x) => x.restaurant.id === "el-chilito");
+  const s = M.savingVsApp(ec);
+  assert.equal(s.app, "Uber Eats");
+  assert.equal(s.saving, M.cents(ec.appAlt.total - ec.best.price.total));
+  assert.ok(s.saving > 0);
+  const mb = out.find((x) => x.restaurant.id === "moreno-burger");
+  if (mb) assert.equal(M.savingVsApp(mb), null, "Moreno isn't on an app");
+  const viaApp = M.search(real, Object.assign({}, q, { mode: "delivery" })).results.find((x) => x.restaurant.id === "el-chilito");
+  assert.equal(M.savingVsApp(viaApp), null, "ordering on the app saves nothing against itself");
+});
+
+test("this month's savings add up and skip other months", () => {
+  const log = [{ date: "2026-11-02", saving: 4.1 }, { date: "2026-11-20", saving: 6.25 }, { date: "2026-10-31", saving: 9 }, { date: "2026-11-21", saving: 0 }];
+  const s = M.savingsSummary(log, "2026-11");
+  assert.equal(s.count, 3);
+  assert.equal(s.total, 10.35);
+  assert.equal(s.entries[0].date, "2026-11-21");
+  assert.equal(M.savingsSummary(null, "2026-11").total, 0);
+});
