@@ -574,7 +574,86 @@
       note.textContent = s && s.saving > 0 ? `Logged: est. ${money(s.saving)} saved vs ${s.app}.` : "Logged in My orders.";
       renderSavings();
     });
-    return el("div", { class: "getting" }, btn, note);
+    const share = el("button", { type: "button", class: "btn btn-ghost" }, "Share as image");
+    share.addEventListener("click", async () => {
+      share.disabled = true;
+      try { note.textContent = await shareImage(r); }
+      catch (e) { note.textContent = "Couldn't make the image in this browser."; }
+      share.disabled = false;
+    });
+    return el("div", { class: "getting" }, btn, share, note);
+  }
+
+  /* ---------- Share cards (F5): one result drawn as a 1080 x 1080 image, in the browser ---------- */
+  function wrapText(ctx, text, width, maxLines) {
+    const words = text.split(" ");
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width > width && line) { lines.push(line); line = w; }
+      else line = next;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+      lines.length = maxLines;
+      lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + "…";
+    }
+    return lines;
+  }
+  async function drawShareCard(t) {
+    const S = 1080, P = 80, W = S - 2 * P;
+    const c = document.createElement("canvas");
+    c.width = S; c.height = S;
+    const ctx = c.getContext("2d");
+    try { await Promise.all(["400", "700", "800"].map((w) => document.fonts.load(`${w} 40px Figtree`))); } catch (e) {}
+    const font = (w, px) => { ctx.font = `${w} ${px}px Figtree, system-ui, sans-serif`; };
+    const INK = "#191919", MUTED = "#5c5c5c", TEAL = "#0f766e";
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, S, S);
+    ctx.fillStyle = TEAL; ctx.fillRect(0, 0, S, 16);
+    ctx.textBaseline = "alphabetic";
+    let y = P + 40;
+    font(800, 44); ctx.fillStyle = TEAL; ctx.fillText("T", P, y);
+    const tW = ctx.measureText("T").width; ctx.fillStyle = INK; ctx.fillText("rueTab", P + tW, y);
+    const text = (str, w, px, color, gap, maxLines, lh) => {
+      font(w, px); ctx.fillStyle = color;
+      for (const line of wrapText(ctx, str, W, maxLines || 1)) { y += px * (lh || 1.2); ctx.fillText(line, P, y); }
+      y += gap;
+    };
+    y += 40;
+    text(t.restaurant, 800, 72, INK, 8, 2);
+    text(t.who, 400, 34, MUTED, 40, 1);
+    text(t.totalLabel.toUpperCase(), 700, 26, MUTED, 0, 1);
+    text(t.total, 800, 140, INK, 10, 1, 1);
+    if (t.perPerson) text(t.perPerson, 400, 34, INK, 10, 1);
+    text(t.via, 700, 32, INK, 24, 2);
+    if (t.deal) text(t.deal, 700, 30, TEAL, 24, 2);
+    for (const l of t.lines) text(l, 400, 28, INK, 4, 1);
+    if (t.more) text(`+ ${t.more} more`, 400, 28, MUTED, 4, 1);
+    y = S - P - 86;
+    text(t.date, 400, 24, MUTED, 8, 2);
+    text(t.site, 800, 32, TEAL, 0, 1);
+    return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("no image"))), "image/png"));
+  }
+  async function shareImage(r) {
+    const q = readQuery();
+    const t = M.shareText(r, { adults: q.adults, kids: q.kids }, isoDate(new Date()));
+    const blob = await drawShareCard(t);
+    const file = new File([blob], `truetab-${r.restaurant.id}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: `TrueTab: ${r.restaurant.name}`, text: "https://scenebiscuit.com/truetab/" });
+        return "Shared.";
+      } catch (e) {
+        if (e && e.name === "AbortError") return "";
+      }
+    }
+    const a = el("a", { href: URL.createObjectURL(blob), download: file.name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    return `Image saved as ${file.name}.`;
   }
 
   /* ---------- Is the deal actually a value? ---------- */
