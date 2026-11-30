@@ -46,6 +46,13 @@
   });
   syncThemeButton();
 
+  /* ---------- Report a problem (footer) ---------- */
+  const reportUrl = M.photoFormLink(data.supportForm, "", []);
+  if (reportUrl) {
+    $("report-link").href = reportUrl;
+    $("report-wrap").hidden = false;
+  }
+
   /* ---------- Install the app, share it ---------- */
   // Chrome/Edge/Android fire beforeinstallprompt when the site can be installed: then one tap installs it.
   // iPhone has no install prompt, so the button explains Add to Home Screen instead.
@@ -363,6 +370,9 @@
         ? el("p", { class: "help" }, `Before tip. A usual ${Math.round(p.tipSuggestedPct * 100)}% tip would add about ${money(p.tipIfAdded)}. To count it, turn on "Add a tip" in step 4, Costs.`)
         : null,
       b.estimated ? el("p", { class: "help" }, basisNote(b)) : null,
+      reportUrl
+        ? el("p", { class: "help" }, "Wrong price or info? ", el("a", { href: reportUrl, target: "_blank", rel: "noopener" }, "Report it", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), ` and say it's about ${r.restaurant.name}.`)
+        : null,
       b.estimated && sendCheckout
         ? el("p", { class: "help" }, `Ordered from here on ${b.channelLabel}? `, el("a", { href: sendCheckout, target: "_blank", rel: "noopener" }, "Send your checkout", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), " to make this estimate more accurate.")
         : null

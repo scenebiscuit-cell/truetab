@@ -13,6 +13,7 @@ Created by Nick Lax.
 - **Meal:** Match the time (default: breakfast dishes like migas only before 11 am), Breakfast, Lunch or dinner, or Anything. Breakfast dishes are marked in the data.
 - **Deals:** set prices, percent off, dollars off and kids eat free, applied only on their days, hours and ways to order. Each card shows the deal and how much it saves.
 - **App price estimator:** DoorDash and Uber Eats menu prices estimated from the restaurant's price plus 20% (set by `defaultMarkupPct` in the data file, explained on each result), then typical fees. Always labeled "est."
+- **Report a problem:** a footer link and "Wrong price or info? Report it" on each result open the support form (a Google Form Nick owns, `supportForm` in the data).
 - **Real checkouts:** when people send what DoorDash or Uber Eats actually charged at a restaurant (a Google Form, reviewed by Nick, `docs/CHECKOUT-FORM.md`), that restaurant's app estimates use the real markup and fees for 90 days and say "Based on 2 real checkouts". Otherwise they say "Typical app markup (no real checkouts yet)".
 - **Deal check:** every deal is graded Real deal, Small saving or Not worth it, with reasons: savings versus the same order, versus the cheapest way to order without any deal, versus similar dishes nearby, and versus the item's recent prices.
 - **Kids' meals, card surcharges, to-go fees and opening hours** are counted when the menu states them.
