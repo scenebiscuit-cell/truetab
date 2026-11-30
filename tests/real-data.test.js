@@ -277,3 +277,43 @@ test("share card text uses the card's numbers and says est. on every money amoun
   assert.equal(one.perPerson, null);
   assert.equal(one.who, "Feeding 1 adult");
 });
+
+// F6: group order split. Shares must add up to the all-in total to the cent.
+const cents100 = (n) => Math.round(n * 100);
+const addsUp = (s) => s.people.reduce((n, p) => n + cents100(p.total), 0) === cents100(s.price.total);
+
+test("a 3-person split adds up to the all-in total exactly, fees split evenly or by food", () => {
+  const ec = r("el-chilito");
+  const people = [
+    { name: "Ana", lines: [{ itemId: "ec-t-pastor", qty: 3 }] },
+    { name: "Ben", lines: [{ itemId: "ec-bur-pastor", qty: 1 }, { itemId: "ec-queso", qty: 1 }] },
+    { name: "Cy", lines: [{ itemId: "ec-t-veggie", qty: 1 }] }
+  ];
+  for (const feeMode of ["even", "food"]) {
+    const s = M.splitBill(real, ec, "ubereats", people, { feeMode, tipPct: 0.18, orderer: 1, today: "2026-11-30" });
+    assert.ok(addsUp(s), feeMode);
+    assert.equal(s.channelLabel, "Uber Eats");
+    assert.ok(s.estimated);
+    assert.ok(s.price.tip > 0 && s.price.fees > 0);
+    // Tax follows the food: whoever ate more pays more tax.
+    assert.ok(s.people[1].tax > s.people[2].tax);
+  }
+  const even = M.splitBill(real, ec, "ubereats", people, { feeMode: "even", today: "2026-11-30" });
+  assert.ok(Math.abs(even.people[0].fees - even.people[2].fees) <= 0.02, "even fees are within the rounding pennies");
+  const pickup = M.splitBill(real, ec, "pickup", people, { tipPct: 0.18 });
+  assert.equal(pickup.price.tip, 0, "pickup has no tip");
+  assert.ok(addsUp(pickup));
+});
+
+test("pennies left over from rounding go to the person who ordered, and say how many", () => {
+  // Three people, a $1.00 fee split evenly: 33 + 33 + 33 cents, and the orderer pays the 34th.
+  const data = JSON.parse(JSON.stringify(real));
+  data.taxRate = 0;
+  data.channels.find((c) => c.id === "pickup").deliveryFee = 1;
+  const people = ["A", "B", "C"].map((name) => ({ name, lines: [{ itemId: "ec-t-pastor", qty: 1 }] }));
+  const s = M.splitBill(data, data.restaurants.find((x) => x.id === "el-chilito"), "pickup", people, { orderer: 2 });
+  assert.deepEqual(s.people.map((p) => p.fees), [0.33, 0.33, 0.34]);
+  assert.equal(s.pennies, 1);
+  assert.ok(addsUp(s));
+  assert.equal(M.splitBill(real, r("moreno-burger"), "ubereats", people, {}), null, "not on that app");
+});

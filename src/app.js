@@ -507,7 +507,8 @@
       ["price", "Price breakdown", breakdown],
       r.options.length > 1 ? ["ways", "Ways to order", [channels]] : null,
       b.check ? ["deal", "Deal check", [dealBlock(b)]] : null,
-      ["reviews", "Reviews", [reviewLinks(r.restaurant), sourceLine(r.restaurant)]]
+      ["reviews", "Reviews", [reviewLinks(r.restaurant), sourceLine(r.restaurant)]],
+      ["split", "Split the bill", [el("div", { class: "split" })]]
     ].filter(Boolean);
     const id = (key, part) => `r${n}-${part}-${key}`;
     const tabEls = sections.map(([key, label], i) =>
@@ -515,7 +516,11 @@
         "aria-selected": String(i === 0) }, label));
     const panelEls = sections.map(([key, , body]) =>
       el("div", { class: "subpanel card-panel", role: "tabpanel", id: id(key, "panel"), "aria-labelledby": id(key, "tab"), tabindex: "0" }, body));
-    wireTabs(tabEls, panelEls);
+    // The split is built the first time its tab opens.
+    wireTabs(tabEls, panelEls, (i) => {
+      const box = panelEls[i].querySelector(".split");
+      if (box && !box.childNodes.length) splitPanel(box, r, q, n);
+    });
 
     const extra = b.order.portions - out.portions;
     const verdict = b.check ? VERDICT[b.check.verdict] : null;
@@ -582,6 +587,131 @@
       share.disabled = false;
     });
     return el("div", { class: "getting" }, btn, share, note);
+  }
+
+  /* ---------- Split the bill (F6): names stay on this page, nothing is saved or sent ---------- */
+  function splitPanel(box, r, q, n) {
+    const rest = r.restaurant;
+    const uid = (part) => `r${n}-split-${part}`;
+    const ways = r.options.map((o) => ({ id: o.channelId, label: o.channelLabel }));
+    let way = r.best.channelId;
+    let feeMode = "even";
+    let orderer = 0;
+    const people = [];
+    const msg = el("p", { class: "help", "aria-live": "polite" });
+
+    const waySel = el("select", { id: uid("way") }, ways.map((w) => el("option", { value: w.id }, w.label)));
+    waySel.value = way;
+    waySel.addEventListener("change", () => { way = waySel.value; draw(); });
+    const feeSel = el("select", { id: uid("fees") },
+      el("option", { value: "even" }, "Evenly"), el("option", { value: "food" }, "By what each person ordered"));
+    feeSel.addEventListener("change", () => { feeMode = feeSel.value; draw(); });
+
+    const nameIn = el("input", { id: uid("name"), type: "text", autocomplete: "off", maxlength: "24", placeholder: "First name" });
+    const addBtn = el("button", { type: "button", class: "btn btn-ghost" }, "Add person");
+    const addPerson = () => {
+      const name = nameIn.value.trim().slice(0, 24);
+      if (!name) { msg.textContent = "Type a first name, then Add person."; nameIn.focus(); return; }
+      people.push({ name, lines: [] });
+      nameIn.value = "";
+      draw();
+      msg.textContent = `Added ${name}. Pick what ${name} is getting.`;
+      const pick = box.querySelector(`#${uid("pick-" + (people.length - 1))}`);
+      if (pick) pick.focus();
+    };
+    addBtn.addEventListener("click", addPerson);
+    nameIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addPerson(); } });
+
+    const peopleBox = el("div", { class: "split-people" });
+    const result = el("div", { class: "split-result" });
+
+    function personBlock(p, i, menu) {
+      const pick = el("select", { id: uid("pick-" + i) }, menu.map((m) => el("option", { value: m.id }, `${m.name} (${m.estimated ? "est. " : ""}${money(m.price)})`)));
+      const qty = el("input", { id: uid("qty-" + i), type: "number", inputmode: "numeric", min: "1", max: "20", step: "1", value: "1" });
+      const add = el("button", { type: "button", class: "btn btn-ghost" }, "Add");
+      add.addEventListener("click", () => {
+        const k = Math.min(20, Math.max(1, Math.floor(Number(qty.value) || 1)));
+        const same = p.lines.find((l) => l.itemId === pick.value);
+        if (same) same.qty += k; else p.lines.push({ itemId: pick.value, qty: k });
+        draw();
+        msg.textContent = `Added to ${p.name}.`;
+      });
+      const byId = new Map(menu.map((m) => [m.id, m]));
+      const lines = el("ul", { class: "split-lines" }, p.lines.map((l, j) => {
+        const m = byId.get(l.itemId);
+        const rm = el("button", { type: "button", class: "btn-link" }, "Remove", el("span", { class: "sr-only" }, ` ${m ? m.name : "item"} from ${p.name}`));
+        rm.addEventListener("click", () => { p.lines.splice(j, 1); draw(); msg.textContent = "Removed."; });
+        return el("li", {}, m ? `${l.qty} × ${m.name}` : `${l.qty} × (not sold this way)`, " ", rm);
+      }));
+      const who = el("input", { type: "radio", name: uid("orderer"), id: uid("orderer-" + i), checked: i === orderer ? true : null });
+      who.addEventListener("change", () => { orderer = i; draw(); });
+      const drop = el("button", { type: "button", class: "btn-link" }, "Remove person", el("span", { class: "sr-only" }, ` ${p.name}`));
+      drop.addEventListener("click", () => {
+        people.splice(i, 1);
+        if (orderer >= people.length) orderer = 0;
+        draw();
+        msg.textContent = `Removed ${p.name}.`;
+      });
+      return el("fieldset", { class: "split-person" },
+        el("legend", {}, p.name),
+        el("div", { class: "split-add" },
+          el("div", { class: "field" }, el("label", { for: pick.id }, "Item"), pick),
+          el("div", { class: "field split-qty" }, el("label", { for: qty.id }, "How many"), qty),
+          add),
+        lines,
+        el("div", { class: "split-person-foot" },
+          el("label", { class: "inline-check", for: who.id }, who, " Placing the order"),
+          drop));
+    }
+
+    function draw() {
+      const menu = M.menuOn(data, rest, way, isoDate(new Date()));
+      peopleBox.replaceChildren(...people.map((p, i) => personBlock(p, i, menu)));
+      result.replaceChildren();
+      if (!people.length) {
+        result.append(el("p", { class: "help" }, "Add everyone who's ordering, then pick what each person is getting."));
+        return;
+      }
+      const s = M.splitBill(data, rest, way, people, { feeMode, orderer, tipPct: q.tipPct, today: isoDate(new Date()) });
+      if (!s || !s.price.subtotal) {
+        result.append(el("p", { class: "help" }, "Pick at least one item to see the split."));
+        return;
+      }
+      const est = s.estimated ? "est. " : "";
+      const rows = s.people.map((p, i) => {
+        const copy = el("button", { type: "button", class: "btn-link" }, "Copy for Venmo", el("span", { class: "sr-only" }, ` (${p.name})`));
+        copy.addEventListener("click", async () => {
+          const what = people[i].lines.map((l) => { const m = menu.find((x) => x.id === l.itemId); return m ? `${l.qty} × ${m.name}` : null; }).filter(Boolean).join(", ");
+          const text = `${rest.name} (${s.channelLabel}): ${p.name} owes ${est}${money(p.total)} for ${what || "their share"}, plus their share of tax${s.price.fees ? " and fees" : ""}${s.price.tip ? " and tip" : ""}. Split with TrueTab.`;
+          try { await navigator.clipboard.writeText(text); msg.textContent = `Copied ${p.name}'s line. Paste it into Venmo's note.`; }
+          catch (e) { msg.textContent = text; }
+        });
+        return el("tr", {},
+          el("th", { scope: "row" }, p.name, i === s.orderer ? " (placing the order)" : "",
+            el("span", { class: "sub" }, `Food ${money(p.food)} · tax ${money(p.tax)}` + (s.price.fees ? ` · fees ${money(p.fees)}` : "") + (s.price.tip ? ` · tip ${money(p.tip)}` : ""))),
+          el("td", { class: "num" }, el("strong", {}, est + money(p.total))), el("td", {}, copy));
+      });
+      result.append(
+        el("div", { class: "table-wrap" }, el("table", { class: "dish-table split-table" },
+          el("thead", {}, el("tr", {}, ["Person", "Owes"].map((h) => el("th", { scope: "col" }, h)), el("th", { scope: "col" }, el("span", { class: "sr-only" }, "Copy")))),
+          el("tbody", {}, rows),
+          el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "Estimated total"), el("td", { class: "num" }, el("strong", {}, money(s.price.total))), el("td", {}))))),
+        el("p", { class: "help" },
+          `Tax${s.price.tip ? " and tip" : ""} split by what each person ordered; fees split ${feeMode === "even" ? "evenly" : "by what each person ordered"}. `,
+          s.pennies ? `${s.people[s.orderer].name} pays ${s.pennies} extra cent${s.pennies === 1 ? "" : "s"} left over from rounding. ` : "",
+          s.price.tip ? "" : (s.price.tipSuggestedPct ? "Before tip (turn on Add a tip in step 4 to split one). " : ""),
+          "Deals aren't counted in the split. ", s.estimated ? "App prices and fees are estimated. " : "", "TrueTab never handles payments."));
+    }
+
+    box.append(
+      el("p", { class: "help" }, "Ordering together? Add each person by first name and what they're getting. Names stay on this page; nothing is saved."),
+      el("div", { class: "split-controls" },
+        el("div", { class: "field" }, el("label", { for: waySel.id }, "Order through"), waySel),
+        el("div", { class: "field" }, el("label", { for: feeSel.id }, "Split fees"), feeSel)),
+      el("div", { class: "split-new" },
+        el("div", { class: "field" }, el("label", { for: nameIn.id }, "Add a person"), nameIn), addBtn),
+      peopleBox, result, msg);
+    draw();
   }
 
   /* ---------- Share cards (F5): one result drawn as a 1080 x 1080 image, in the browser ---------- */

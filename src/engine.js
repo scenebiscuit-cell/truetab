@@ -352,6 +352,92 @@
     };
   }
 
+  // A way to order at this restaurant with its prices settled: real checkouts (F1) override the
+  // app's typical fees and the default markup. null when the restaurant doesn't offer it.
+  function pricedChannel(restaurant, base, today, defaultMarkup) {
+    let ch = channelFor(restaurant, base);
+    if (!ch) return null;
+    const basis = ch.estimateFromDirect ? checkoutBasis(restaurant, ch.id, today) : null;
+    if (basis) ch = Object.assign({}, ch, basis.fees);
+    return { ch, basis, markup: basis && basis.markupPct !== null ? basis.markupPct : defaultMarkup };
+  }
+
+  // The restaurant's own charges for this way to order: its card surcharge and per-item to-go fee.
+  function restaurantExtras(restaurant, ch, itemCount) {
+    return {
+      surchargePct: ch.priceKey === "direct" ? restaurant.cardSurchargePct || 0 : 0,
+      toGoFee: ch.kind === "pickup" || ch.id === "direct" ? restaurant.toGoItemFee || 0 : 0,
+      itemCount
+    };
+  }
+
+  /*
+   * Group order split (F6). people: [{ name, lines: [{ itemId, qty }] }] at one restaurant, one way to order.
+   * Tax and tip are split by each person's share of the food. Delivery, service, small-order, other app
+   * fees and the restaurant's own charges are split evenly (feeMode "even", the default) or by share of food
+   * ("food"). Everything is counted in whole cents; pennies left over from rounding go to the person who
+   * ordered (index `orderer`), so the shares always add up to the all-in total exactly.
+   * Deals aren't applied. Returns null if the restaurant doesn't offer that way to order.
+   */
+  function splitBill(data, restaurant, channelId, people, opts) {
+    const o = opts || {};
+    const base = data.channels.find((c) => c.id === channelId);
+    const pc = base && pricedChannel(restaurant, base, o.today || localDate(new Date()),
+      typeof data.defaultMarkupPct === "number" ? data.defaultMarkupPct : 0.2);
+    if (!pc) return null;
+    const ch = pc.ch;
+    const items = new Map(itemsForChannel(restaurant.items, ch, pc.markup).map((i) => [i.id, i]));
+    const toCents = (n) => Math.round(n * 100);
+    const foodCents = people.map((p) => (p.lines || []).reduce((sum, l) => {
+      const item = items.get(l.itemId);
+      const price = item ? itemPrice(item, ch) : null;
+      return price === null ? sum : sum + toCents(price) * Math.max(0, Math.floor(l.qty || 0));
+    }, 0));
+    const itemCount = people.reduce((n, p) => n + (p.lines || []).reduce((m, l) => m + Math.max(0, Math.floor(l.qty || 0)), 0), 0);
+    const subtotalCents = foodCents.reduce((a, b) => a + b, 0);
+    const tip = ch.kind === "pickup" ? 0 : o.tipPct || 0;
+    const price = allInPrice(subtotalCents / 100, ch, data.taxRate, tip, restaurantExtras(restaurant, ch, itemCount));
+    const orderer = Math.min(Math.max(0, o.orderer || 0), Math.max(0, people.length - 1));
+    const even = people.map(() => 1);
+    const byFood = subtotalCents > 0 ? foodCents : even;
+    // Whole cents for each person, by weight, rounded down; what's left goes to the orderer.
+    const share = (amount, weights) => {
+      const total = toCents(amount);
+      const sum = weights.reduce((a, b) => a + b, 0);
+      const out = weights.map((w) => (sum ? Math.floor((total * w) / sum) : 0));
+      const left = total - out.reduce((a, b) => a + b, 0);
+      if (people.length) out[orderer] += left;
+      return { out, left };
+    };
+    const feeWeights = o.feeMode === "food" ? byFood : even;
+    const fees = share(price.fees, feeWeights);
+    const tax = share(price.tax, byFood);
+    const tipS = share(price.tip, byFood);
+    const pennies = fees.left + tax.left + tipS.left;
+    return {
+      channelLabel: ch.label,
+      estimated: !!ch.estimateFromDirect,
+      price,
+      orderer,
+      pennies,
+      people: people.map((p, i) => {
+        const c = foodCents[i] + fees.out[i] + tax.out[i] + tipS.out[i];
+        return { name: p.name, food: foodCents[i] / 100, fees: fees.out[i] / 100, tax: tax.out[i] / 100, tip: tipS.out[i] / 100, total: c / 100 };
+      })
+    };
+  }
+
+  // The menu on one way to order, priced (app prices estimated), for the split's item picker.
+  function menuOn(data, restaurant, channelId, today) {
+    const base = data.channels.find((c) => c.id === channelId);
+    const pc = base && pricedChannel(restaurant, base, today || localDate(new Date()),
+      typeof data.defaultMarkupPct === "number" ? data.defaultMarkupPct : 0.2);
+    if (!pc) return [];
+    return itemsForChannel(restaurant.items, pc.ch, pc.markup)
+      .filter((i) => itemPrice(i, pc.ch) !== null)
+      .map((i) => ({ id: i.id, name: i.name, price: itemPrice(i, pc.ch), estimated: !!i.estimatedPrice }));
+  }
+
   /*
    * Cheapest way to feed the group, trying two plans and keeping the cheaper:
    * A) everyone eats from the regular menu; B) each kid gets the cheapest kids' meal
@@ -504,20 +590,14 @@
       const options = [];
       for (const base of data.channels) {
         const inMode = modeAllows(query.mode, base.kind);
-        let ch = channelFor(r, base);
-        if (!ch) continue;
-        const basis = ch.estimateFromDirect ? checkoutBasis(r, ch.id, today) : null;
-        if (basis) ch = Object.assign({}, ch, basis.fees);
-        const chMarkup = basis && basis.markupPct !== null ? basis.markupPct : markupPct;
+        const pc = pricedChannel(r, base, today, markupPct);
+        if (!pc) continue;
+        const { ch, basis, markup: chMarkup } = pc;
         const chItems = itemsForChannel(allowedItems, ch, chMarkup);
         const baseOrder = bestOrder(r, chItems, ch, adults, kids, appetite, data.dishTypes);
         if (!baseOrder) continue;
         const tip = ch.kind === "pickup" ? 0 : query.tipPct;
-        const extrasFor = (order) => ({
-          surchargePct: ch.priceKey === "direct" ? r.cardSurchargePct || 0 : 0,
-          toGoFee: ch.kind === "pickup" || ch.id === "direct" ? r.toGoItemFee || 0 : 0,
-          itemCount: order.lines.reduce((n, l) => n + l.qty, 0)
-        });
+        const extrasFor = (order) => restaurantExtras(r, ch, order.lines.reduce((n, l) => n + l.qty, 0));
         const basePrice = allInPrice(baseOrder.subtotal, ch, data.taxRate, tip, extrasFor(baseOrder));
 
         // Try again with any deals running right now.
@@ -811,6 +891,8 @@
     savingVsApp,
     savingsSummary,
     shareText,
+    splitBill,
+    menuOn,
     checkoutBasis,
     mealItems,
     cuisineAllowed,

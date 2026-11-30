@@ -444,3 +444,21 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 
 /* Jump links (Deals this week) land below the sticky top bar and cuisine row. */
 .card { scroll-margin-top: 140px; }
+/* Split the bill (F6) */
+.split > .help:first-child { margin-top: 0; }
+.split-controls, .split-new, .split-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-top: var(--space-3); }
+.split-controls .field, .split-new .field, .split-add .field { margin: 0; flex: 1 1 10rem; min-width: 0; }
+.split-add .split-qty { flex: 0 0 6rem; }
+.split-person { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3); margin: var(--space-3) 0 0; min-width: 0; }
+.split-person legend { font-weight: 800; padding: 0 var(--space-1); }
+.split-lines { margin: var(--space-2) 0 0; padding-left: 1.2em; }
+.split-lines li { margin: 2px 0; }
+.split-person-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.split-result { margin-top: var(--space-4); }
+.split-table { min-width: 0; }
+.split-table th[scope="row"] .sub { display: block; font-size: 13px; font-weight: 400; color: var(--ink-muted); }
+.btn-link { background: none; border: 0; padding: 0 2px; min-height: var(--target-min); font: inherit; font-size: 14px; color: var(--accent); text-decoration: underline; cursor: pointer; }
+
+/* Screen-reader-only text inside a scrolling table stays inside it, so it can't widen the page. */
+.table-wrap { position: relative; }
+.split-table th[scope="row"] { font: 700 16px/1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
