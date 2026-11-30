@@ -432,6 +432,38 @@
     return { entries: list, count: list.length, total: cents(list.reduce((n, e) => n + (e.saving || 0), 0)) };
   }
 
+  /*
+   * Share card text (F5): everything a shared image says about one result, as plain strings, so the
+   * numbers always match the card. Every money amount is marked as an estimate.
+   * group: { adults, kids }; date: "YYYY-MM-DD" (the day it was made).
+   */
+  const SHARE_LINES = 4;
+  function shareText(result, group, date) {
+    const b = result.best;
+    const usd = (n) => "$" + n.toFixed(2);
+    const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+    const who = [group.adults ? plural(group.adults, "adult") : null, group.kids ? plural(group.kids, "kid") : null].filter(Boolean).join(" and ");
+    const people = (group.adults || 0) + (group.kids || 0);
+    const verdicts = { real: "Real deal", small: "Small saving", "not-worth-it": "Not worth it" };
+    const lines = b.order.lines.map((l) => `${l.qty} × ${l.name}   ${l.estimated ? "est. " : ""}${usd(l.lineTotal)}`);
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const day = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${months[m - 1]} ${d}, ${y}`; };
+    const checked = result.restaurant.lastChecked;
+    return {
+      restaurant: result.restaurant.name,
+      who: `Feeding ${who}`,
+      totalLabel: "Estimated total",
+      total: usd(b.price.total),
+      perPerson: people > 1 ? `est. ${usd(b.perPerson)} per person` : null,
+      via: `Cheapest way: ${b.channelLabel}` + (b.estimated ? " (app prices estimated)" : "") + (b.price.tip ? ", tip included" : ", before tip"),
+      deal: b.check ? `Deal check: ${verdicts[b.check.verdict]}` + (b.deals.length ? ` (${b.deals.map((x) => x.title).join("; ")})` : "") : null,
+      lines: lines.slice(0, SHARE_LINES),
+      more: Math.max(0, lines.length - SHARE_LINES),
+      date: `Made ${day(date)}` + (checked ? `, menu checked ${day(checked)}` : "") + ". Prices change; every total is an estimate.",
+      site: "scenebiscuit.com/truetab"
+    };
+  }
+
   // Tonight (F2): spots with a deal or BOGO running first, otherwise in their usual order; top n.
   function tonightOrder(results, n) {
     const hasDeal = (r) => r.best.deals.length > 0 || r.best.bogo;
@@ -778,6 +810,7 @@
     tonightOrder,
     savingVsApp,
     savingsSummary,
+    shareText,
     checkoutBasis,
     mealItems,
     cuisineAllowed,

@@ -259,3 +259,21 @@ test("this month's savings add up and skip other months", () => {
   assert.equal(s.entries[0].date, "2026-11-21");
   assert.equal(M.savingsSummary(null, "2026-11").total, 0);
 });
+// F5: share card text matches the result and marks every estimate.
+test("share card text uses the card's numbers and says est. on every money amount", () => {
+  const q = { adults: 2, kids: 2, mode: "delivery", meal: "lunch-dinner", today: "2026-11-30" };
+  const r = M.search(real, q).results.find((x) => x.restaurant.id === "el-chilito");
+  const t = M.shareText(r, { adults: 2, kids: 2 }, "2026-11-30");
+  assert.equal(t.restaurant, "El Chilito");
+  assert.equal(t.who, "Feeding 2 adults and 2 kids");
+  assert.equal(t.totalLabel, "Estimated total");
+  assert.equal(t.total, "$" + r.best.price.total.toFixed(2));
+  assert.equal(t.perPerson, "est. $" + r.best.perPerson.toFixed(2) + " per person");
+  assert.match(t.via, /app prices estimated/);
+  for (const line of t.lines) assert.match(line, /est\. \$\d+\.\d{2}$/, line);
+  assert.equal(t.date, "Made Nov 30, 2026, menu checked Nov 22, 2026. Prices change; every total is an estimate.");
+  assert.equal(t.site, "scenebiscuit.com/truetab");
+  const one = M.shareText(M.search(real, { adults: 1, kids: 0, mode: "pickup" }).results[0], { adults: 1, kids: 0 }, "2026-12-01");
+  assert.equal(one.perPerson, null);
+  assert.equal(one.who, "Feeding 1 adult");
+});
