@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-01f">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01h">
   <script>
     (function () {
       var saved = null;
@@ -52,9 +52,9 @@
 
   <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="check.html">Data checklist</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
 
-  <script src="data/austin-78745.js?v=2026-12-01f"></script>
-  <script src="src/engine.js?v=2026-12-01f"></script>
-  <script src="src/report.js?v=2026-12-01f"></script>
+  <script src="data/austin-78745.js?v=2026-12-01h"></script>
+  <script src="src/engine.js?v=2026-12-01h"></script>
+  <script src="src/report.js?v=2026-12-01h"></script>
   <script>
   {
     const data = window.MENU_DATA;
@@ -143,7 +143,7 @@
         return el("td", { class: "num" }, est(x.total),
           k.endsWith("best") && x.channelLabel !== "Pickup" ? el("span", { class: "sub" }, x.channelLabel) : null);
       };
-      return el("div", { class: "table-wrap" },
+      return el("div", { class: "table-wrap", role: "region", "aria-label": caption, tabindex: "0" },
         el("table", { class: "dish-table report-table" },
           el("caption", { class: "sr-only" }, caption),
           el("thead", {}, el("tr", {},
@@ -179,7 +179,7 @@
       const family = rep.appGap.filter((g) => g.group === "Family of 4").sort((a, b) => b.extra - a.extra)[0] || rep.appGap[0];
       return [
         el("p", {}, `On ${family.channelLabel}, ${family.group === "Family of 4" ? "a family of 4" : "one adult"} pays an estimated ${money(family.extra)} (${family.extraPct}%) more than ordering pickup from ${name}.`),
-        el("div", { class: "table-wrap" },
+        el("div", { class: "table-wrap", role: "region", "aria-label": "App price compared with pickup", tabindex: "0" },
           el("table", { class: "dish-table report-table" },
             el("caption", { class: "sr-only" }, "App price compared with pickup, weekday dinner, without deals"),
             el("thead", {}, el("tr", {},

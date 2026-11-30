@@ -470,3 +470,13 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 .usual .price { font-size: 28px; }
 .usual .tags { position: static; display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .usual p { margin: 0; }
+/* Map and worth the drive (F8) */
+.map-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.map-box { margin-top: var(--space-3); }
+.map { position: relative; height: 360px; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--paper-sunken); }
+.map img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; }
+.map-pin { position: absolute; transform: translate(-50%, -100%); min-width: 32px; height: 32px; padding: 0 6px; display: grid; place-items: center; border-radius: 16px 16px 16px 4px; background: var(--accent); color: var(--on-accent); font: 800 15px/1 var(--font-sans); text-decoration: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); border: 2px solid #fff; }
+.map-pin:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.map-you { position: absolute; width: 18px; height: 18px; transform: translate(-50%, -50%); border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4); }
+.map-credit { margin: var(--space-1) 0 0; }
+.drive { margin: var(--space-2) 0 0; font-weight: 600; color: var(--success); }

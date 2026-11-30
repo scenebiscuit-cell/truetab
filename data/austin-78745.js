@@ -104,7 +104,7 @@
 
     restaurants: [
       {
-        id: "el-chilito", name: "El Chilito", neighborhood: "Manchaca Rd", address: "4501 Manchaca Rd, Austin, TX 78745",
+        id: "el-chilito", name: "El Chilito", neighborhood: "Manchaca Rd", address: "4501 Manchaca Rd, Austin, TX 78745", location: null, // not found in OpenStreetMap: copy lat/lng from the restaurant's map pin
         group: "tacos", cuisines: ["Mexican"],
         onApps: ["ubereats"],
         hours: { 0: [["07:15", "20:00"]], 1: [["07:15", "20:15"]], 2: [["07:15", "20:00"]], 3: [["07:15", "20:00"]],
@@ -133,7 +133,7 @@
         ]
       },
       {
-        id: "evangeline-cafe", name: "Evangeline Cafe", neighborhood: "Brodie Ln", address: "8106 Brodie Ln, Austin, TX 78745",
+        id: "evangeline-cafe", name: "Evangeline Cafe", neighborhood: "Brodie Ln", address: "8106 Brodie Ln, Austin, TX 78745", location: { lat: 30.2025607, lng: -97.8378721, source: "OpenStreetMap (Nominatim), 2026-12-01" },
         group: "cajun", cuisines: ["Cajun"],
         onApps: [],
         hours: null,
@@ -155,7 +155,7 @@
         ]
       },
       {
-        id: "moreno-burger", name: "Moreno Burger Co.", neighborhood: "Menchaca Rd", address: "5608 Menchaca Rd, Austin, TX 78745",
+        id: "moreno-burger", name: "Moreno Burger Co.", neighborhood: "Menchaca Rd", address: "5608 Menchaca Rd, Austin, TX 78745", location: { lat: 30.2152025, lng: -97.7985413, source: "OpenStreetMap (Nominatim), 2026-12-01" },
         group: "burgers", cuisines: ["Burgers"],
         onApps: [],
         hours: { 0: [["11:00", "19:30"]], 1: [], 2: [["11:00", "19:30"]], 3: [["11:00", "19:30"]],
@@ -173,7 +173,7 @@
         ]
       },
       {
-        id: "somos", name: "Somos (food truck)", neighborhood: "St. Elmo", address: "440 E St Elmo Rd, Austin, TX 78745",
+        id: "somos", name: "Somos (food truck)", neighborhood: "St. Elmo", address: "440 E St Elmo Rd, Austin, TX 78745", location: { lat: 30.2174455, lng: -97.761209, source: "OpenStreetMap (Nominatim), 2026-12-01" },
         group: "tacos", cuisines: ["Mexican", "Middle Eastern"],
         onApps: [],
         hours: { 0: [["12:00", "20:00"]], 1: [], 2: [], 3: [["12:00", "21:00"]],
@@ -189,7 +189,7 @@
         ]
       },
       {
-        id: "me-con-bistro", name: "Me Con Bistro", neighborhood: "W William Cannon", address: "3421 W William Cannon Dr #101, Austin, TX 78745",
+        id: "me-con-bistro", name: "Me Con Bistro", neighborhood: "W William Cannon", address: "3421 W William Cannon Dr #101, Austin, TX 78745", location: { lat: 30.2122641, lng: -97.8308154, source: "OpenStreetMap (Nominatim), 2026-12-01" },
         group: "asian", cuisines: ["Vietnamese", "Chinese"],
         onApps: ["ubereats"],
         hours: { 0: [["09:00", "22:00"]], 1: [["09:00", "22:00"]], 2: [["09:00", "22:00"]], 3: [["09:00", "22:00"]],
@@ -215,7 +215,7 @@
         // "opening May 6th" banner; reviews from late 2025 say it is open. Nick: confirm on a visit.
         // Left out: drinks, white rice, dim sum, appetizers other than egg rolls, and same-priced flavor variants.
         // No item says how many people it feeds, so every portion is the dish-type estimate.
-        id: "bee-dumpling", name: "Bee Dumpling", neighborhood: "W William Cannon", address: "1901 W William Cannon Dr #115, Austin, TX 78745",
+        id: "bee-dumpling", name: "Bee Dumpling", neighborhood: "W William Cannon", address: "1901 W William Cannon Dr #115, Austin, TX 78745", location: { lat: 30.2014943, lng: -97.8061581, source: "OpenStreetMap (Nominatim), 2026-12-01" },
         group: "asian", cuisines: ["Chinese"],
         onApps: ["doordash"],
         hours: { 0: [["11:00", "22:30"]], 1: [["11:00", "22:30"]], 2: [["11:00", "22:30"]], 3: [["11:00", "22:30"]],

@@ -594,6 +594,64 @@
     };
   }
 
+  /* ---------- Map and "worth the drive?" (F8) ---------- */
+
+  // Straight-line distance in miles between two { lat, lng } points.
+  function distanceMiles(a, b) {
+    const rad = (d) => (d * Math.PI) / 180;
+    const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+  }
+
+  // A rough drive time: roads run about 1.3x the straight line, at about 25 mph in town. Always labeled rough.
+  function roughDriveMinutes(miles) {
+    return Math.max(1, Math.round(((miles * 1.3) / 25) * 60));
+  }
+
+  // For a pickup result: what pickup saves against the cheapest delivery, and how far it is (when known).
+  // null unless the result is pickup, there's a delivery to compare, and the saving reaches minSaving.
+  function pickupCallout(result, minSaving, from) {
+    const alt = result.deliveryAlt;
+    if (result.best.kind !== "pickup" || !alt) return null;
+    const saving = cents(alt.total - result.best.price.total);
+    if (saving <= 0 || saving < (minSaving || 0)) return null;
+    const loc = result.restaurant.location;
+    const miles = from && loc ? Math.round(distanceMiles(from, loc) * 10) / 10 : null;
+    return { saving, vs: alt.channelLabel, miles, minutes: miles === null ? null : roughDriveMinutes(miles) };
+  }
+
+  /*
+   * A static map from OpenStreetMap tiles (no map library): the largest zoom (up to 16) that fits every point
+   * in a width x height box with `pad` pixels to spare, the 256px tiles to draw, and each point's pixel position.
+   */
+  function mapView(points, width, height, pad) {
+    const world = (p, z) => {
+      const s = 256 * 2 ** z;
+      const sin = Math.sin((p.lat * Math.PI) / 180);
+      return { x: ((p.lng + 180) / 360) * s, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s };
+    };
+    const room = { w: Math.max(1, width - 2 * (pad || 0)), h: Math.max(1, height - 2 * (pad || 0)) };
+    let zoom = 16;
+    for (; zoom > 1; zoom--) {
+      const xy = points.map((p) => world(p, zoom));
+      const w = Math.max(...xy.map((q) => q.x)) - Math.min(...xy.map((q) => q.x));
+      const h = Math.max(...xy.map((q) => q.y)) - Math.min(...xy.map((q) => q.y));
+      if (w <= room.w && h <= room.h) break;
+    }
+    const xy = points.map((p) => world(p, zoom));
+    const cx = (Math.max(...xy.map((q) => q.x)) + Math.min(...xy.map((q) => q.x))) / 2;
+    const cy = (Math.max(...xy.map((q) => q.y)) + Math.min(...xy.map((q) => q.y))) / 2;
+    const left = cx - width / 2, top = cy - height / 2;
+    const tiles = [];
+    for (let tx = Math.floor(left / 256); tx * 256 < left + width; tx++) {
+      for (let ty = Math.floor(top / 256); ty * 256 < top + height; ty++) {
+        tiles.push({ z: zoom, x: tx, y: ty, left: Math.round(tx * 256 - left), top: Math.round(ty * 256 - top) });
+      }
+    }
+    return { zoom, tiles, points: xy.map((q) => ({ left: Math.round(q.x - left), top: Math.round(q.y - top) })) };
+  }
+
   // Tonight (F2): spots with a deal or BOGO running first, otherwise in their usual order; top n.
   function tonightOrder(results, n) {
     const hasDeal = (r) => r.best.deals.length > 0 || r.best.bogo;
@@ -699,12 +757,14 @@
         continue;
       }
       // The cheapest delivery-app way to get this group fed, even when the search hides apps (F3 savings).
+      const delOpts = allOptions.filter((o) => o.kind === "delivery").sort((a, b) => a.price.total - b.price.total);
       const appOpts = allOptions.filter((o) => (data.channels.find((c) => c.id === o.channelId) || {}).requiresApp)
         .sort((a, b) => a.price.total - b.price.total);
       results.push({
         restaurant: r,
         best,
         options: shown,
+        deliveryAlt: delOpts.length ? { channelId: delOpts[0].channelId, channelLabel: delOpts[0].channelLabel, total: delOpts[0].price.total } : null,
         appAlt: appOpts.length ? { channelId: appOpts[0].channelId, channelLabel: appOpts[0].channelLabel, total: appOpts[0].price.total } : null,
         status: budgetStatus(best.price.total, query.budget, query.stretch),
         value: valueScore(r.rating, best.perPerson)
@@ -938,6 +998,10 @@
     splitBill,
     menuOn,
     usualOrder,
+    distanceMiles,
+    roughDriveMinutes,
+    pickupCallout,
+    mapView,
     checkoutBasis,
     mealItems,
     cuisineAllowed,
