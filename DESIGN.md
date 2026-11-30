@@ -29,6 +29,7 @@ TrueTab looks like a modern food-ordering app: bright, photo-first, rounded and 
 - Each result has a ghost **I'm getting this** button under its price, with the estimated saving next to it.
 - Share images: white, a teal top bar, TrueTab wordmark with the teal T, Figtree 800 for the name and total, muted grey for labels, teal for the deal line and the site address. Never dark, so they read the same everywhere they're posted.
 - Each result's action row: I'm getting this, Save as usual, Share as image (ghost pills). My orders lists usual orders as small cards (today's total, a change tag: red when up, green when down, grey when the same; a green Deal on now tag), then My savings.
+- Above the results: Show map and Use my location (ghost pills). The map is a 360px rounded box of OpenStreetMap tiles with teal numbered pins (white border) in result order, a blue dot for you, and the OpenStreetMap credit under it. Pickup results can show a green "Pickup saves est. $X vs Uber Eats delivery · 1.2 mi away" line under the cheapest way.
 - Settings hidden in another step are always summarized in one visible line ("Search settings: ...").
 - Cuisine is a filter above the results: one horizontally scrolling row of chips with counts that sticks under the top bar while you scroll. "All" is selected by default; a cuisine with no results is greyed out. It never remembers a choice between visits.
 - **Tonight** sits under the hero lead: a large solid `accent` pill (56px) with one line of help. With Show results, it's one of the two filled buttons; both start a search.

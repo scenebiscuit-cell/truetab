@@ -480,6 +480,8 @@
       }
     }
     shown.forEach((r, i) => box.append(card(r, out, q, i === 0 && r.status === "fits" && !tonight, i)));
+    lastShown = shown;
+    drawMap(shown);
   }
 
   // What an app estimate is based on: real checkouts, or the typical markup.
@@ -618,6 +620,7 @@
         b.freeKids
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
+      driveLine(r),
       gettingThis(r),
       el("div", { class: "card-tabs" },
         el("div", { class: "subtabs subtabs-card", role: "tablist", "aria-label": `${r.restaurant.name} details` }, tabEls),
@@ -779,6 +782,62 @@
         el("div", { class: "field" }, el("label", { for: nameIn.id }, "Add a person"), nameIn), addBtn),
       peopleBox, result, msg);
     draw();
+  }
+
+  /* ---------- Map and worth the drive (F8): location only in memory, never saved or sent ---------- */
+  let userLoc = null;
+  let mapOpen = false;
+  let lastShown = [];
+  $("map-toggle").addEventListener("click", () => {
+    mapOpen = !mapOpen;
+    $("map-toggle").setAttribute("aria-expanded", String(mapOpen));
+    $("map-toggle").textContent = mapOpen ? "Hide map" : "Show map";
+    $("map-box").hidden = !mapOpen;
+    drawMap(lastShown);
+  });
+  $("locate").addEventListener("click", () => {
+    if (!navigator.geolocation) { $("map-msg").textContent = "This browser can't share a location. The map and results still work."; return; }
+    $("map-msg").textContent = "Asking for your location…";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      $("map-msg").textContent = "Using your location for distances (straight line; drive times are rough).";
+      renderFeed();
+    }, () => {
+      $("map-msg").textContent = "Location not shared. The map and results still work without it.";
+    }, { timeout: 10000, maximumAge: 300000 });
+  });
+  function drawMap(shown) {
+    const box = $("map");
+    if (!mapOpen) return;
+    const pins = shown.map((r, i) => ({ r, n: i + 1, loc: r.restaurant.location })).filter((x) => x.loc);
+    const missing = shown.filter((r) => !r.restaurant.location).map((r) => r.restaurant.name);
+    // Only fit your location in when it's nearby, so the map doesn't zoom out to another city.
+    const near = userLoc && pins.some((p) => M.distanceMiles(userLoc, p.loc) < 30);
+    const pts = pins.map((p) => p.loc).concat(near ? [userLoc] : []);
+    if (!pts.length) { box.replaceChildren(el("p", { class: "help map-empty" }, "None of these spots are on the map yet.")); return; }
+    const w = box.clientWidth || 600, h = box.clientHeight || 360;
+    const v = M.mapView(pts, w, h, 36);
+    box.replaceChildren(
+      ...v.tiles.map((t) => el("img", { src: `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png`, alt: "", width: "256", height: "256", loading: "lazy", style: `left:${t.left}px;top:${t.top}px` })),
+      ...pins.map((p, i) => el("a", { class: "map-pin", href: "#r-" + p.r.restaurant.id, style: `left:${v.points[i].left}px;top:${v.points[i].top}px` },
+        String(p.n), el("span", { class: "sr-only" }, `. ${p.r.restaurant.name}, estimated ${money(p.r.best.price.total)}`))),
+      near ? el("span", { class: "map-you", style: `left:${v.points[pins.length].left}px;top:${v.points[pins.length].top}px`, role: "img", "aria-label": "You" }) : null);
+    if (missing.length) $("map-msg").textContent = `Not on the map yet: ${missing.join(", ")}.`;
+  }
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => drawMap(lastShown), 200); // pins follow the map's new width
+  });
+  function driveLine(r) {
+    const c = M.pickupCallout(r, readDriveMin(), userLoc);
+    if (!c) return null;
+    const where = c.miles === null ? "" : ` · ${c.miles} mi away, about ${c.minutes} min drive (rough)`;
+    return el("p", { class: "drive" }, `Pickup saves est. ${money(c.saving)} vs ${c.vs} delivery${where}.`);
+  }
+  function readDriveMin() {
+    const v = parseFloat($("drive-min").value);
+    return Number.isFinite(v) && v >= 0 ? v : 0;
   }
 
   /* ---------- Share cards (F5): one result drawn as a 1080 x 1080 image, in the browser ---------- */

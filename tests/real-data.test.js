@@ -341,3 +341,33 @@ test("a saved order shows a price rise since it was saved, items no longer sold,
   assert.equal(M.usualOrder(real, { restaurantId: "nowhere", channelId: "pickup", lines: [] }, sunday), null);
 });
 const cents2 = (n) => Math.round(n * 100) / 100;
+// F8: map and "worth the drive?"
+test("distances, rough drive times and the pickup callout", () => {
+  const ev = r("evangeline-cafe").location, so = r("somos").location;
+  const d = M.distanceMiles(ev, so);
+  assert.ok(d > 4 && d < 5.2, "Evangeline to Somos is about 4.6 miles: " + d);
+  assert.equal(M.distanceMiles(ev, ev), 0);
+  assert.equal(M.roughDriveMinutes(5), 16);
+  assert.equal(M.roughDriveMinutes(0), 1);
+  const out = M.search(real, { adults: 2, kids: 0, mode: "pickup", meal: "lunch-dinner", today: "2026-11-30" }).results;
+  const mc = out.find((x) => x.restaurant.id === "me-con-bistro");
+  const c = M.pickupCallout(mc, 0, ev);
+  assert.equal(c.saving, M.cents(mc.deliveryAlt.total - mc.best.price.total));
+  assert.equal(c.vs, mc.deliveryAlt.channelLabel);
+  assert.ok(c.miles > 0.3 && c.minutes >= 1);
+  assert.equal(M.pickupCallout(mc, c.saving + 0.01, ev), null, "hidden below the visitor's threshold");
+  assert.equal(M.pickupCallout(mc, 0, null).miles, null, "no location: no distance");
+  const ec = out.find((x) => x.restaurant.id === "el-chilito");
+  assert.equal(M.pickupCallout(ec, 0, ev).miles, null, "El Chilito has no coordinates yet");
+});
+
+test("the map fits every restaurant with coordinates and places each one inside the box", () => {
+  const pts = real.restaurants.map((x) => x.location).filter(Boolean);
+  const v = M.mapView(pts, 600, 360, 30);
+  assert.ok(v.zoom >= 11 && v.zoom <= 16);
+  for (const p of v.points) assert.ok(p.left >= 30 && p.left <= 570 && p.top >= 30 && p.top <= 330, JSON.stringify(p));
+  assert.ok(v.tiles.every((t) => t.z === v.zoom && t.left > -256 && t.left < 600 && t.top > -256 && t.top < 360));
+  const one = M.mapView([pts[0]], 300, 200, 20);
+  assert.equal(one.zoom, 16);
+  assert.deepEqual(one.points[0], { left: 150, top: 100 });
+});

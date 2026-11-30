@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-01f">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01g">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -173,6 +173,11 @@
                 <option value="cheapest">Cheapest</option>
               </select>
             </div>
+            <div class="field">
+              <label for="drive-min">Worth the drive if pickup saves at least</label>
+              <div class="money"><span aria-hidden="true">$</span><input id="drive-min" name="driveMin" type="number" inputmode="decimal" min="0" step="1" value="5" aria-describedby="drive-help"></div>
+              <p class="help" id="drive-help">Pickup results say what they save over delivery, and how far they are if you share your location, when it's at least this much.</p>
+            </div>
             <div class="field wide">
               <label class="inline-check"><input type="checkbox" id="add-tip" name="addTip"> Add a tip to the totals</label>
               <p class="help">Off: totals are before tip, and each spot's Price breakdown shows what a usual tip would add. Pickup never has a tip.</p>
@@ -203,6 +208,15 @@
           <div class="filter-chips" id="cuisine-filter"></div>
         </div>
         <p class="summary" id="feed-summary" aria-live="polite"></p>
+        <div class="map-actions">
+          <button type="button" class="btn btn-ghost" id="map-toggle" aria-expanded="false" aria-controls="map-box">Show map</button>
+          <button type="button" class="btn btn-ghost" id="locate">Use my location</button>
+        </div>
+        <p class="help" id="map-msg" aria-live="polite"></p>
+        <div class="map-box" id="map-box" hidden>
+          <div class="map" id="map" role="group" aria-label="Map of these results"></div>
+          <p class="fine map-credit">Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Your location stays on this page; it's never saved or sent.</p>
+        </div>
         <div id="results" class="results"></div>
         <p class="see-all" id="see-all-wrap" hidden><button type="button" class="btn btn-ghost" id="see-all">See all results</button></p>
       </section>
@@ -301,8 +315,8 @@
     </div>
   </footer>
 
-  <script src="data/austin-78745.js?v=2026-12-01f"></script>
-  <script src="src/engine.js?v=2026-12-01f"></script>
-  <script src="src/app.js?v=2026-12-01f"></script>
+  <script src="data/austin-78745.js?v=2026-12-01g"></script>
+  <script src="src/engine.js?v=2026-12-01g"></script>
+  <script src="src/app.js?v=2026-12-01g"></script>
 </body>
 </html>
