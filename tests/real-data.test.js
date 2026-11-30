@@ -317,3 +317,27 @@ test("pennies left over from rounding go to the person who ordered, and say how 
   assert.ok(addsUp(s));
   assert.equal(M.splitBill(real, r("moreno-burger"), "ubereats", people, {}), null, "not on that app");
 });
+// F7: my usual orders.
+test("a saved order shows a price rise since it was saved, items no longer sold, and a deal running now", () => {
+  const saved = { restaurantId: "evangeline-cafe", channelId: "pickup", savedOn: "2026-11-30",
+    lines: [{ itemId: "ev-jamb", qty: 1, unitPrice: 12.99 }, { itemId: "ev-gumbo", qty: 1, unitPrice: r("evangeline-cafe").items.find((i) => i.id === "ev-gumbo").prices.direct }] };
+  const jamb = r("evangeline-cafe").items.find((i) => i.id === "ev-jamb").prices.direct;
+  const sunday = { day: 0, minutes: 18 * 60, date: "2026-12-06" };
+  const same = M.usualOrder(real, Object.assign({}, saved, { lines: [{ itemId: "ev-jamb", qty: 1, unitPrice: jamb }] }), sunday, "2026-12-06");
+  assert.equal(same.change, 0);
+  assert.deepEqual(same.deals, []);
+  // Raise the jambalaya by $1.20 in a copy of the data.
+  const data = JSON.parse(JSON.stringify(real));
+  data.restaurants.find((x) => x.id === "evangeline-cafe").items.find((i) => i.id === "ev-jamb").prices.direct = cents2(jamb + 1.2);
+  const up = M.usualOrder(data, Object.assign({}, saved, { lines: [{ itemId: "ev-jamb", qty: 1, unitPrice: jamb }] }), sunday, "2026-12-06");
+  assert.ok(up.change > 1.2 && up.change < 1.4, "up $1.20 plus tax: " + up.change);
+  assert.equal(up.savedOn, "2026-11-30");
+  // Monday lunch: Evangeline's lunch special covers the jambalaya.
+  const lunch = M.usualOrder(real, saved, { day: 1, minutes: 12 * 60, date: "2026-12-07" }, "2026-12-07");
+  assert.deepEqual(lunch.deals.map((d) => d.id), ["ev-lunch-3"]);
+  // An item that's gone from the menu is counted, not priced.
+  const gone = M.usualOrder(real, Object.assign({}, saved, { lines: [...saved.lines, { itemId: "ev-nope", qty: 1, unitPrice: 5 }] }), sunday, "2026-12-06");
+  assert.equal(gone.gone, 1);
+  assert.equal(M.usualOrder(real, { restaurantId: "nowhere", channelId: "pickup", lines: [] }, sunday), null);
+});
+const cents2 = (n) => Math.round(n * 100) / 100;

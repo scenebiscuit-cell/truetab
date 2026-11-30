@@ -427,6 +427,50 @@
     };
   }
 
+  /*
+   * My usual orders (F7). saved: { restaurantId, channelId, savedOn, lines: [{ itemId, qty, unitPrice }] }, where
+   * unitPrice is what the item cost that way when it was saved. Returns today's all-in total (before tip, no deals),
+   * the change since it was saved (same items, same way, so like for like), items no longer sold, and any deal
+   * running at `when` that covers an item in it. null if the restaurant or that way to order is gone.
+   */
+  function usualOrder(data, saved, when, today) {
+    const r = data.restaurants.find((x) => x.id === saved.restaurantId);
+    const base = r && data.channels.find((c) => c.id === saved.channelId);
+    const pc = base && pricedChannel(r, base, today || localDate(new Date()),
+      typeof data.defaultMarkupPct === "number" ? data.defaultMarkupPct : 0.2);
+    if (!pc) return null;
+    const ch = pc.ch;
+    const priced = new Map(itemsForChannel(r.items, ch, pc.markup).map((i) => [i.id, i]));
+    let now = 0, then = 0, count = 0, gone = 0;
+    const items = [];
+    for (const l of saved.lines || []) {
+      const item = priced.get(l.itemId);
+      const p = item ? itemPrice(item, ch) : null;
+      if (p === null) { gone += 1; continue; }
+      now += Math.round(p * 100) * l.qty;
+      then += Math.round((typeof l.unitPrice === "number" ? l.unitPrice : p) * 100) * l.qty;
+      count += l.qty;
+      items.push({ item, qty: l.qty, estimated: !!item.estimatedPrice });
+    }
+    const extras = restaurantExtras(r, ch, count);
+    const priceNow = allInPrice(now / 100, ch, data.taxRate, 0, extras);
+    const priceThen = allInPrice(then / 100, ch, data.taxRate, 0, extras);
+    const deals = activeDeals(data, r.id, ch.id, when)
+      .filter((d) => d.type !== "kids-free" && items.some((x) => dealMatchesItem(d, x.item)))
+      .map((d) => ({ id: d.id, title: d.title }));
+    return {
+      restaurantName: r.name,
+      channelLabel: ch.label,
+      lines: items.map((x) => ({ name: x.item.name, qty: x.qty })),
+      total: priceNow.total,
+      change: cents(priceNow.total - priceThen.total),
+      savedOn: saved.savedOn,
+      gone,
+      deals,
+      estimated: items.some((x) => x.estimated)
+    };
+  }
+
   // The menu on one way to order, priced (app prices estimated), for the split's item picker.
   function menuOn(data, restaurant, channelId, today) {
     const base = data.channels.find((c) => c.id === channelId);
@@ -893,6 +937,7 @@
     shareText,
     splitBill,
     menuOn,
+    usualOrder,
     checkoutBasis,
     mealItems,
     cuisineAllowed,
