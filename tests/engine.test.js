@@ -358,3 +358,10 @@ test("the photo form link fills in the restaurant and dishes, and only ever poin
   assert.equal(M.photoFormLink(null, "X", []), null);
   assert.equal(M.photoFormLink({ url: "https://evil.example/forms/x" }, "X", []), null, "not Google Forms: no link");
 });
+
+test("Tonight lists spots with a deal or BOGO first, then the rest in order, top n", () => {
+  const r = (id, deals, bogo) => ({ id, best: { deals: deals ? [{ id: "d" }] : [], bogo: !!bogo } });
+  const list = [r("a"), r("b", true), r("c"), r("d", false, true), r("e"), r("f")];
+  assert.deepEqual(M.tonightOrder(list, 4).map((x) => x.id), ["b", "d", "a", "c"]);
+  assert.deepEqual(M.tonightOrder(list.slice(0, 2), 5).map((x) => x.id), ["b", "a"]);
+});

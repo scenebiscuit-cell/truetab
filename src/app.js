@@ -164,14 +164,53 @@
 
   /* Steps: Next and Back move between them; Show results works from any step. */
   let resultsShown = false;
+  let tonight = null; // { usual: bool } while showing Tonight's top 5
+  const TONIGHT_TOP = 5;
   document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.step), true)));
-  document.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {
+  function showResults() {
     resultsShown = true;
     $("results-area").hidden = false;
     renderFeed();
     $("results-heading").focus({ preventScroll: true });
     $("results-area").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
+  document.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {
+    tonight = null;
+    const q = readQuery();
+    // The usual group and budget, kept on this device only for Tonight. Never sent anywhere.
+    if (q.adults + q.kids > 0) {
+      try { localStorage.setItem("truetab-usual", JSON.stringify({ adults: q.adults, kids: q.kids, budget: q.budget })); } catch (e) {}
+    }
+    showResults();
   }));
+
+  /* Tonight (F2): right now, the usual group and budget, open places only, deals first, top 5. */
+  function readUsual() {
+    try {
+      const u = JSON.parse(localStorage.getItem("truetab-usual"));
+      if (u && Number.isFinite(u.adults) && Number.isFinite(u.kids) && Number.isFinite(u.budget) && u.adults + u.kids > 0) return u;
+    } catch (e) {}
+    return null;
+  }
+  $("tonight-btn").addEventListener("click", () => {
+    const usual = readUsual();
+    const set = (id, v) => { $(id).value = String(v); };
+    set("adults", usual ? usual.adults : 1);
+    set("kids", usual ? usual.kids : 0);
+    set("budget", usual ? usual.budget : 0);
+    set("when-day", "now");
+    set("meal", "auto");
+    set("budget-min", 0);
+    $("deals-only").checked = false;
+    tonight = { usual: !!usual };
+    showView(0);
+    showResults();
+  });
+  $("see-all").addEventListener("click", () => {
+    tonight = null;
+    renderFeed();
+    $("results-heading").focus();
+  });
 
   /* When: "Right now" uses the visitor's clock; a chosen day shows a time box. */
   const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -269,6 +308,7 @@
     if (!resultsShown) return;
     const box = $("results");
     box.replaceChildren();
+    $("see-all-wrap").hidden = true;
     if (q.adults + q.kids === 0) {
       $("feed-summary").textContent = "";
       $("cuisine-filter").replaceChildren();
@@ -314,7 +354,20 @@
       box.append(el("div", { class: "empty" }, el("p", {}, why)));
       return;
     }
-    out.results.forEach((r, i) => box.append(card(r, out, q, i === 0 && r.status === "fits", i)));
+    let shown = out.results;
+    if (tonight) {
+      shown = M.tonightOrder(out.results, TONIGHT_TOP);
+      const n = out.results.length;
+      summary.prepend(el("strong", {}, `Tonight: ${shown.length === n ? (n === 1 ? "the 1 open spot" : `all ${n} open spots`) : `top ${shown.length} of ${n} open spots`}, deals first. `));
+      if (!tonight.usual) {
+        summary.append(" Searching for 1 adult with no budget limit. Do one search with your usual group and budget (Show results), and Tonight will remember them on this device.");
+      }
+      if (shown.length < out.results.length) {
+        $("see-all").textContent = `See all ${out.results.length} results`;
+        $("see-all-wrap").hidden = false;
+      }
+    }
+    shown.forEach((r, i) => box.append(card(r, out, q, i === 0 && r.status === "fits" && !tonight, i)));
   }
 
   // What an app estimate is based on: real checkouts, or the typical markup.
