@@ -409,3 +409,9 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
   .tabs { width: 100%; }
   .tabs .tab { flex: 1 1 0; padding: 0 var(--space-2); font-size: 15px; line-height: 1.15; white-space: normal; text-align: center; }
 }
+
+/* Tonight (F2): the big one-tap search in the hero */
+.tonight { margin-top: var(--space-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.btn-big { min-height: 56px; font-size: 20px; padding: 0 var(--space-6); }
+.tonight .help { margin: 0; max-width: 40ch; }
+.see-all { margin: var(--space-4) 0 0; }

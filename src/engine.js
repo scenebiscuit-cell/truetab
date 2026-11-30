@@ -415,6 +415,12 @@
     return items.filter((i) => !isBreakfast(i) || servedNow);
   }
 
+  // Tonight (F2): spots with a deal or BOGO running first, otherwise in their usual order; top n.
+  function tonightOrder(results, n) {
+    const hasDeal = (r) => r.best.deals.length > 0 || r.best.bogo;
+    return results.filter(hasDeal).concat(results.filter((r) => !hasDeal(r))).slice(0, n);
+  }
+
   function cuisineAllowed(restaurant, cuisines) {
     if (!cuisines) return true; // no filter set: show everything
     return (restaurant.cuisines || []).some((c) => cuisines.includes(c));
@@ -748,6 +754,7 @@
     itemsWithDeals,
     dietItems,
     mealFor,
+    tonightOrder,
     checkoutBasis,
     mealItems,
     cuisineAllowed,
