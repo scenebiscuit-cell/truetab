@@ -541,6 +541,50 @@
     };
   }
 
+  /* ---------- Weekly deals calendar (F4) ---------- */
+
+  // "YYYY-MM-DD" plus n days (noon, so time zones and daylight saving never shift the day).
+  function addDays(iso, n) {
+    const d = new Date(iso + "T12:00:00");
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  // Monday to Sunday of the week holding `date`: every verified deal on each day it runs, with its hours and
+  // its deal-check verdict. Deals past their end date, or not started yet, don't show on those days.
+  function dealCalendar(data, opts) {
+    const date = (opts && opts.date) || addDays("1970-01-01", Math.floor(Date.now() / 86400000));
+    const dow = new Date(date + "T12:00:00").getDay();
+    const monday = addDays(date, -((dow + 6) % 7));
+    const verdicts = new Map();
+    for (const r of data.restaurants) {
+      for (const p of promoReport(data, r.id, { date: monday })) if (p.kind === "deal") verdicts.set(p.id, p);
+    }
+    const days = [];
+    let hidden = 0;
+    for (let i = 0; i < 7; i++) {
+      const day = addDays(monday, i);
+      const weekday = (i + 1) % 7;
+      const deals = [];
+      for (const d of data.deals || []) {
+        if (!d.verified || (d.days && !d.days.includes(weekday))) continue;
+        if ((d.expires && day > d.expires) || (d.starts && day < d.starts)) { hidden++; continue; }
+        const r = data.restaurants.find((x) => x.id === d.restaurantId);
+        if (!r) continue;
+        const p = verdicts.get(d.id) || {};
+        deals.push({
+          id: d.id, restaurantId: r.id, restaurantName: r.name, title: d.title, note: d.note || null,
+          start: d.start || "00:00", end: d.end || "24:00",
+          hours: `${clock(T.toMinutes(d.start || "00:00"))}–${clock(T.toMinutes(d.end || "24:00"))}`,
+          channels: d.channels || ["pickup"], verdict: p.verdict || null, expires: d.expires || null
+        });
+      }
+      deals.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.restaurantName.localeCompare(b.restaurantName)));
+      days.push({ date: day, weekday, name: DAYS[weekday], deals });
+    }
+    return { weekOf: monday, days, hiddenDealDays: hidden };
+  }
+
   function shortDate(iso) {
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const [y, m, d] = iso.split("-").map(Number);
@@ -586,6 +630,7 @@
     TIMES,
     WEEKDAY,
     weeklyRoundup,
+    dealCalendar,
     roundupText,
     rankFor,
     appGap,

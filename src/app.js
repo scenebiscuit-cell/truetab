@@ -533,7 +533,7 @@
       : el("div", { class: "card-photo no-photo" },
         el("span", { class: "no-photo-cuisine" }, (r.restaurant.cuisines || []).join(" · ")),
         el("span", { class: "no-photo-note" }, "Photo coming soon", addPhoto ? " · " : "", addPhotoLink("Add yours")), tags);
-    return el("article", { class: "card" + (topPick ? " top-pick" : "") },
+    return el("article", { class: "card" + (topPick ? " top-pick" : ""), id: "r-" + r.restaurant.id, tabindex: "-1" },
       top,
       el("div", { class: "card-head" },
         el("div", {},
@@ -650,6 +650,23 @@
   $("feed-form").addEventListener("input", renderFeed);
   $("feed-form").addEventListener("submit", (e) => e.preventDefault());
   renderFeed();
+
+  // A link like index.html?day=1&time=11:00&mode=pickup#r-evangeline-cafe (from Deals this week)
+  // opens the results at that day and time and jumps to that restaurant.
+  (function openFromLink() {
+    const p = new URLSearchParams(location.search);
+    const day = p.get("day");
+    if (!/^[0-6]$/.test(day || "")) return;
+    $("when-day").value = day;
+    if (/^\d{2}:\d{2}$/.test(p.get("time") || "")) $("when-time").value = p.get("time");
+    if ([...$("mode").options].some((o) => o.value === p.get("mode"))) $("mode").value = p.get("mode");
+    showResults();
+    const target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && target.matches("article.card")) {
+      target.scrollIntoView({ block: "start" });
+      target.focus({ preventScroll: true });
+    }
+  })();
 
   /* ---------- Compare a dish ---------- */
   const dishSelect = $("dish");

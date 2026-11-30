@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrueTab: deals this week</title>
+  <meta name="description" content="Every verified restaurant deal in Austin 78745 this week, day by day, with whether it's actually a value.">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01c">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("truetab-theme"); } catch (e) {}
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (dark ? "dark" : "light"));
+    })();
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="index.html">TrueTab</a>
+      <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false">Dark theme</button>
+    </div>
+  </header>
+
+  <main class="wrap report">
+    <h1 class="page-title">Deals this week</h1>
+    <p class="lead post-lead" id="cal-lead">Every verified deal in 78745, day by day, with its deal check: is it actually a value?</p>
+
+    <form class="report-controls no-print" id="cal-form" novalidate>
+      <div class="field">
+        <label for="cal-date">Week of</label>
+        <input id="cal-date" name="date" type="date">
+      </div>
+      <div class="field">
+        <button type="button" class="btn btn-ghost" id="cal-print">Print or save as PDF</button>
+      </div>
+    </form>
+
+    <div class="calendar" id="calendar"></div>
+    <p class="fine" id="cal-fine"></p>
+  </main>
+
+  <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="post.html">Weekly post draft</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
+  <script src="data/austin-78745.js?v=2026-12-01c"></script>
+  <script src="src/engine.js?v=2026-12-01c"></script>
+  <script src="src/report.js?v=2026-12-01c"></script>
+  <script>
+  {
+    const data = window.MENU_DATA;
+    const R = window.TrueTabReport;
+    const $ = (id) => document.getElementById(id);
+    // Build an element safely (text is always set as text, never as HTML).
+    function el(tag, attrs, ...kids) {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+      for (const k of kids.flat()) if (k != null && k !== false) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+      return n;
+    }
+    const toggle = $("theme-toggle");
+    function syncToggle() {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      toggle.textContent = dark ? "Light theme" : "Dark theme";
+      toggle.setAttribute("aria-pressed", String(dark));
+    }
+    toggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("truetab-theme", next); } catch (e) {}
+      syncToggle();
+    });
+    syncToggle();
+
+    const VERDICT = { real: ["Real deal", "tag-fits"], small: ["Small saving", "tag-just-over"], "not-worth-it": ["Not worth it", "tag-over"] };
+    const WAYS = { pickup: "Pickup", "dine-in": "Dine in", direct: "Restaurant delivery", doordash: "DoorDash", ubereats: "Uber Eats" };
+    const MODE = { pickup: "pickup", "dine-in": "dine-in", direct: "delivery", doordash: "delivery", ubereats: "delivery" };
+    const short = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+    const d = new Date();
+    $("cal-date").value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+    function dealItem(day, x) {
+      const v = VERDICT[x.verdict];
+      const link = `index.html?day=${day.weekday}&time=${x.start}&mode=${MODE[x.channels[0]] || "any"}#r-${x.restaurantId}`;
+      return el("li", { class: "cal-deal" },
+        el("strong", {}, x.restaurantName),
+        el("span", {}, x.title),
+        x.note ? el("span", { class: "fine" }, x.note) : null,
+        el("span", { class: "fine" }, x.hours, " · ", x.channels.map((ch) => WAYS[ch] || ch).join(", "),
+          x.expires ? ` · ends ${short(x.expires)}` : ""),
+        v ? el("span", { class: "tag " + v[1] }, v[0]) : el("span", { class: "fine" }, "Not graded yet"),
+        el("a", { href: link, class: "no-print" }, "See it", el("span", { class: "sr-only" }, ` on TrueTab: ${x.restaurantName}, ${day.name}`)));
+    }
+
+    function draw() {
+      const c = R.dealCalendar(data, { date: $("cal-date").value || undefined });
+      $("cal-lead").textContent = `Every verified deal in 78745, Monday ${short(c.weekOf)} to Sunday ${short(c.days[6].date)}, with its deal check: is it actually a value?`;
+      $("calendar").replaceChildren(...c.days.map((day) => el("section", { class: "cal-day", "aria-labelledby": "cal-" + day.weekday },
+        el("h2", { id: "cal-" + day.weekday }, day.name, el("span", { class: "cal-date" }, short(day.date))),
+        day.deals.length
+          ? el("ul", { class: "cal-deals" }, day.deals.map((x) => dealItem(day, x)))
+          : el("p", { class: "fine" }, "No deals on file."))));
+      $("cal-fine").textContent = "Deals come from each restaurant's own menu or what Nick saw in the apps, each with a verified date. Verdicts are from TrueTab's deal check; app prices are estimated." +
+        (c.hiddenDealDays ? ` Deals past their end date are left off (${c.hiddenDealDays} day${c.hiddenDealDays === 1 ? "" : "s"} this week).` : "");
+    }
+    $("cal-date").addEventListener("change", draw);
+    $("cal-print").addEventListener("click", () => window.print());
+    draw();
+  }
+  </script>
+</body>
+</html>

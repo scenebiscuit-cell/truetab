@@ -216,3 +216,27 @@ test("weekly post text: every dollar amount is labeled an estimate, outside quot
   assert.match(text, /Deal traps[^\n]*\n- Bee Dumpling: "10% off dumplings \(test\)" on DoorDash\./, "an app deal that loses to pickup is a trap");
   assert.match(text, /Created by Nick Lax/);
 });
+// F4: weekly deals calendar.
+test("the deals calendar runs Monday to Sunday and puts each deal on its days with a verdict", () => {
+  const c = R.dealCalendar(real, { date: "2026-11-26" }); // a Thursday
+  assert.equal(c.weekOf, "2026-11-23");
+  assert.deepEqual(c.days.map((d) => d.name), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+  const on = (name, id) => c.days.find((d) => d.name === name).deals.some((x) => x.id === id);
+  assert.ok(on("Monday", "ev-lunch-3") && on("Saturday", "ev-lunch-3"));
+  assert.ok(!on("Sunday", "ev-lunch-3"), "Evangeline's lunch special isn't on Sundays");
+  assert.ok(on("Sunday", "mc-lunch"));
+  const ev = c.days[0].deals.find((x) => x.id === "ev-lunch-3");
+  assert.equal(ev.hours, "11:00 am–3:00 pm");
+  assert.ok(["real", "small", "not-worth-it", null].includes(ev.verdict));
+});
+
+test("the deals calendar hides a deal after its end date", () => {
+  const data = snapshot();
+  data.deals.push({ id: "x-bogo", restaurantId: "bee-dumpling", title: "BOGO dumplings (sample)", type: "bogo", channels: ["doordash"],
+    appliesTo: { dishTypes: ["dumplings"] }, source: "Seen in the DoorDash app", verified: "2026-11-20", expires: "2026-11-25" });
+  const c = R.dealCalendar(data, { date: "2026-11-23" });
+  const on = (name) => c.days.find((d) => d.name === name).deals.some((x) => x.id === "x-bogo");
+  assert.ok(on("Tuesday") && on("Wednesday"));
+  assert.ok(!on("Thursday") && !on("Sunday"));
+  assert.equal(c.hiddenDealDays, 4);
+});
