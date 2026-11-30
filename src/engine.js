@@ -652,6 +652,13 @@
     return { zoom, tiles, points: xy.map((q) => ({ left: Math.round(q.x - left), top: Math.round(q.y - top) })) };
   }
 
+  // Google Maps directions to a restaurant (a plain link: no key, no script). Opens the Google Maps app on phones.
+  function directionsUrl(restaurant) {
+    if (!restaurant.address) return null;
+    const name = restaurant.name.replace(/\s*\(.*?\)\s*/g, " ").trim();
+    return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(`${name}, ${restaurant.address}`);
+  }
+
   // Tonight (F2): spots with a deal or BOGO running first, otherwise in their usual order; top n.
   function tonightOrder(results, n) {
     const hasDeal = (r) => r.best.deals.length > 0 || r.best.bogo;
@@ -1002,6 +1009,7 @@
     roughDriveMinutes,
     pickupCallout,
     mapView,
+    directionsUrl,
     checkoutBasis,
     mealItems,
     cuisineAllowed,
