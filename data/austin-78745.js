@@ -104,7 +104,7 @@
 
     restaurants: [
       {
-        id: "el-chilito", name: "El Chilito", neighborhood: "Manchaca Rd", address: "4501 Manchaca Rd, Austin, TX 78745", location: null, // not found in OpenStreetMap: copy lat/lng from the restaurant's map pin
+        id: "el-chilito", name: "El Chilito", neighborhood: "Menchaca Rd", address: "4501 Menchaca Rd, Austin, TX 78745", location: { lat: 30.228111, lng: -97.789388, source: "OpenStreetMap (Nominatim), 2026-12-01; address confirmed by Nick" },
         group: "tacos", cuisines: ["Mexican"],
         onApps: ["ubereats"],
         hours: { 0: [["07:15", "20:00"]], 1: [["07:15", "20:15"]], 2: [["07:15", "20:00"]], 3: [["07:15", "20:00"]],
