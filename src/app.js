@@ -46,6 +46,13 @@
   });
   syncThemeButton();
 
+  /* ---------- Report a problem (footer) ---------- */
+  const reportUrl = M.photoFormLink(data.supportForm, "", []);
+  if (reportUrl) {
+    $("report-link").href = reportUrl;
+    $("report-wrap").hidden = false;
+  }
+
   /* ---------- Install the app, share it ---------- */
   // Chrome/Edge/Android fire beforeinstallprompt when the site can be installed: then one tap installs it.
   // iPhone has no install prompt, so the button explains Add to Home Screen instead.
@@ -310,6 +317,16 @@
     out.results.forEach((r, i) => box.append(card(r, out, q, i === 0 && r.status === "fits", i)));
   }
 
+  // What an app estimate is based on: real checkouts, or the typical markup.
+  function basisNote(o) {
+    const pct = `${Math.round(o.markupPct * 100)}%`;
+    if (o.basis) {
+      const when = new Date(o.basis.latest + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      return `Based on ${o.basis.count} real ${o.channelLabel} checkout${o.basis.count === 1 ? "" : "s"} from this restaurant (latest ${when}): menu prices about ${pct} above the restaurant's own, and the fees people actually paid. Still an estimate; fees change with distance and time.`;
+    }
+    return `Typical app markup (no real checkouts yet): ${o.channelLabel} doesn't publish this restaurant's menu prices, so they're estimated at ${pct} above the restaurant's own prices. Fees are typical values, not a quote.`;
+  }
+
   function card(r, out, q, topPick, n) {
     const b = r.best;
     const itemById = new Map((r.restaurant.items || []).map((i) => [i.id, i]));
@@ -329,12 +346,14 @@
         )
       )
     );
+    const sendCheckout = M.photoFormLink(data.checkoutForm, r.restaurant.name, []);
     const p = b.price;
     const rows = [
       ["Food", p.subtotal],
       p.deliveryFee ? ["Delivery fee", p.deliveryFee] : null,
       p.serviceFee ? ["Service fee", p.serviceFee] : null,
       p.smallOrderFee ? ["Small-order fee", p.smallOrderFee] : null,
+      p.otherFee ? ["Other app fees", p.otherFee] : null,
       p.cardSurcharge ? ["Card surcharge (restaurant's)", p.cardSurcharge] : null,
       p.toGoFee ? ["To-go container fee (restaurant's)", p.toGoFee] : null,
       ["Tax", p.tax],
@@ -350,8 +369,12 @@
       p.tipIfAdded
         ? el("p", { class: "help" }, `Before tip. A usual ${Math.round(p.tipSuggestedPct * 100)}% tip would add about ${money(p.tipIfAdded)}. To count it, turn on "Add a tip" in step 4, Costs.`)
         : null,
-      b.estimated
-        ? el("p", { class: "help" }, `${b.channelLabel} doesn't publish this restaurant's menu prices, so they're estimated at ${Math.round(b.markupPct * 100)}% above the restaurant's own prices (apps usually charge more). Fees are typical values, not a quote.`)
+      b.estimated ? el("p", { class: "help" }, basisNote(b)) : null,
+      reportUrl
+        ? el("p", { class: "help" }, "Wrong price or info? ", el("a", { href: reportUrl, target: "_blank", rel: "noopener" }, "Report it", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), ` and say it's about ${r.restaurant.name}.`)
+        : null,
+      b.estimated && sendCheckout
+        ? el("p", { class: "help" }, `Ordered from here on ${b.channelLabel}? `, el("a", { href: sendCheckout, target: "_blank", rel: "noopener" }, "Send your checkout", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), " to make this estimate more accurate.")
         : null
     ];
     const channels = el("table", { class: "channels" },
@@ -359,7 +382,7 @@
       el("tbody", {},
         r.options.map((o, i) =>
           el("tr", { class: i === 0 ? "cheapest" : null },
-            el("td", {}, o.channelLabel + (o.estimated ? " (estimated)" : "")
+            el("td", {}, o.channelLabel + (o.estimated ? (o.basis ? ` (est. from ${o.basis.count} real checkout${o.basis.count === 1 ? "" : "s"})` : " (estimated)") : "")
               + (o.check ? ` (deal: ${VERDICT[o.check.verdict][0].toLowerCase()})` : "") + (i === 0 ? " (cheapest)" : "")),
             el("td", {}, money(o.price.total)))
         )

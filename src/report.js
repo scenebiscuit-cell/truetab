@@ -127,6 +127,7 @@
           extra,
           extraPct: pickup.normalTotal ? Math.round((extra / pickup.normalTotal) * 100) : 0,
           markupPct: o.markupPct,
+          basis: o.basis || null,
           estimated: true
         });
       }

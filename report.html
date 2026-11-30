@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-11-29b">
+  <link rel="stylesheet" href="src/styles.css?v=2026-11-30b">
   <script>
     (function () {
       var saved = null;
@@ -52,9 +52,9 @@
 
   <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="check.html">Data checklist</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
 
-  <script src="data/austin-78745.js?v=2026-11-29b"></script>
-  <script src="src/engine.js?v=2026-11-29b"></script>
-  <script src="src/report.js?v=2026-11-29b"></script>
+  <script src="data/austin-78745.js?v=2026-11-30b"></script>
+  <script src="src/engine.js?v=2026-11-30b"></script>
+  <script src="src/report.js?v=2026-11-30b"></script>
   <script>
   {
     const data = window.MENU_DATA;
@@ -191,7 +191,7 @@
               el("td", { class: "num" }, est(g.pickup)),
               el("td", { class: "num" }, est(g.app)),
               el("td", { class: "num" }, `${est(g.extra)} (${g.extraPct}%)`)))))),
-        el("p", { class: "fine" }, `App totals are estimated: menu prices plus a ${pct(rep.appGap[0].markupPct ?? rep.method.markupPct)} app markup, then typical delivery and service fees, tax and an 18% tip. Weekday dinner, no deals.`)
+        el("p", { class: "fine" }, `App totals are estimated: menu prices plus a ${pct(rep.appGap[0].markupPct ?? rep.method.markupPct)} app markup, then ${rep.appGap[0].basis ? `fees from ${rep.appGap[0].basis.count} real checkout${rep.appGap[0].basis.count === 1 ? "" : "s"}` : "typical delivery and service fees"}, tax and an 18% tip. Weekday dinner, no deals.`)
       ];
     }
 

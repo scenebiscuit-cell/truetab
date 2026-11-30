@@ -13,6 +13,8 @@ Created by Nick Lax.
 - **Meal:** Match the time (default: breakfast dishes like migas only before 11 am), Breakfast, Lunch or dinner, or Anything. Breakfast dishes are marked in the data.
 - **Deals:** set prices, percent off, dollars off and kids eat free, applied only on their days, hours and ways to order. Each card shows the deal and how much it saves.
 - **App price estimator:** DoorDash and Uber Eats menu prices estimated from the restaurant's price plus 20% (set by `defaultMarkupPct` in the data file, explained on each result), then typical fees. Always labeled "est."
+- **Report a problem:** a footer link and "Wrong price or info? Report it" on each result open the support form (a Google Form Nick owns, `supportForm` in the data).
+- **Real checkouts:** when people send what DoorDash or Uber Eats actually charged at a restaurant (a Google Form, reviewed by Nick, `docs/CHECKOUT-FORM.md`), that restaurant's app estimates use the real markup and fees for 90 days and say "Based on 2 real checkouts". Otherwise they say "Typical app markup (no real checkouts yet)".
 - **Deal check:** every deal is graded Real deal, Small saving or Not worth it, with reasons: savings versus the same order, versus the cheapest way to order without any deal, versus similar dishes nearby, and versus the item's recent prices.
 - **Kids' meals, card surcharges, to-go fees and opening hours** are counted when the menu states them.
 - **Reviews side by side:** links to each restaurant's Google, Yelp and Tripadvisor pages. Live ratings are planned.
@@ -61,7 +63,7 @@ npm test
 | `data/sample-data.js` | Fictional sample data for tests |
 | `check.html` | Weekly data checklist |
 | `tests/engine.test.js` | 43 engine tests (sample data) |
-| `tests/real-data.test.js` | 19 checks on the real data, including breakfast vs. dinner |
+| `tests/real-data.test.js` | 22 checks on the real data, including breakfast vs. dinner and real checkouts |
 | `scripts/fetch-market.js` | Fetches monthly price data from the BLS public API (its only web access) |
 | `scripts/weekly-check.js` | Writes the weekly hand-check list from the data and the price data (no web access) |
 | `.github/workflows/weekly-check.yml` | Runs it every Monday and opens the GitHub issue |
@@ -71,6 +73,7 @@ npm test
 | `manifest.webmanifest`, `sw.js`, `img/icon*` | Installable app: name and icon, and the offline copy (network first, so prices are always fresh online) |
 | `tests/app-files.test.js` | 2 checks that the app manifest, icons and offline files exist |
 | `docs/TESTERS.md` | How friends install and test TrueTab |
+| `docs/CHECKOUT-FORM.md` | How to set up the delivery checkout form and add checkouts to the data |
 | `docs/PHOTO-FORM.md` | How to set up and review the visitor photo form |
 | `PLAN.md` | Milestones, decisions and the money plan |
 | `PITCH.md` | Restaurant report listing, outreach message and sample report |

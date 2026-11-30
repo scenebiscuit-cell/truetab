@@ -193,3 +193,46 @@ test("a restaurant's stated breakfast end time is respected", () => {
   assert.equal(find({ meal: "breakfast", when: wed(11) }), undefined);
   assert.equal(M.mealFor({ meal: "auto" }), "any", "no time set: anything");
 });
+
+// F1: real app checkouts replace the default markup and typical fees for that restaurant and app.
+function withCheckouts(checkouts) {
+  const data = JSON.parse(JSON.stringify(real));
+  data.restaurants.find((x) => x.id === "el-chilito").checkouts = checkouts;
+  return data;
+}
+const ueFor = (data, today) => M.search(data, { adults: 1, kids: 0, mode: "delivery", meal: "lunch-dinner", today })
+  .results.find((x) => x.restaurant.id === "el-chilito").options.find((o) => o.channelId === "ubereats");
+
+test("two recent checkouts set the markup and fees and are named on the result", () => {
+  const data = withCheckouts([
+    { app: "ubereats", date: "2026-11-20", source: "Nick's checkout", items: [{ itemId: "ec-t-pastor", appPrice: 4.75 }],
+      fees: { delivery: 0.99, service: 0.71, smallOrder: 2, other: 0.5 } },
+    { app: "ubereats", date: "2026-11-28", source: "visitor checkout", items: [{ itemId: "ec-t-asada", appPrice: 5.4, qty: 2 }],
+      fees: { delivery: 1.99, service: 1.62, smallOrder: 0 } }
+  ]);
+  const b = M.checkoutBasis(data.restaurants.find((x) => x.id === "el-chilito"), "ubereats", "2026-11-30");
+  assert.equal(b.count, 2);
+  assert.equal(b.latest, "2026-11-28");
+  assert.equal(b.markupPct, 0.225); // median of 4.75/3.80 = 1.25 and 5.40/4.50 = 1.20
+  assert.equal(b.fees.deliveryFee, M.cents((0.99 + 1.99) / 2));
+  assert.equal(b.fees.serviceFeePct, 0.15); // 0.71/4.75 and 1.62/10.80 are both about 15%
+  assert.equal(b.fees.smallOrderFee, 2); // only checkouts that had one
+  const o = ueFor(data, "2026-11-30");
+  assert.deepEqual(o.basis, { count: 2, latest: "2026-11-28" });
+  assert.equal(o.markupPct, 0.225);
+  assert.equal(o.price.deliveryFee, M.cents((0.99 + 1.99) / 2));
+  assert.equal(o.price.otherFee, 0.5);
+});
+
+test("checkouts older than 90 days, or for another app, are ignored", () => {
+  const old = withCheckouts([{ app: "ubereats", date: "2026-08-31", items: [{ itemId: "ec-t-pastor", appPrice: 6 }], fees: { delivery: 9 } }]);
+  assert.equal(ueFor(old, "2026-11-30").basis, null, "91 days old");
+  assert.equal(ueFor(old, "2026-11-30").markupPct, 0.2);
+  assert.ok(ueFor(old, "2026-11-29").basis, "90 days old still counts");
+  const other = withCheckouts([{ app: "doordash", date: "2026-11-28", items: [{ itemId: "ec-t-pastor", appPrice: 6 }], fees: { delivery: 9 } }]);
+  assert.equal(ueFor(other, "2026-11-30").basis, null);
+});
+
+test("the real data has no checkouts yet, so app estimates use the typical markup", () => {
+  for (const x of real.restaurants) assert.equal(M.checkoutBasis(x, "ubereats", "2026-11-30"), null, x.id);
+});
