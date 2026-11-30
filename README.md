@@ -21,6 +21,7 @@ Created by Nick Lax.
 - **Kids' meals, card surcharges, to-go fees and opening hours** are counted when the menu states them.
 - **Reviews side by side:** links to each restaurant's Google, Yelp and Tripadvisor pages. Live ratings are planned.
 - **Restaurant report** (`report.html`, linked from the checklist): a 2-page value check for one restaurant, with ranks, app vs. pickup, promo verdicts, portions and tested suggestions. Competitors are anonymized by default. Print it to PDF.
+- **Deals this week** (`calendar.html`, linked from the footer, the checklist and the post draft): every verified deal on a Monday-to-Sunday grid with hours, ways to order, its deal-check verdict and a See it link that opens the results at that day and time on that restaurant. Expired deals drop off. Prints on one landscape page.
 - **Weekly post draft** (`post.html`, linked from the checklist): "78745 Real Deals" written from the data, with a list of things to check before posting. Copy, edit, post.
 - **Weekly reminder, driven by market prices:** every Monday a GitHub issue lists what to check by hand that week. A menu is due every 60 days, or sooner when government price data shows restaurant prices in the South up 2% or an ingredient it uses (beef, chicken, pork, eggs, rice, bread) up 8% since its last check. Up to 10 a week, deals re-verified weekly. Only `scripts/fetch-market.js` goes online, and only to the U.S. Bureau of Labor Statistics; nothing visits a restaurant's site or an app.
 - **Data checklist** (`check.html`): which restaurants are due for a weekly check, with links to their website and social pages, plus menu price changes found in the last 30 days.
@@ -59,6 +60,7 @@ npm test
 | `src/app.js` | The only file that touches the main page |
 | `src/report.js` | Restaurant report and weekly post: ranks, app gap, promo check, portions, tested suggestions, post text. No page code |
 | `report.html` | Restaurant report builder (print to PDF) |
+| `calendar.html` | Deals this week (F4), from `dealCalendar` in `src/report.js` |
 | `post.html` | Weekly "Real Deals" post draft |
 | `src/styles.css` | Styles: TrueTab's app-style look, photo-first cards (see DESIGN.md) |
 | `data/austin-78745.js` | Real 78745 data the page uses |
