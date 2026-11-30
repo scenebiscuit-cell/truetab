@@ -41,6 +41,7 @@
       : 0;
     const smallOrderFee =
       channel.smallOrderThreshold && subtotal < channel.smallOrderThreshold ? channel.smallOrderFee || 0 : 0;
+    const otherFee = channel.otherFee || 0; // only set from real checkouts (e.g. a regulatory fee)
     const tax = subtotal * (taxRate || 0);
     const tip = subtotal * tipShare;
     const parts = {
@@ -48,12 +49,13 @@
       deliveryFee: cents(deliveryFee),
       serviceFee: cents(serviceFee),
       smallOrderFee: cents(smallOrderFee),
+      otherFee: cents(otherFee),
       tax: cents(tax),
       tip: cents(tip)
     };
     parts.cardSurcharge = cents(x.surchargePct ? subtotal * x.surchargePct : 0);
     parts.toGoFee = cents(x.toGoFee ? x.toGoFee * (x.itemCount || 0) : 0);
-    parts.fees = cents(parts.deliveryFee + parts.serviceFee + parts.smallOrderFee + parts.cardSurcharge + parts.toGoFee);
+    parts.fees = cents(parts.deliveryFee + parts.serviceFee + parts.smallOrderFee + parts.otherFee + parts.cardSurcharge + parts.toGoFee);
     parts.total = cents(parts.subtotal + parts.fees + parts.tax + parts.tip);
     // When no tip is added, what the usual tip for this way of ordering would be (shown, never counted).
     parts.tipSuggestedPct = !parts.tip && channel.defaultTipPct ? channel.defaultTipPct : 0;
@@ -308,6 +310,49 @@
   }
 
   /*
+   * Real app checkouts (F1). A restaurant's checkouts list what an app actually charged:
+   * { app, date, source, items: [{ itemId, appPrice }], fees: { delivery, service, smallOrder, other } }
+   * Checkouts up to 90 days old replace the default markup and typical fees for that restaurant and app:
+   * markup = median of appPrice / restaurant price; service fee = median share of the app subtotal;
+   * delivery, small-order and other fees = medians. Returns null when there's no recent checkout.
+   */
+  const CHECKOUT_MAX_DAYS = 90;
+  function checkoutBasis(restaurant, appId, today) {
+    const recent = (restaurant.checkouts || []).filter((c) => c.app === appId && c.date <= today && daysBetween(c.date, today) <= CHECKOUT_MAX_DAYS);
+    if (!recent.length) return null;
+    const mid = (xs) => (xs.length ? median(xs.slice().sort((a, b) => a - b)) : null);
+    const byId = new Map(restaurant.items.map((i) => [i.id, i]));
+    const ratios = [];
+    const servicePcts = [];
+    for (const c of recent) {
+      let appSubtotal = 0;
+      for (const line of c.items || []) {
+        // shortcut: compares with today's restaurant price, not the price on the checkout date; fine while checkouts are under 90 days old.
+        const direct = (byId.get(line.itemId) || {}).prices?.direct;
+        if (typeof direct === "number" && direct > 0) ratios.push(line.appPrice / direct);
+        appSubtotal += line.appPrice * (line.qty || 1);
+      }
+      if (appSubtotal > 0 && c.fees && typeof c.fees.service === "number") servicePcts.push(c.fees.service / appSubtotal);
+    }
+    const feeMedian = (k) => mid(recent.map((c) => (c.fees || {})[k]).filter((v) => typeof v === "number"));
+    const fees = {};
+    const delivery = feeMedian("delivery");
+    if (delivery !== null) fees.deliveryFee = cents(delivery);
+    if (servicePcts.length) { fees.serviceFeePct = Math.round(mid(servicePcts) * 1000) / 1000; fees.serviceFeeMin = 0; }
+    const small = mid(recent.map((c) => (c.fees || {}).smallOrder).filter((v) => v > 0));
+    if (small !== null) fees.smallOrderFee = cents(small);
+    const other = feeMedian("other");
+    if (other) fees.otherFee = cents(other);
+    const latest = recent.map((c) => c.date).sort().pop();
+    return {
+      count: recent.length,
+      latest,
+      markupPct: ratios.length ? Math.round((mid(ratios) - 1) * 1000) / 1000 : null,
+      fees
+    };
+  }
+
+  /*
    * Cheapest way to feed the group, trying two plans and keeping the cheaper:
    * A) everyone eats from the regular menu; B) each kid gets the cheapest kids' meal
    * and the adults eat from the regular menu. Kids-only items never feed adults.
@@ -396,6 +441,7 @@
     // query.medians: typical prices from the full data, so a trimmed copy (one deal's items) is still compared with the whole area.
     const medians = query.medians || perPortionMedians(data);
     const meal = mealFor(query);
+    const today = query.today || localDate(new Date());
     for (const r of data.restaurants) {
       if (!cuisineAllowed(r, query.cuisines)) continue;
       if (!isOpen(r, query.when)) { closedNow++; continue; }
@@ -403,9 +449,12 @@
       const options = [];
       for (const base of data.channels) {
         const inMode = modeAllows(query.mode, base.kind);
-        const ch = channelFor(r, base);
+        let ch = channelFor(r, base);
         if (!ch) continue;
-        const chItems = itemsForChannel(allowedItems, ch, markupPct);
+        const basis = ch.estimateFromDirect ? checkoutBasis(r, ch.id, today) : null;
+        if (basis) ch = Object.assign({}, ch, basis.fees);
+        const chMarkup = basis && basis.markupPct !== null ? basis.markupPct : markupPct;
+        const chItems = itemsForChannel(allowedItems, ch, chMarkup);
         const baseOrder = bestOrder(r, chItems, ch, adults, kids, appetite, data.dishTypes);
         if (!baseOrder) continue;
         const tip = ch.kind === "pickup" ? 0 : query.tipPct;
@@ -456,7 +505,8 @@
           freeKids,
           savings: cents(basePrice.total - price.total),
           estimated: order.lines.some((l) => l.estimated),
-          markupPct: ch.estimateFromDirect ? markupPct : null
+          markupPct: ch.estimateFromDirect ? chMarkup : null,
+          basis: basis ? { count: basis.count, latest: basis.latest } : null
         });
       }
       const allOptions = options.slice();
@@ -506,6 +556,11 @@
       out[t] = { median: cents(median(list)), count: list.length };
     }
     return out;
+  }
+
+  // "YYYY-MM-DD" for a Date, in local time.
+  function localDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
   function daysBetween(a, b) {
@@ -661,7 +716,7 @@
     return out.sort((a, b) => b.pct - a.pct);
   }
 
-  // Link to Nick's Google Form for visitor photos, with the restaurant and dishes filled in.
+  // Link to Nick's Google Form (photos, or delivery checkouts with no dish field), with the restaurant and dishes filled in.
   // form: { url, restaurantField, dishField } from the data file; null until the form exists.
   function photoFormLink(form, restaurantName, dishNames) {
     if (!form || !form.url || !form.url.startsWith("https://docs.google.com/forms/")) return null;
@@ -693,6 +748,7 @@
     itemsWithDeals,
     dietItems,
     mealFor,
+    checkoutBasis,
     mealItems,
     cuisineAllowed,
     search,
