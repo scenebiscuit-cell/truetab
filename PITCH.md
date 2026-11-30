@@ -26,6 +26,8 @@ I check your menu the way a hungry, budget-minded customer would, using the all-
 
 Delivered as a short report (about 2 pages) plus a 20-minute call to walk through it.
 
+**Optional, free:** with your written OK, TrueTab keeps your menu prices up to date automatically from your own ordering system (for Toast restaurants, through Toast's official partner connection), so customers always see your current prices. You can withdraw the OK any time.
+
 **How it works**
 
 1. You send your current menu or ordering link.
@@ -92,6 +94,9 @@ That's real, and the report says so. Value per person is one thing customers com
 
 **"Where do your numbers come from?"**
 Your own menu and ordering page, and nearby restaurants' own menus, checked by hand with the date. App prices are estimated and labeled that way unless I've checked an actual checkout.
+
+**"Can you keep my prices up to date without me sending them?"**
+Yes, if you say so in writing. For restaurants on Toast, TrueTab can read your menu through Toast's official partner connection once you authorize it (this is being set up). Until then I check your menu by hand. I never copy your prices from DoorDash, Uber Eats or other sites, and you can withdraw permission any time.
 
 **"Can I get my specials featured?"**
 Later, yes, in a clearly labeled Featured spot, and they still get the same deal check as everyone else.
