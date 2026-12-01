@@ -358,7 +358,8 @@ test("distances, rough drive times and the pickup callout", () => {
   assert.equal(M.pickupCallout(mc, c.saving + 0.01, ev), null, "hidden below the visitor's threshold");
   assert.equal(M.pickupCallout(mc, 0, null).miles, null, "no location: no distance");
   const ec = out.find((x) => x.restaurant.id === "el-chilito");
-  assert.equal(M.pickupCallout(ec, 0, ev).miles, null, "El Chilito has no coordinates yet");
+  assert.ok(M.pickupCallout(ec, 0, ev).miles > 0, "every restaurant now has coordinates");
+  for (const x of real.restaurants) assert.ok(x.location && typeof x.location.lat === "number", x.id + " has no location");
 });
 
 test("the map fits every restaurant with coordinates and places each one inside the box", () => {
