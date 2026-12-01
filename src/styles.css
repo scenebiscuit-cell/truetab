@@ -480,3 +480,5 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 .map-you { position: absolute; width: 18px; height: 18px; transform: translate(-50%, -50%); border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.4); }
 .map-credit { margin: var(--space-1) 0 0; }
 .drive { margin: var(--space-2) 0 0; font-weight: 600; color: var(--success); }
+/* Directions in Google Maps (a link, no map script) */
+.directions { display: inline-flex; align-items: center; min-height: var(--target-min); font-weight: 600; }
