@@ -608,7 +608,11 @@
             r.restaurant.neighborhood,
             rating && typeof rating.stars === "number"
               ? ` · ${rating.stars.toFixed(1)} stars (${rating.count.toLocaleString()} ${rating.source} ratings)` : "",
-            r.restaurant.address ? el("span", { class: "addr" }, r.restaurant.address) : null)
+            r.restaurant.address ? el("span", { class: "addr" }, r.restaurant.address) : null,
+            M.directionsUrl(r.restaurant)
+              ? el("a", { class: "directions", href: M.directionsUrl(r.restaurant), target: "_blank", rel: "noopener" }, "Directions",
+                el("span", { class: "sr-only" }, ` to ${r.restaurant.name} in Google Maps (opens in a new tab)`))
+              : null)
         )
       ),
       el("div", { class: "price-row" },

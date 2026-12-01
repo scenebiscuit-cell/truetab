@@ -372,3 +372,10 @@ test("the map fits every restaurant with coordinates and places each one inside 
   assert.equal(one.zoom, 16);
   assert.deepEqual(one.points[0], { left: 150, top: 100 });
 });
+test("directions links go to Google Maps with the restaurant's name and address", () => {
+  const u = M.directionsUrl(r("somos"));
+  assert.ok(u.startsWith("https://www.google.com/maps/dir/?api=1&destination="));
+  assert.equal(decodeURIComponent(u.split("destination=")[1]), "Somos, 440 E St Elmo Rd, Austin, TX 78745");
+  for (const x of real.restaurants) assert.ok(M.directionsUrl(x), x.id);
+  assert.equal(M.directionsUrl({ name: "No address" }), null);
+});
