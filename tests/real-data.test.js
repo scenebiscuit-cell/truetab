@@ -379,3 +379,46 @@ test("directions links go to Google Maps with the restaurant's name and address"
   for (const x of real.restaurants) assert.ok(M.directionsUrl(x), x.id);
   assert.equal(M.directionsUrl({ name: "No address" }), null);
 });
+// F8 gas cost.
+const GAS = { state: "TX", price: 3.79, week: "2026-11-24" };
+test("gas for a round trip: miles x 2 x 1.3, at the car's MPG and the stored Texas price, to the cent", () => {
+  const g = M.gasCost(6.2 / 2.6, 25, GAS, "TX", "2026-12-01"); // 2.385 mi each way = 6.2 mi round trip
+  assert.equal(g.roundTrip, 6.2);
+  assert.equal(g.status, "ok");
+  assert.equal(g.cost, M.cents((6.2 / 25) * 3.79)); // 0.94
+  assert.equal(g.cost, 0.94);
+  assert.equal(g.week, "2026-11-24");
+  assert.equal(M.gasCost(6.2 / 2.6, 50, GAS, "TX", "2026-12-01").cost, 0.47, "double the MPG, half the gas");
+});
+
+test("gas price missing, stale, or outside Texas: no cost, and why", () => {
+  assert.equal(M.gasCost(3, 25, { state: "TX", price: null, week: null }, "TX", "2026-12-01").status, "unavailable");
+  assert.equal(M.gasCost(3, 25, null, "TX").status, "unavailable");
+  assert.equal(M.gasCost(3, 25, GAS, "TX", "2026-12-16").status, "unavailable", "more than 3 weeks old");
+  assert.equal(M.gasCost(3, 25, GAS, "TX", "2026-12-15").status, "ok", "3 weeks old still counts");
+  assert.equal(M.gasCost(3, 0, GAS, "TX").status, "unavailable", "MPG must make sense");
+  assert.equal(M.gasCost(3, 25, GAS, null).status, "outside");
+  assert.equal(M.stateForZip("78745"), "TX");
+  assert.equal(M.stateForZip("88510"), "TX");
+  assert.equal(M.stateForZip("10001"), null);
+  assert.equal(M.stateForZip("7874"), null);
+  // The real data file starts empty until the weekly Action runs.
+  const gas = require("../data/gas.js");
+  assert.equal(gas.state, "TX");
+  assert.ok(gas.price === null || gas.price > 0);
+});
+
+test("worth the drive counts the saving after gas when the gas cost is known", () => {
+  const out = M.search(real, { adults: 2, kids: 0, mode: "pickup", meal: "lunch-dinner", today: "2026-12-01" }).results;
+  const mc = out.find((x) => x.restaurant.id === "me-con-bistro");
+  const far = { lat: mc.restaurant.location.lat + 0.1, lng: mc.restaurant.location.lng }; // about 6.9 miles away
+  const car = { mpg: 25, state: "TX", gas: GAS, today: "2026-12-01" };
+  const c = M.pickupCallout(mc, 0, far, car);
+  assert.equal(c.gas.status, "ok");
+  assert.equal(c.afterGas, M.cents(c.saving - c.gas.cost));
+  assert.equal(M.pickupCallout(mc, c.afterGas + 0.01, far, car), null, "threshold uses the saving after gas");
+  assert.ok(M.pickupCallout(mc, c.afterGas + 0.01, far, null), "without gas, the plain saving counts");
+  const noPrice = M.pickupCallout(mc, 0, far, Object.assign({}, car, { gas: { state: "TX", price: null } }));
+  assert.equal(noPrice.afterGas, null);
+  assert.equal(noPrice.gas.status, "unavailable");
+});

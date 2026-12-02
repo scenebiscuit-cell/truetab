@@ -157,3 +157,16 @@ test("the reminder never fetches web pages; the market fetcher talks only to api
   assert.equal(F.API_HOST, "https://api.bls.gov");
   assert.doesNotMatch(read(".github/workflows/weekly-check.yml"), /\b(curl|wget)\b/);
 });
+test("the gas fetcher talks only to api.eia.gov, reads the newest week, and never writes the key", () => {
+  const G = require("../scripts/fetch-gas.js");
+  const src = fs.readFileSync(path.join(__dirname, "..", "scripts/fetch-gas.js"), "utf8");
+  const hosts = [...src.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1].toLowerCase());
+  assert.deepEqual([...new Set(hosts)].filter((h) => h !== "www.eia.gov"), ["api.eia.gov"]);
+  const answer = { response: { data: [
+    { period: "2026-11-17", value: "2.71" }, { period: "2026-11-24", value: 2.748 }, { period: "2026-11-10", value: "bad" }] } };
+  assert.deepEqual(G.parseEia(answer), { price: 2.748, week: "2026-11-24" });
+  assert.throws(() => G.parseEia({ response: { data: [] } }), /no weekly price/);
+  const file = G.gasFile({ state: "TX", price: 2.748, week: "2026-11-24" });
+  assert.doesNotMatch(file, /api_key|EIA_API_KEY/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "..", ".github/workflows/weekly-gas.yml"), "utf8"), /\b(curl|wget)\b/);
+});

@@ -1,7 +1,7 @@
 // TrueTab service worker: always tries the network first, so visitors get fresh prices;
 // keeps a copy of what loaded so the app still opens offline with the last menus it saw.
 const CACHE = "truetab";
-const CORE = ["./", "index.html", "src/styles.css", "src/engine.js", "src/app.js", "data/austin-78745.js", "img/icon.svg", "img/icon-192.png"];
+const CORE = ["./", "index.html", "src/styles.css", "src/engine.js", "src/app.js", "data/austin-78745.js", "data/gas.js", "img/icon.svg", "img/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

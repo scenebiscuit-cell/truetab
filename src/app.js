@@ -625,6 +625,7 @@
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
       driveLine(r),
+      gasLine(r),
       gettingThis(r),
       el("div", { class: "card-tabs" },
         el("div", { class: "subtabs subtabs-card", role: "tablist", "aria-label": `${r.restaurant.name} details` }, tabEls),
@@ -834,10 +835,40 @@
     resizeTimer = setTimeout(() => drawMap(lastShown), 200); // pins follow the map's new width
   });
   function driveLine(r) {
-    const c = M.pickupCallout(r, readDriveMin(), userLoc);
+    const c = M.pickupCallout(r, readDriveMin(), userLoc, readCar());
     if (!c) return null;
     const where = c.miles === null ? "" : ` · ${c.miles} mi away, about ${c.minutes} min drive (rough)`;
-    return el("p", { class: "drive" }, `Pickup saves est. ${money(c.saving)} vs ${c.vs} delivery${where}.`);
+    const gas = c.afterGas === null ? "" : ` (est. ${money(c.afterGas)} after gas)`;
+    return el("p", { class: "drive" }, `Pickup saves est. ${money(c.saving)} vs ${c.vs} delivery${gas}${where}.`);
+  }
+
+  /* Gas cost (F8): the car's MPG and ZIP stay on this device; the price is EIA's weekly Texas average. */
+  const gasData = window.GAS_DATA || null;
+  (function restoreCar() {
+    try {
+      const c = JSON.parse(localStorage.getItem("truetab-car"));
+      if (c && c.mpg > 0) $("mpg").value = String(c.mpg);
+      if (c && /^\d{5}$/.test(c.zip || "")) $("zip").value = c.zip;
+    } catch (e) {}
+  })();
+  function readCar() {
+    const mpg = parseFloat($("mpg").value);
+    const zip = $("zip").value.trim();
+    return { mpg, zip, state: M.stateForZip(zip), gas: gasData, today: isoDate(new Date()) };
+  }
+  ["mpg", "zip"].forEach((id) => $(id).addEventListener("change", () => {
+    const c = readCar();
+    try { localStorage.setItem("truetab-car", JSON.stringify({ mpg: c.mpg, zip: c.zip })); } catch (e) {}
+  }));
+  function gasLine(r) {
+    if (!userLoc || !r.restaurant.location || !["pickup", "dine-in"].includes(r.best.kind)) return null;
+    const car = readCar();
+    const miles = M.distanceMiles(userLoc, r.restaurant.location);
+    const g = M.gasCost(miles, car.mpg, car.gas, car.state, car.today);
+    if (g.status === "ok") {
+      return el("p", { class: "gas" }, `${g.roundTrip} mi round trip, about ${money(g.cost)} in gas (Texas average ${money(g.price)}, week of ${shortDate(g.week)}). Not included in the total.`);
+    }
+    return el("p", { class: "gas" }, `${g.roundTrip} mi round trip. ` + (g.status === "outside" ? "Gas prices are Texas only for now." : "Gas price unavailable this week."));
   }
   function readDriveMin() {
     const v = parseFloat($("drive-min").value);
