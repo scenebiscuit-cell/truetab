@@ -1,23 +1,24 @@
 # TrueTab design
 
-TrueTab looks like a modern food-ordering app: bright, photo-first, rounded and easy to scan. It is inspired by apps like Uber Eats and Grubhub, but it has its own name, teal accent and wording; it never copies their logos, colors or screens. Tokens live at the top of `src/styles.css`; the app-style pieces are in its "App look" section.
+TrueTab is **Aaron Draplin meets modern Apple**: Draplin's field-badge graphics (thick ink lines, chunky condensed all-caps lettering, stamps in teal, mustard and burnt orange on warm paper) on an Apple-clean app (generous space, big soft corners, pill controls, soft shadows). It never copies Draplin's actual logos or any delivery app's screens. Tokens live at the top of `src/styles.css`; the look is in its "Draplin × Apple" section, the last one.
 
 ## Look
 
-- White `paper` and cards, light grey `paper-sunken` for chips and inactive controls, near-black `ink`. One accent, teal `accent`, for links, focus, the "Top pick" tag and the first letter of the brand.
-- Six text sizes only, as tokens: `--text-xs` 12, `--text-sm` 14, `--text-md` 16, `--text-lg` 20, `--text-xl` 24, `--text-2xl` 34 (plus the fluid hero and section titles). Don't add new pixel sizes.
-- Figtree for everything: heavy (800) for headings, the brand and prices; 400–700 for reading. Numbers use tabular figures so prices line up.
-- Rounded: 8px small, 12px inputs, 16px cards, full pills for buttons, tabs, chips and tags.
-- In the dark theme, selected step pills, card tabs and cuisine chips are solid `accent` (teal) pills instead, so they stand apart from the grey ones.
-- Selected states are solid `ink` pills with `paper` text (step tabs, card tabs, cuisine chips); page tabs are a grey segmented switcher whose selected tab is a raised white pill.
-- Soft shadows only: a light lift on the search panel and the top pick. The top bar and the cuisine row are frosted glass.
-- Dark theme: near-black paper, dark grey cards, light ink, a brighter teal.
-- The hero highlight ("actually") is a yellow `marker` underline in light; teal text in dark.
+- Warm cream `paper` (#f5efe3), near-white `paper-raised` cards, navy-black `ink` (#1b2330). Teal `accent` (#0b6a62) for links, focus, primary buttons, the no-photo band and the first letter of the brand. Mustard `marker` for the hero underline, text selection, the current step number and buy-one-get-one stamps. Burnt-orange `flare` only for the **Top pick** stamp and outline.
+- Thick lines: `--rule` (2px ink) outlines cards, the search panel, buttons, page tabs, the data notice, tables and the map; `--rule-heavy` (4px ink) runs under the top bar and over the footer. Inactive pills use a 2px `line` outline.
+- Seven text sizes only, as tokens: `--text-xs` 12, `--text-sm` 14, `--text-md` 16, `--text-lg` 20, `--text-xl` 24, `--text-2xl` 34, `--text-3xl` 44 (prices), plus the fluid hero and section titles. Don't add new pixel sizes.
+- Two typefaces: **Barlow Condensed** 700–800, ALL CAPS, for anything that names or counts (headings, the brand, prices, buttons, tabs, chips, tags, labels); **Figtree** for everything you read (sentences, help, order lines, tables). Numbers use tabular figures so prices line up.
+- Rounded: 8px small, 12px inputs and action buttons, 20px cards and panels, full pills for buttons, tabs, chips and tags.
+- Selected states are solid `ink` pills with `paper` text (page tabs, step pills, card tabs, cuisine chips). In the dark theme, step pills, card tabs and chips are solid `accent` (teal) instead, so they stand apart from the grey ones.
+- Tags are small stamps: condensed caps with a 2px outline in their own color. **Top pick** is burnt orange with an ink outline, tilted 3° like a sticker; it's the only thing on the page that isn't straight.
+- Soft shadows only (an offset and a blur, never a hard block shadow): a light lift on cards, the search panel and primary buttons, a deeper one on the top pick. The top bar and the cuisine row are frosted glass.
+- Dark theme: deep navy paper (#10151d), slate cards, cream ink and lines, a brighter teal, orange and the same mustard.
+- The hero headline is condensed caps; its highlight ("actually") is a mustard `marker` underline in light, teal text in dark.
 
 ## Photos
 
 - Every result card starts with a 16:9 photo area. It shows the restaurant's `photo`, or else a photo of a dish in that order, with a "Photo: <who>" caption.
-- Without a photo it's a slim 64px band instead: the cuisine on the left and the tags on the right, over a soft teal wash (plus "Add a photo" once the photo form is connected). Never a stand-in picture of someone else's food.
+- Without a photo it's a slim 64px band instead, like a sign: the cuisine in cream condensed caps on solid teal on the left, the tags on the right (plus "Add a photo" once the photo form is connected). Never a stand-in picture of someone else's food.
 - Ordered dishes that have a photo get a 48px rounded thumbnail in the Order tab (decorative: `alt=""`, the dish name is next to it).
 - Photos are Nick's own, a visitor's sent through the photo form with consent and approved by Nick, or a restaurant's with its written OK (docs/DATA.md, docs/PHOTO-FORM.md). Once the form is connected, the placeholder says "Photo coming soon · Add yours" and the Order tab ends with "Ate here? Send a photo of your food." Never from the delivery apps, Google, Yelp or a restaurant's site without permission.
 - Tags sit over the top-right of the photo with a small shadow so they read on any picture.

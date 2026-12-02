@@ -1,35 +1,36 @@
 /*
- * TrueTab styles: a bright, photo-first app look (see DESIGN.md).
- * White surfaces, rounded cards with a photo on top, bold friendly type, one teal accent.
+ * TrueTab styles: Draplin field-badge graphics on a clean, Apple-style app (see DESIGN.md).
+ * Warm cream paper, thick ink lines, condensed all-caps headings and prices, teal accent, mustard and burnt-orange stamps.
  */
 
 :root {
-  --paper: #ffffff; --paper-raised: #ffffff; --paper-sunken: #f3f3f1;
-  --line: #e6e6e3; --line-strong: #8c8c88;
-  --ink: #191919; --ink-muted: #5c5c58;
-  --accent: #0f766e; --accent-hover: #0b5f58; --accent-soft: #e1f3f0; --on-accent: #ffffff;
-  --stamp: #191919; --stamp-soft: #f3f3f1;
-  --marker: #ffd84d; --on-marker: #191919; --flare: #c2410c; --moss: #0f766e;
-  --success: #0a6f3e; --success-soft: #e3f5ea;
-  --warning: #8a5208; --warning-soft: #fdf0d5;
-  --danger: #b42318; --danger-soft: #fde7e5;
-  --glass: rgba(255, 255, 255, 0.92);
+  --paper: #f5efe3; --paper-raised: #fffcf6; --paper-sunken: #ece4d4;
+  --line: #ddd3c0; --line-strong: #8a8170;
+  --ink: #1b2330; --ink-muted: #575247;
+  --accent: #0b6a62; --accent-hover: #08544e; --accent-soft: #d9ede8; --on-accent: #fffcf6;
+  --stamp: #1b2330; --stamp-soft: #ece4d4;
+  --marker: #f2b632; --on-marker: #1b2330; --flare: #b4471a; --on-flare: #fffcf6; --moss: #0b6a62;
+  --success: #0a6f3e; --success-soft: #dcefdc;
+  --warning: #8a5208; --warning-soft: #fbe7b5;
+  --danger: #b42318; --danger-soft: #f9ddd6;
+  --glass: rgba(245, 239, 227, 0.92);
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 28px -14px rgba(0, 0, 0, 0.22);
   --shadow-print: 0 1px 2px rgba(0, 0, 0, 0.08), 0 16px 34px -14px rgba(0, 0, 0, 0.28);
 
-  --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
   --space-6: 32px; --space-7: 48px; --space-8: 64px; --space-9: 96px;
-  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-pill: 999px;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px; --radius-pill: 999px;
   --fluid-display: clamp(2.25rem, 1.5rem + 3.5vw, 4.25rem);
   --fluid-title-2: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
   --fluid-gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
   --fluid-section: clamp(4rem, 2.5rem + 5vw, 6rem);
   /* Six text sizes; use these, not new pixel sizes. */
-  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px; --text-xl: 24px; --text-2xl: 34px;
+  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px; --text-xl: 24px; --text-2xl: 34px; --text-3xl: 44px;
+  --rule: 2px solid var(--ink); --rule-heavy: 4px solid var(--ink);
   --page-max: 76rem; --measure: 68ch; --target-min: 44px;
   --duration-fast: 160ms; --duration-base: 240ms; --duration-reveal: 720ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
@@ -37,16 +38,16 @@
 }
 
 [data-theme="dark"] {
-  --paper: #121212; --paper-raised: #1c1c1c; --paper-sunken: #262626;
-  --line: #2f2f2f; --line-strong: #7a7a76;
-  --ink: #f2f2f0; --ink-muted: #b3b3ae;
+  --paper: #10151d; --paper-raised: #19202b; --paper-sunken: #232c39;
+  --line: #2e3846; --line-strong: #7b8494;
+  --ink: #f4ecdd; --ink-muted: #b9b1a2;
   --accent: #4fd1c0; --accent-hover: #7fe0d3; --accent-soft: #12332f; --on-accent: #06201d;
-  --stamp: #f2f2f0; --stamp-soft: #262626;
-  --marker: #ffd84d; --on-marker: #191919; --flare: #ff9a6b; --moss: #4fd1c0;
+  --stamp: #f4ecdd; --stamp-soft: #232c39;
+  --marker: #f2b632; --on-marker: #10151d; --flare: #ff8a4c; --on-flare: #10151d; --moss: #4fd1c0;
   --success: #6fd0a2; --success-soft: #133325;
   --warning: #f0b44c; --warning-soft: #36280e;
   --danger: #ff8f80; --danger-soft: #3b1712;
-  --glass: rgba(18, 18, 18, 0.9);
+  --glass: rgba(16, 21, 29, 0.9);
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 30px -14px rgba(0, 0, 0, 0.8);
   --shadow-print: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 34px -16px rgba(0, 0, 0, 0.9);
   color-scheme: dark;
@@ -590,3 +591,84 @@ input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; accent-
 .card-links a:not(:first-child) { color: var(--ink-muted); font-weight: 600; }
 .card-links a:hover, .card-links a:focus-visible { text-decoration: underline; color: var(--ink); }
 .card-links a:first-child:hover { color: var(--accent-hover); }
+
+/* ---------- Draplin × Apple (2026-12-01 redesign, see DESIGN.md) ----------
+   Draplin: thick ink lines, condensed all-caps lettering, badges and stamps in teal, mustard and burnt orange.
+   Apple: generous space, big soft radii, pill controls, soft shadows (never hard offset ones). */
+
+/* Lettering: condensed caps for anything that names or counts; Figtree for reading. */
+h1, h2, h3, .brand, .price, .no-photo-cuisine, .page-title, .doc h1 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; }
+h1 { font-size: var(--fluid-display); line-height: 0.92; max-width: 17ch; letter-spacing: 0; }
+.how h2, .mine h2, .page-title, .doc h1, .doc-section h2, .check-h2, .post-check h2 { font-weight: 800; letter-spacing: 0.01em; line-height: 1; }
+.card h3, .usual h3, .cal-day h2 { font-size: var(--text-xl); line-height: 1; }
+.brand { font-size: var(--text-xl); letter-spacing: 0.03em; }
+.mark { background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 90% / 100% 0.3em; }
+.eyebrow, .label, .step-count, .filter-label, .dish-table th, .price-label {
+  font: 700 var(--text-sm)/1.2 var(--font-display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.price { font-size: var(--text-3xl); line-height: 0.9; letter-spacing: 0.01em; }
+.usual .price { font-size: var(--text-2xl); }
+
+/* Heavy rules: the top bar and footer sit on thick ink lines. */
+.top { border-bottom: var(--rule-heavy); }
+.foot { border-top: var(--rule-heavy); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--marker); color: var(--on-marker); }
+html { scrollbar-color: var(--line-strong) var(--paper); }
+
+/* Buttons: pills with a 2px ink line and condensed caps. */
+.btn { font: 800 var(--text-lg)/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; border: var(--rule); }
+.btn-big { font-size: var(--text-xl); }
+.btn-ghost { background: var(--paper-raised); border: var(--rule); }
+@media (hover: hover) { .btn-ghost:hover { background: var(--paper-sunken); } }
+.btn-primary { background: var(--accent); color: var(--on-accent); border: var(--rule); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 18px -12px rgba(27, 35, 48, 0.6); }
+@media (hover: hover) { .btn-primary:hover { background: var(--accent-hover); border-color: var(--ink); } }
+.icon-btn { border: var(--rule); background: var(--paper-raised); }
+
+/* Page tabs: a segmented switcher with an ink outline; the selected tab is solid ink. */
+.tabs { background: var(--paper-raised); border: var(--rule); padding: 3px; }
+.tab { font: 700 var(--text-lg)/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+@media (max-width: 480px) { .tabs .tab { font-size: var(--text-md); } }
+
+/* Step pills, card tabs and cuisine chips share one badge style. */
+.subtab, .chip { font: 700 var(--text-md)/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.05em;
+  border: 2px solid var(--line); background: var(--paper-raised); }
+.subtab[aria-selected="true"], .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.step-num { font: 800 var(--text-sm)/1 var(--font-display); border: 2px solid currentColor; background: transparent; min-width: 1.75em; height: 1.75em; }
+.step[aria-selected="true"] .step-num { color: var(--ink); background: var(--marker); border-color: var(--marker); }
+[data-theme="dark"] .step[aria-selected="true"] .step-num { color: var(--on-marker); background: var(--marker); }
+
+/* Panels and cards: 2px ink outlines, 20px corners, soft lift. */
+.search { border: var(--rule); box-shadow: var(--shadow-lift); }
+.field label, fieldset.checks legend { font-weight: 700; }
+.field input, .field select { border: 2px solid var(--line-strong); background: var(--paper-raised); }
+.field input:focus-visible, .field select:focus-visible { border-color: var(--accent); outline-offset: 1px; }
+.check-row label { border: 2px solid var(--line); background: var(--paper-raised); }
+.check-row label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.card { border: var(--rule); box-shadow: 0 1px 2px rgba(27, 35, 48, 0.06), 0 14px 30px -22px rgba(27, 35, 48, 0.45); }
+.card.top-pick { border-color: var(--flare); box-shadow: 0 0 0 2px var(--flare), var(--shadow-print); }
+.card-photo { border-bottom: var(--rule); }
+.price-row { border-top: 2px solid var(--line); }
+.card-tabs, .split-open { border-top: 2px solid var(--line); }
+.usual, .cal-day, .table-wrap, .report-controls, .map { border: var(--rule); }
+
+/* No photo yet: a teal band with the cuisine in cream caps, like a sign. */
+.card-photo.no-photo { background: var(--accent); }
+.no-photo .no-photo-cuisine { color: var(--on-accent); font-size: var(--text-xl); letter-spacing: 0.04em; }
+.no-photo .no-photo-note, .no-photo .no-photo-note a { color: var(--on-accent); }
+
+/* Tags are small stamps; Top pick is the burnt-orange one, set slightly askew like a sticker. */
+.tag { font: 700 var(--text-sm)/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.06em; padding: 5px 10px; border: 2px solid currentColor; }
+.tag-top { background: var(--flare); color: var(--on-flare); border-color: var(--ink); transform: rotate(-3deg); }
+.tag-bogo { background: var(--marker); color: var(--on-marker); border-color: var(--ink); }
+.card-photo .tag-same { border-color: var(--ink); }
+
+/* The data notice reads like a ticket: mustard tint, ink outline. */
+.notice { background: var(--warning-soft); border: var(--rule); }
+
+/* Card action row */
+.act { border: 2px solid var(--line); background: var(--paper-raised); font: 700 var(--text-sm)/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+.act[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* Dashed boxes get a heavier dash. */
+.empty-box, .results-placeholder:not([hidden]), .empty { border-width: 2px; }
