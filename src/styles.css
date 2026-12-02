@@ -484,3 +484,70 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 .directions { display: inline-flex; align-items: center; min-height: var(--target-min); font-weight: 600; }
 /* Gas cost (F8) */
 .gas { margin: var(--space-1) 0 0; font-size: 14px; color: var(--ink-muted); }
+
+/* ---------- Phone-first polish (2026-12-01 review) ---------- */
+
+/* Theme toggle: an icon button. Moon in light (switch to dark), sun in dark. */
+.icon-btn { display: inline-grid; place-items: center; width: var(--target-min); height: var(--target-min); border-radius: var(--radius-pill);
+  border: 1px solid var(--line); background: var(--paper-sunken); color: var(--ink); cursor: pointer; padding: 0; }
+@media (hover: hover) { .icon-btn:hover { background: var(--line); } }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn .i-sun, [data-theme="dark"] .icon-btn .i-moon { display: none; }
+[data-theme="dark"] .icon-btn .i-sun { display: block; }
+
+/* Install and Share live in the footer now. */
+.foot .app-row { margin: 0 0 var(--space-2); }
+.foot .app-msg { margin: 0 0 var(--space-3); }
+
+/* A shorter hero on phones, so results start sooner. */
+@media (max-width: 600px) {
+  .hero { padding-top: var(--space-5); padding-bottom: var(--space-3); }
+  .hero h1 { font-size: 34px; line-height: 1.04; }
+  .hero .lead { font-size: 17px; margin-top: var(--space-3); }
+  .tonight { margin-top: var(--space-4); }
+  .notice { margin-top: var(--space-3); font-size: 14px; padding: var(--space-2) var(--space-3); }
+  .tabs { margin-top: var(--space-4); }
+  .view { padding-top: var(--space-4); }
+
+  /* Steps: Show results is one full-width bar; Back and Next are plain links. */
+  .step-actions { gap: 0 var(--space-3); }
+  .step-actions .btn-ghost { background: none; border: 0; padding: 0 var(--space-1); color: var(--accent); text-decoration: underline; font-weight: 700; }
+  .step-actions [data-show] { flex: 1 0 100%; order: 2; margin: var(--space-2) 0 0; }
+}
+
+/* Cards: one row of four labeled icon buttons instead of three stacked buttons. */
+.getting { display: block; margin: var(--space-3) 0 0; }
+.acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
+.act { display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 6px 2px; border-radius: var(--radius-md); border: 1px solid var(--line);
+  background: var(--paper-sunken); color: var(--ink); font: 700 12px/1.1 var(--font-sans); cursor: pointer; }
+@media (hover: hover) { .act:not(:disabled):hover { background: var(--line); } }
+.act svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.act:disabled { color: var(--success); background: var(--success-soft); border-color: transparent; cursor: default; }
+.act[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.act-note { margin: var(--space-2) 0 0; }
+.act-note:empty { display: none; }
+.split-open { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+
+/* Directions and reviews: one row of links under the name. */
+.card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; font-size: 14px; }
+.card-links a { display: inline-flex; align-items: center; min-height: var(--target-min); font-weight: 600; }
+.card-links-label { color: var(--ink-muted); }
+
+/* No photo yet: a slim band (cuisine on the left, tags on the right) instead of a 16:9 block. */
+.card-photo.no-photo { aspect-ratio: auto; min-height: 64px; flex-direction: row; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-3) var(--pad); }
+.no-photo .no-photo-text { display: grid; gap: 2px; }
+.no-photo .no-photo-cuisine { font-size: 19px; }
+.no-photo .no-photo-note { margin: 0; }
+.card-photo.no-photo .tags { position: static; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Laptops: the search stays in a sticky sidebar, results fill the rest in two columns. */
+.results-placeholder { display: none; }
+@media (min-width: 64rem) {
+  #view-feed:not([hidden]) { display: grid; grid-template-columns: minmax(20rem, 23rem) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  #view-feed .results-area { padding-top: 0; }
+  #view-feed .results { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+  .results-placeholder:not([hidden]) { display: block; margin: 0; padding: var(--space-6); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg);
+    color: var(--ink-muted); }
+  #view-feed .filter { top: 60px; }
+}
