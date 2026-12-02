@@ -36,7 +36,7 @@ TrueTab looks like a modern food-ordering app: bright, photo-first, rounded and 
 - **Tonight** sits under the hero lead: a large solid `accent` pill (56px) with one line of help. With Show results, it's one of the two filled buttons; both start a search.
 - Under the hero notice: **Install the app** (only when the browser can install it, or on iPhone, where it explains Add to Home Screen) and **Share TrueTab**, both ghost pills. Messages appear below them in a polite live region.
 - On phones (480px and under) the three page tabs share the width and may wrap to two lines rather than scroll.
-- App icon: white T on teal, square (`img/icon.svg`; PNGs at 180, 192 and 512 are rendered from it).
+- App icon: a white receipt (the "tab", torn zigzag bottom, soft darker-teal shadow) with a teal T, on a teal square. Everything sits inside the center safe circle so Android's round mask and iPhone's rounded corners never cut it. `img/icon.svg`; PNGs at 180, 192 and 512 are rendered from it with headless Chrome.
 - Each result card always shows its photo area, name, tags, estimated total and cheapest way to order; the order, price breakdown, ways to order, deal check and reviews are its tabs.
 
 ## Meaning
