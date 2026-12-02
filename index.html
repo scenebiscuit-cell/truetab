@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-01j">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01k">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -176,7 +176,16 @@
             <div class="field">
               <label for="drive-min">Worth the drive if pickup saves at least</label>
               <div class="money"><span aria-hidden="true">$</span><input id="drive-min" name="driveMin" type="number" inputmode="decimal" min="0" step="1" value="5" aria-describedby="drive-help"></div>
-              <p class="help" id="drive-help">Pickup results say what they save over delivery, and how far they are if you share your location, when it's at least this much.</p>
+              <p class="help" id="drive-help">Pickup results say what they save over delivery when it's at least this much, after gas once you share your location.</p>
+            </div>
+            <div class="field">
+              <label for="mpg">Your car's miles per gallon</label>
+              <input id="mpg" name="mpg" type="number" inputmode="decimal" min="1" max="150" step="1" value="25" aria-describedby="car-help">
+            </div>
+            <div class="field">
+              <label for="zip">Your ZIP code (for gas prices)</label>
+              <input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" value="78745" aria-describedby="car-help">
+              <p class="help" id="car-help">With your location shared, pickup and dine-in results show a rough round trip and its gas cost at the weekly Texas average. Shown next to the total, never added to it. Remembered on this device only.</p>
             </div>
             <div class="field wide">
               <label class="inline-check"><input type="checkbox" id="add-tip" name="addTip"> Add a tip to the totals</label>
@@ -315,8 +324,9 @@
     </div>
   </footer>
 
-  <script src="data/austin-78745.js?v=2026-12-01j"></script>
-  <script src="src/engine.js?v=2026-12-01j"></script>
-  <script src="src/app.js?v=2026-12-01j"></script>
+  <script src="data/austin-78745.js?v=2026-12-01k"></script>
+  <script src="data/gas.js?v=2026-12-01k"></script>
+  <script src="src/engine.js?v=2026-12-01k"></script>
+  <script src="src/app.js?v=2026-12-01k"></script>
 </body>
 </html>

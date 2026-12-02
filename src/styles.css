@@ -482,3 +482,5 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 .drive { margin: var(--space-2) 0 0; font-weight: 600; color: var(--success); }
 /* Directions in Google Maps (a link, no map script) */
 .directions { display: inline-flex; align-items: center; min-height: var(--target-min); font-weight: 600; }
+/* Gas cost (F8) */
+.gas { margin: var(--space-1) 0 0; font-size: 14px; color: var(--ink-muted); }

@@ -15,6 +15,7 @@ All data lives in one file loaded by the page (`data/sample-data.js` now; `data/
 | `dietTags` | Diet tags the page can filter on (as the menu states them) |
 | `deals` | Specials with days, times, channels and source (below) |
 | `restaurants` | The restaurants, their cuisines, sources and items |
+| `data/gas.js` (its own file) | `{ state, price, week, fetched, source }`: the weekly Texas average, written by `scripts/fetch-gas.js`. Don't edit by hand; `price: null` shows "Gas price unavailable this week" |
 | `photoForm`, `checkoutForm`, `supportForm` | Google Forms Nick owns: visitor photos (docs/PHOTO-FORM.md), delivery checkouts (docs/CHECKOUT-FORM.md), and Report a problem. A link only shows once its `url` is set |
 
 ## Channels
