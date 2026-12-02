@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- A receipt (the "tab") with a teal T; everything sits inside the maskable safe circle. -->
-  <rect width="512" height="512" fill="#0f766e"/>
-  <path d="M150 132a20 20 0 0 1 20-20h172a20 20 0 0 1 20 20v244l-17.67 24-17.67-24-17.66 24-17.67-24-17.67 24-17.66-24-17.67 24-17.67-24-17.66 24-17.67-24-17.67 24-17.66-24z" fill="#0a524c" transform="translate(0 10)"/>
-  <path d="M150 132a20 20 0 0 1 20-20h172a20 20 0 0 1 20 20v244l-17.67 24-17.67-24-17.66 24-17.67-24-17.67 24-17.66-24-17.67 24-17.67-24-17.66 24-17.67-24-17.67 24-17.66-24z" fill="#ffffff"/>
-  <rect x="190" y="156" width="132" height="46" rx="12" fill="#0f766e"/>
-  <rect x="233" y="156" width="46" height="178" rx="12" fill="#0f766e"/>
+  <!-- Draplin-style receipt (the "tab"): cream paper, thick ink outline, teal T, mustard total line. All inside the maskable safe circle. -->
+  <rect width="512" height="512" fill="#0b6a62"/>
+  <path d="M150 132a20 20 0 0 1 20-20h172a20 20 0 0 1 20 20v244l-17.67 24-17.67-24-17.66 24-17.67-24-17.67 24-17.66-24-17.67 24-17.67-24-17.66 24-17.67-24-17.67 24-17.66-24z" fill="#fffcf6" stroke="#1b2330" stroke-width="14" stroke-linejoin="round"/>
+  <rect x="190" y="148" width="132" height="44" rx="10" fill="#0b6a62"/>
+  <rect x="234" y="148" width="44" height="160" rx="10" fill="#0b6a62"/>
+  <rect x="190" y="330" width="132" height="18" rx="9" fill="#f2b632"/>
 </svg>
