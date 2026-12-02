@@ -41,7 +41,7 @@ TrueTab is **Aaron Draplin meets modern Apple**: Draplin's field-badge graphics 
 - **Tonight** sits under the hero lead: a large solid `accent` pill (56px) with one line of help. With Show results, it's one of the two filled buttons; both start a search.
 - The hero is short: headline, one-line lead, Tonight, and a one-line notice (menus checked date · app prices estimated · How the numbers work). Smaller on phones (34px headline). **Install the app** and **Share TrueTab** live in the footer.
 - On phones (480px and under) the three page tabs share the width and may wrap to two lines rather than scroll.
-- App icon: white T on teal, square (`img/icon.svg`; PNGs at 180, 192 and 512 are rendered from it).
+- App icon: a white receipt (the "tab", torn zigzag bottom, soft darker-teal shadow) with a teal T, on a teal square. Everything sits inside the center safe circle so Android's round mask and iPhone's rounded corners never cut it. `img/icon.svg`; PNGs at 180, 192 and 512 are rendered from it with headless Chrome.
 - Each result card always shows its photo or band, name, links, tags, estimated total and cheapest way to order; the order, price breakdown, ways to order and deal check are its tabs (Order, Price, Ways, Deal: short so they fit one row). "Portions marked ~ are estimated" is said once in the summary, not on every card.
 - On laptops (64rem and up) the search form is a left sidebar and the results fill the right in two columns; before the first search, the right side says where results will appear.
 - The theme toggle is a 44px icon button (moon in light, sun in dark), labeled for screen readers with what it switches to.
