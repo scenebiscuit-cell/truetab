@@ -498,9 +498,9 @@
     const pct = `${Math.round(o.markupPct * 100)}%`;
     if (o.basis) {
       const when = new Date(o.basis.latest + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-      return `Based on ${o.basis.count} real ${o.channelLabel} checkout${o.basis.count === 1 ? "" : "s"} from this restaurant (latest ${when}): menu prices about ${pct} above the restaurant's own, and the fees people actually paid. Still an estimate; fees change with distance and time.`;
+      return `From ${o.basis.count} real ${o.channelLabel} checkout${o.basis.count === 1 ? "" : "s"} here (latest ${when}). Food ran about ${pct} more than the restaurant's own price, plus the fees people really paid. Still an estimate, since fees change with distance and time.`;
     }
-    return `Typical app markup (no real checkouts yet): ${o.channelLabel} doesn't publish this restaurant's menu prices, so they're estimated at ${pct} above the restaurant's own prices. Fees are typical values, not a quote.`;
+    return `This is a guess. We don't have ${o.channelLabel}'s prices for this spot yet, so we added ${pct} to the restaurant's own prices, plus typical fees. Your real checkout may be different.`;
   }
 
   function card(r, out, q, topPick, n) {
@@ -543,14 +543,14 @@
         )
       ),
       p.tipIfAdded
-        ? el("p", { class: "help" }, `Before tip. A usual ${Math.round(p.tipSuggestedPct * 100)}% tip would add about ${money(p.tipIfAdded)}. To count it, turn on "Add a tip" in step 4, Costs.`)
+        ? el("p", { class: "help" }, `No tip in this yet. A normal ${Math.round(p.tipSuggestedPct * 100)}% tip adds about ${money(p.tipIfAdded)}. Want it counted? Turn on "Add a tip" in step 4.`)
         : null,
       b.estimated ? el("p", { class: "help" }, basisNote(b)) : null,
       reportUrl
         ? el("p", { class: "help" }, "Wrong price or info? ", el("a", { href: reportUrl, target: "_blank", rel: "noopener" }, "Report it", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), ` and say it's about ${r.restaurant.name}.`)
         : null,
       b.estimated && sendCheckout
-        ? el("p", { class: "help" }, `Ordered from here on ${b.channelLabel}? `, el("a", { href: sendCheckout, target: "_blank", rel: "noopener" }, "Send your checkout", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), " to make this estimate more accurate.")
+        ? el("p", { class: "help" }, `Ordered from here on ${b.channelLabel}? `, el("a", { href: sendCheckout, target: "_blank", rel: "noopener" }, "Send your checkout", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), " so we can make this guess better.")
         : null
     ];
     const channels = el("table", { class: "channels" },
@@ -1011,17 +1011,17 @@
       : "Buy one, get one on the restaurant's own menu";
     const reasons = [];
     reasons.push(c.saving > 0.005
-      ? `Saves ${money(c.saving)} (${c.pct}%) compared with the same order without the deal.`
-      : "Saves nothing compared with the same order without the deal.");
-    if (c.vsNoDeal < -0.005) reasons.push(`${c.noDealLabel} without any deal is ${money(-c.vsNoDeal)} cheaper.`);
-    else if (c.noDealSameChannel) reasons.push("Cheaper than any way of ordering without a deal.");
-    else reasons.push(`${money(c.vsNoDeal)} cheaper than the best way to order without a deal (${c.noDealLabel}).`);
+      ? `Saves you ${money(c.saving)} (${c.pct}%) on this order.`
+      : "Doesn't save you anything on this order.");
+    if (c.vsNoDeal < -0.005) reasons.push(`But ${c.noDealLabel} with no deal is ${money(-c.vsNoDeal)} cheaper.`);
+    else if (c.noDealSameChannel) reasons.push("Beats every way to order without a deal.");
+    else reasons.push(`${money(c.vsNoDeal)} less than the best no-deal option (${c.noDealLabel}).`);
     for (const n of c.nearby) {
       const how = n.status === "cheaper" ? "below" : n.status === "pricier" ? "above" : "about the same as";
-      reasons.push(`${n.name}: ${money(n.perPortion)} per portion with the deal, ${how} the typical ${money(n.median)} for similar dishes nearby (${n.count} compared).`);
+      reasons.push(`${n.name}: ${money(n.perPortion)} a serving with the deal. That's ${how} the usual ${money(n.median)} for dishes like it nearby (we checked ${n.count}).`);
     }
     for (const r of c.raised) {
-      reasons.push(`Watch out: ${r.name} went from ${money(r.from)} to ${money(r.to)} after ${r.date}, shortly before this deal started.`);
+      reasons.push(`Heads up: ${r.name} went from ${money(r.from)} to ${money(r.to)} on ${r.date}, right before this deal started.`);
     }
     const notes = b.deals.filter((d) => d.note).map((d) => d.note);
     return el("div", { class: "deal" },
