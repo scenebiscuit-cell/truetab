@@ -151,6 +151,12 @@
   function writeSavings(list) {
     try { localStorage.setItem(SAVINGS_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
   }
+  // An empty list: a dashed box with a way to go find something.
+  function emptyBox(text) {
+    const go = el("button", { type: "button", class: "btn btn-ghost" }, "Find a spot");
+    go.addEventListener("click", () => { showView(0, true); });
+    return el("div", { class: "empty-box" }, el("p", {}, text), go);
+  }
   const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
   function renderSavings() {
     const month = isoDate(new Date()).slice(0, 7);
@@ -158,7 +164,7 @@
     const monthName = new Date().toLocaleDateString("en-US", { month: "long" });
     $("savings-summary").replaceChildren(s.count
       ? el("span", {}, "This month (" + monthName + "): ", el("strong", {}, `est. ${money(s.total)} saved`), ` across ${s.count} order${s.count === 1 ? "" : "s"}, compared with the cheapest delivery app each spot is on.`)
-      : `Nothing logged for ${monthName} yet.`);
+      : emptyBox(`Nothing logged for ${monthName} yet. Find a spot, then tap Getting it on it.`));
     const body = $("savings-table").querySelector("tbody");
     body.replaceChildren(...s.entries.map((e) => el("tr", {},
       el("td", {}, shortDate(e.date)),
@@ -222,7 +228,7 @@
     const list = readUsualOrders();
     const box = $("usual-list");
     if (!list.length) {
-      box.replaceChildren(el("p", { class: "help" }, "No saved orders yet."));
+      box.replaceChildren(emptyBox("No saved orders yet. Find a spot, then tap Save on it."));
       return;
     }
     box.replaceChildren(...list.map((saved) => {

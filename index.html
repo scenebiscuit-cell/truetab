@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-01l">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01m">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -60,10 +60,10 @@
       <form class="search" id="feed-form" novalidate>
         <p class="search-intro">Answer what matters to you, then press <strong>Show results</strong>. You can search from any step.</p>
         <div class="subtabs steps" role="tablist" aria-label="Search steps">
-          <button type="button" class="subtab step" role="tab" id="ft-group" aria-controls="fp-group" aria-selected="true"><span class="step-num" aria-hidden="true">1</span>Budget &amp; group</button>
-          <button type="button" class="subtab step" role="tab" id="ft-when" aria-controls="fp-when" aria-selected="false"><span class="step-num" aria-hidden="true">2</span>When &amp; how</button>
-          <button type="button" class="subtab step" role="tab" id="ft-diet" aria-controls="fp-diet" aria-selected="false"><span class="step-num" aria-hidden="true">3</span>Diet</button>
-          <button type="button" class="subtab step" role="tab" id="ft-costs" aria-controls="fp-costs" aria-selected="false"><span class="step-num" aria-hidden="true">4</span>Costs</button>
+          <button type="button" class="subtab step" role="tab" id="ft-group" aria-controls="fp-group" aria-selected="true"><span class="step-num" aria-hidden="true">1</span><span class="step-label">Budget &amp; group</span></button>
+          <button type="button" class="subtab step" role="tab" id="ft-when" aria-controls="fp-when" aria-selected="false"><span class="step-num" aria-hidden="true">2</span><span class="step-label">When &amp; how</span></button>
+          <button type="button" class="subtab step" role="tab" id="ft-diet" aria-controls="fp-diet" aria-selected="false"><span class="step-num" aria-hidden="true">3</span><span class="step-label">Diet</span></button>
+          <button type="button" class="subtab step" role="tab" id="ft-costs" aria-controls="fp-costs" aria-selected="false"><span class="step-num" aria-hidden="true">4</span><span class="step-label">Costs</span></button>
         </div>
 
         <div class="subpanel step-panel" id="fp-group" role="tabpanel" aria-labelledby="ft-group">
@@ -256,13 +256,13 @@
     <!-- My orders: kept on this device only -->
     <section class="wrap view mine" id="view-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
       <h2>My usual orders</h2>
-      <p class="mine-lead">Tap <strong>Save as usual</strong> on a result to keep that order here. Each time you visit, it shows today's price, how much it changed since you saved it, and any deal on it right now. Saved on this device only.</p>
+      <p class="mine-lead">Tap <strong>Save</strong> on a result to keep that order here. Each time you visit, it shows today's price, how much it changed since you saved it, and any deal on it right now. Saved on this device only.</p>
       <div id="usual-list" class="usual-list"></div>
       <p class="help" id="usual-msg" aria-live="polite"></p>
 
       <h2 class="mine-second">My savings</h2>
-      <p class="mine-lead">When you pick a spot, tap <strong>I'm getting this</strong> on its card. TrueTab keeps the list on this device only; nothing is sent anywhere.</p>
-      <p class="summary" id="savings-summary"></p>
+      <p class="mine-lead">When you pick a spot, tap <strong>Getting it</strong> on its card. TrueTab keeps the list on this device only; nothing is sent anywhere.</p>
+      <div class="summary" id="savings-summary"></div>
       <div class="table-wrap" id="savings-wrap" role="region" aria-label="My savings list" tabindex="0" hidden>
         <table class="dish-table" id="savings-table">
           <thead>
@@ -328,9 +328,9 @@
     </div>
   </footer>
 
-  <script src="data/austin-78745.js?v=2026-12-01l"></script>
-  <script src="data/gas.js?v=2026-12-01l"></script>
-  <script src="src/engine.js?v=2026-12-01l"></script>
-  <script src="src/app.js?v=2026-12-01l"></script>
+  <script src="data/austin-78745.js?v=2026-12-01m"></script>
+  <script src="data/gas.js?v=2026-12-01m"></script>
+  <script src="src/engine.js?v=2026-12-01m"></script>
+  <script src="src/app.js?v=2026-12-01m"></script>
 </body>
 </html>
