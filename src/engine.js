@@ -604,21 +604,51 @@
     return 3958.8 * 2 * Math.asin(Math.sqrt(h));
   }
 
-  // A rough drive time: roads run about 1.3x the straight line, at about 25 mph in town. Always labeled rough.
+  // Roads run about 1.3x the straight line. Used for drive times and gas, both always labeled rough.
+  const ROAD_FACTOR = 1.3;
+  // A rough drive time at about 25 mph in town.
   function roughDriveMinutes(miles) {
-    return Math.max(1, Math.round(((miles * 1.3) / 25) * 60));
+    return Math.max(1, Math.round(((miles * ROAD_FACTOR) / 25) * 60));
   }
 
-  // For a pickup result: what pickup saves against the cheapest delivery, and how far it is (when known).
-  // null unless the result is pickup, there's a delivery to compare, and the saving reaches minSaving.
-  function pickupCallout(result, minSaving, from) {
+  // The state a ZIP code is in, for gas prices. Texas only for now: 75000-79999 and El Paso's 885xx.
+  function stateForZip(zip) {
+    const z = String(zip || "").trim();
+    if (!/^\d{5}$/.test(z)) return null;
+    const n = Number(z);
+    return (n >= 75000 && n <= 79999) || (n >= 88500 && n <= 88599) ? "TX" : null;
+  }
+
+  /*
+   * Gas for a round trip to a restaurant (F8): straight-line miles each way x 2 x 1.3, rounded to a tenth,
+   * at the car's miles per gallon and the stored weekly state average. gas: data/gas.js. Never added to totals.
+   * status: "ok" (with cost), "outside" (ZIP not in a state with prices), or "unavailable" (no price, or
+   * the price is more than 3 weeks old, or the MPG makes no sense).
+   */
+  const GAS_MAX_AGE_DAYS = 21;
+  function gasCost(oneWayMiles, mpg, gas, state, today) {
+    const roundTrip = Math.round(oneWayMiles * 2 * ROAD_FACTOR * 10) / 10;
+    if (!state) return { roundTrip, status: "outside" };
+    const fresh = gas && gas.state === state && gas.price > 0 && /^\d{4}-\d{2}-\d{2}$/.test(gas.week || "") &&
+      (!today || daysBetween(gas.week, today) <= GAS_MAX_AGE_DAYS);
+    if (!fresh || !(mpg > 0) || !(mpg < 200)) return { roundTrip, status: "unavailable" };
+    return { roundTrip, status: "ok", cost: cents((roundTrip / mpg) * gas.price), price: gas.price, week: gas.week };
+  }
+
+  // For a pickup result: what pickup saves against the cheapest delivery, how far it is (when known), and
+  // that saving after gas (when the gas cost is known). null unless the result is pickup, there's a delivery
+  // to compare, and the saving (after gas, when known) reaches minSaving. car: { mpg, state, gas, today }.
+  function pickupCallout(result, minSaving, from, car) {
     const alt = result.deliveryAlt;
     if (result.best.kind !== "pickup" || !alt) return null;
     const saving = cents(alt.total - result.best.price.total);
-    if (saving <= 0 || saving < (minSaving || 0)) return null;
     const loc = result.restaurant.location;
     const miles = from && loc ? Math.round(distanceMiles(from, loc) * 10) / 10 : null;
-    return { saving, vs: alt.channelLabel, miles, minutes: miles === null ? null : roughDriveMinutes(miles) };
+    const gas = miles !== null && car ? gasCost(miles, car.mpg, car.gas, car.state, car.today) : null;
+    const afterGas = gas && gas.status === "ok" ? cents(saving - gas.cost) : null;
+    const counted = afterGas === null ? saving : afterGas;
+    if (counted <= 0 || counted < (minSaving || 0)) return null;
+    return { saving, afterGas, gas, vs: alt.channelLabel, miles, minutes: miles === null ? null : roughDriveMinutes(miles) };
   }
 
   /*
@@ -1007,6 +1037,8 @@
     usualOrder,
     distanceMiles,
     roughDriveMinutes,
+    stateForZip,
+    gasCost,
     pickupCallout,
     mapView,
     directionsUrl,

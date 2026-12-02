@@ -15,6 +15,7 @@ Created by Nick Lax.
 - **My usual orders:** "Save as usual" on a result keeps that order (restaurant, way to order, items and what they cost then) on your device. The My orders tab shows today's estimated total, "Up $2.60 since Nov 23" (or down, or the same), a "Deal on now" tag when a running deal covers one of its items, and any item no longer on the menu.
 - **Map and "worth the drive?":** Show map draws the results as numbered pins on OpenStreetMap tiles (no map library; credited). Use my location (optional, never saved or sent) adds you to the map and a straight-line distance with a rough drive time. Pickup results say what pickup saves over the cheapest delivery when it's at least the "Worth the drive" amount in step 4 ($5 by default).
 - **Directions:** each card has a Directions link that opens Google Maps (or its app on a phone) with directions to that restaurant. A plain link: no Google account, key or script.
+- **Gas cost:** with your location shared, pickup and dine-in results show a rough round trip (straight line x 2 x 1.3) and its gas cost at your car's MPG (default 25) and the weekly Texas average from the U.S. Energy Information Administration, e.g. "6.3 mi round trip, about $0.96 in gas (Texas average $3.79, week of Nov 24)". Shown next to the total, never added. "Worth the drive" uses the saving after gas. MPG and ZIP stay on your device. Setup: `docs/GAS-PRICE.md`.
 - **Feed my group, step by step:** 1 Budget & group, 2 When & how, 3 Diet, 4 Costs (spend at least, sort, and an optional "Add a tip to the totals" checkbox), with Back and Next, and **Show results** on every step so you can search as soon as you've said what matters. Each restaurant shows its cheapest order that feeds everyone, the cheapest way to get it, cost per person, and a Fits / Just over / Over budget tag.
 - **Cuisine filter and diet:** results start with every cuisine; chips above the results (with counts) narrow them, and All brings everything back. Vegetarian, vegan and gluten-free meals are built only from items the menu tags that way. Not an allergy guarantee, and the page says so.
 - **Meal:** Match the time (default: breakfast dishes like migas only before 11 am), Breakfast, Lunch or dinner, or Anything. Breakfast dishes are marked in the data.
@@ -82,6 +83,9 @@ npm test
 | `manifest.webmanifest`, `sw.js`, `img/icon*` | Installable app: name and icon, and the offline copy (network first, so prices are always fresh online) |
 | `tests/app-files.test.js` | 2 checks that the app manifest, icons and offline files exist |
 | `docs/TESTERS.md` | How friends install and test TrueTab |
+| `data/gas.js` | Weekly Texas gas price, written by `scripts/fetch-gas.js` |
+| `scripts/fetch-gas.js`, `.github/workflows/weekly-gas.yml` | Every Tuesday, fetch EIA's Texas gas price (api.eia.gov only, key in the `EIA_API_KEY` secret) and open a pull request |
+| `docs/GAS-PRICE.md` | One-time gas price setup |
 | `docs/CHECKOUT-FORM.md` | How to set up the delivery checkout form and add checkouts to the data |
 | `docs/PHOTO-FORM.md` | How to set up and review the visitor photo form |
 | `PLAN.md` | Milestones, decisions and the money plan |

@@ -1,0 +1,46 @@
+# Every Tuesday, fetch EIA's weekly Texas gas price (api.eia.gov only) and open a pull request that
+# updates data/gas.js, so the site's gas costs stay current. Nick merges it; nothing goes to main on its own.
+# Needs: the repository secret EIA_API_KEY (free from https://www.eia.gov/opendata/), and
+# Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests".
+# Run it any time from the Actions tab: "Weekly gas price" -> "Run workflow".
+name: Weekly gas price
+
+on:
+  schedule:
+    - cron: "0 15 * * 2" # Tuesdays 15:00 UTC: EIA posts Monday's prices Monday afternoon
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  gas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch this week's Texas gas price (U.S. Energy Information Administration)
+        run: node scripts/fetch-gas.js data/gas.js
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+
+      - name: Open a pull request if the price changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/gas.js; then
+            echo "Gas price unchanged; nothing to do."
+            exit 0
+          fi
+          week=$(node -e 'console.log(require("./data/gas.js").week)')
+          branch="gas-price-$week"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/gas.js
+          git commit -m "Gas price for the week of $week (EIA, Texas average)"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "Gas price for the week of $week" \
+            --body "Weekly Texas average from the U.S. Energy Information Administration, written by scripts/fetch-gas.js. Merge to update the site's gas costs." \
+            || echo "A pull request for this week is already open."

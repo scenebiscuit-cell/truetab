@@ -8,12 +8,12 @@
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10151d" media="(prefers-color-scheme: dark)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-01j">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-01n">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -30,24 +30,22 @@
   <header class="top">
     <div class="wrap top-row">
       <span class="brand">TrueTab</span>
-      <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false">Dark theme</button>
+      <button type="button" class="icon-btn" id="theme-toggle" aria-pressed="false" aria-label="Dark theme" title="Dark theme">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
     </div>
   </header>
 
   <main id="main">
     <section class="hero wrap">
       <h1>What does your budget <span class="mark">actually</span> get you?</h1>
-      <p class="lead">Set a budget and who you're feeding. TrueTab finds the cheapest way to feed everyone at each spot in Austin 78745, with fees and tax already counted. Add a tip if you like.</p>
+      <p class="lead">The cheapest way to feed your group at each spot in Austin 78745, with fees and tax already counted.</p>
       <div class="tonight">
         <button type="button" class="btn btn-primary btn-big" id="tonight-btn">Tonight</button>
         <p class="help" id="tonight-help">One tap: what's open right now for your usual group, deals first.</p>
       </div>
-      <p class="notice" role="note" id="data-notice">Real menu prices from each restaurant, checked Nov 22–23, 2026. DoorDash and Uber Eats prices are <strong>estimated</strong>. <a href="#view-how" id="notice-how">How the numbers work</a></p>
-      <div class="app-row">
-        <button type="button" class="btn btn-ghost" id="install-btn" hidden>Install the app</button>
-        <button type="button" class="btn btn-ghost" id="share-btn">Share TrueTab</button>
-      </div>
-      <p class="help app-msg" id="app-msg" aria-live="polite"></p>
+      <p class="notice" role="note" id="data-notice">Menus checked Nov 22–23, 2026 · app prices <strong>estimated</strong> · <a href="#view-how" id="notice-how">How the numbers work</a></p>
     </section>
 
     <div class="wrap"><div class="tabs" role="tablist" aria-label="Views">
@@ -62,10 +60,10 @@
       <form class="search" id="feed-form" novalidate>
         <p class="search-intro">Answer what matters to you, then press <strong>Show results</strong>. You can search from any step.</p>
         <div class="subtabs steps" role="tablist" aria-label="Search steps">
-          <button type="button" class="subtab step" role="tab" id="ft-group" aria-controls="fp-group" aria-selected="true"><span class="step-num" aria-hidden="true">1</span>Budget &amp; group</button>
-          <button type="button" class="subtab step" role="tab" id="ft-when" aria-controls="fp-when" aria-selected="false"><span class="step-num" aria-hidden="true">2</span>When &amp; how</button>
-          <button type="button" class="subtab step" role="tab" id="ft-diet" aria-controls="fp-diet" aria-selected="false"><span class="step-num" aria-hidden="true">3</span>Diet</button>
-          <button type="button" class="subtab step" role="tab" id="ft-costs" aria-controls="fp-costs" aria-selected="false"><span class="step-num" aria-hidden="true">4</span>Costs</button>
+          <button type="button" class="subtab step" role="tab" id="ft-group" aria-controls="fp-group" aria-selected="true"><span class="step-num" aria-hidden="true">1</span><span class="step-label">Budget &amp; group</span></button>
+          <button type="button" class="subtab step" role="tab" id="ft-when" aria-controls="fp-when" aria-selected="false"><span class="step-num" aria-hidden="true">2</span><span class="step-label">When &amp; how</span></button>
+          <button type="button" class="subtab step" role="tab" id="ft-diet" aria-controls="fp-diet" aria-selected="false"><span class="step-num" aria-hidden="true">3</span><span class="step-label">Diet</span></button>
+          <button type="button" class="subtab step" role="tab" id="ft-costs" aria-controls="fp-costs" aria-selected="false"><span class="step-num" aria-hidden="true">4</span><span class="step-label">Costs</span></button>
         </div>
 
         <div class="subpanel step-panel" id="fp-group" role="tabpanel" aria-labelledby="ft-group">
@@ -176,7 +174,16 @@
             <div class="field">
               <label for="drive-min">Worth the drive if pickup saves at least</label>
               <div class="money"><span aria-hidden="true">$</span><input id="drive-min" name="driveMin" type="number" inputmode="decimal" min="0" step="1" value="5" aria-describedby="drive-help"></div>
-              <p class="help" id="drive-help">Pickup results say what they save over delivery, and how far they are if you share your location, when it's at least this much.</p>
+              <p class="help" id="drive-help">Pickup results say what they save over delivery when it's at least this much, after gas once you share your location.</p>
+            </div>
+            <div class="field">
+              <label for="mpg">Your car's miles per gallon</label>
+              <input id="mpg" name="mpg" type="number" inputmode="decimal" min="1" max="150" step="1" value="25" aria-describedby="car-help">
+            </div>
+            <div class="field">
+              <label for="zip">Your ZIP code (for gas prices)</label>
+              <input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" value="78745" aria-describedby="car-help">
+              <p class="help" id="car-help">With your location shared, pickup and dine-in results show a rough round trip and its gas cost at the weekly Texas average. Shown next to the total, never added to it. Remembered on this device only.</p>
             </div>
             <div class="field wide">
               <label class="inline-check"><input type="checkbox" id="add-tip" name="addTip"> Add a tip to the totals</label>
@@ -201,6 +208,7 @@
         <p class="settings-line" id="settings-line"></p>
       </form>
 
+      <p class="results-placeholder" id="results-placeholder">Your results show here. Press <strong>Show results</strong>, or tap <strong>Tonight</strong> at the top.</p>
       <section class="results-area" id="results-area" aria-labelledby="results-heading" hidden>
         <h2 class="sr-only" id="results-heading" tabindex="-1">Results</h2>
         <div class="filter" role="group" aria-label="Filter by cuisine">
@@ -248,13 +256,13 @@
     <!-- My orders: kept on this device only -->
     <section class="wrap view mine" id="view-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
       <h2>My usual orders</h2>
-      <p class="mine-lead">Tap <strong>Save as usual</strong> on a result to keep that order here. Each time you visit, it shows today's price, how much it changed since you saved it, and any deal on it right now. Saved on this device only.</p>
+      <p class="mine-lead">Tap <strong>Save</strong> on a result to keep that order here. Each time you visit, it shows today's price, how much it changed since you saved it, and any deal on it right now. Saved on this device only.</p>
       <div id="usual-list" class="usual-list"></div>
       <p class="help" id="usual-msg" aria-live="polite"></p>
 
       <h2 class="mine-second">My savings</h2>
-      <p class="mine-lead">When you pick a spot, tap <strong>I'm getting this</strong> on its card. TrueTab keeps the list on this device only; nothing is sent anywhere.</p>
-      <p class="summary" id="savings-summary"></p>
+      <p class="mine-lead">When you pick a spot, tap <strong>Getting it</strong> on its card. TrueTab keeps the list on this device only; nothing is sent anywhere.</p>
+      <div class="summary" id="savings-summary"></div>
       <div class="table-wrap" id="savings-wrap" role="region" aria-label="My savings list" tabindex="0" hidden>
         <table class="dish-table" id="savings-table">
           <thead>
@@ -311,12 +319,18 @@
 
   <footer class="foot">
     <div class="wrap">
+      <div class="app-row">
+        <button type="button" class="btn btn-ghost" id="install-btn" hidden>Install the app</button>
+        <button type="button" class="btn btn-ghost" id="share-btn">Share TrueTab</button>
+      </div>
+      <p class="help app-msg" id="app-msg" aria-live="polite"></p>
       <p>Created by Nick Lax · Real 78745 menu data, checked Nov 22–23, 2026 · Not affiliated with any delivery app · <a href="calendar.html">Deals this week</a> · <a href="check.html">Data checklist</a><span id="report-wrap" hidden> · <a id="report-link" target="_blank" rel="noopener">Report a problem<span class="sr-only"> (opens Google Forms in a new tab)</span></a></span></p>
     </div>
   </footer>
 
-  <script src="data/austin-78745.js?v=2026-12-01j"></script>
-  <script src="src/engine.js?v=2026-12-01j"></script>
-  <script src="src/app.js?v=2026-12-01j"></script>
+  <script src="data/austin-78745.js?v=2026-12-01n"></script>
+  <script src="data/gas.js?v=2026-12-01n"></script>
+  <script src="src/engine.js?v=2026-12-01n"></script>
+  <script src="src/app.js?v=2026-12-01n"></script>
 </body>
 </html>
