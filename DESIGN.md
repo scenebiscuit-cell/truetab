@@ -13,7 +13,7 @@ TrueTab is **Aaron Draplin meets modern Apple**: Draplin's field-badge graphics 
 - Tags are small stamps: condensed caps with a 2px outline in their own color. **Top pick** is burnt orange with an ink outline, tilted 3° like a sticker; it's the only thing on the page that isn't straight.
 - Soft shadows only (an offset and a blur, never a hard block shadow): a light lift on cards, the search panel and primary buttons, a deeper one on the top pick. The top bar and the cuisine row are frosted glass.
 - Dark theme: deep navy paper (#10151d), slate cards, cream ink and lines, a brighter teal, orange and the same mustard.
-- The hero headline is condensed caps; its highlight ("actually") is a mustard `marker` underline in light, teal text in dark.
+- The hero headline is condensed caps; its highlight ("actually") is a mustard `marker` underline in light, teal text in dark. On load it types itself in letter by letter (about 1.5s, with a teal caret), then the underline draws in. Pure CSS timing after app.js splits the letters; skipped for reduced motion; screen readers get the whole line at once.
 
 ## Photos
 
