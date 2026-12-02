@@ -25,17 +25,15 @@
     "just-over": { text: "Just over", cls: "tag-just-over" },
     over: { text: "Over budget", cls: "tag-over" }
   };
-  const CONFIDENCE = {
-    restaurant: "Portions stated by the restaurant",
-    reports: "Portions from customer reports",
-    estimate: "Some portions estimated"
-  };
 
   /* ---------- Theme ---------- */
   const themeBtn = $("theme-toggle");
+  // An icon button (moon in light, sun in dark); its label says what it switches to.
   function syncThemeButton() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    themeBtn.textContent = dark ? "Light theme" : "Dark theme";
+    const label = dark ? "Light theme" : "Dark theme";
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.setAttribute("title", label);
     themeBtn.setAttribute("aria-pressed", String(dark));
   }
   themeBtn.addEventListener("click", () => {
@@ -153,6 +151,12 @@
   function writeSavings(list) {
     try { localStorage.setItem(SAVINGS_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
   }
+  // An empty list: a dashed box with a way to go find something.
+  function emptyBox(text) {
+    const go = el("button", { type: "button", class: "btn btn-ghost" }, "Find a spot");
+    go.addEventListener("click", () => { showView(0, true); });
+    return el("div", { class: "empty-box" }, el("p", {}, text), go);
+  }
   const shortDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
   function renderSavings() {
     const month = isoDate(new Date()).slice(0, 7);
@@ -160,7 +164,7 @@
     const monthName = new Date().toLocaleDateString("en-US", { month: "long" });
     $("savings-summary").replaceChildren(s.count
       ? el("span", {}, "This month (" + monthName + "): ", el("strong", {}, `est. ${money(s.total)} saved`), ` across ${s.count} order${s.count === 1 ? "" : "s"}, compared with the cheapest delivery app each spot is on.`)
-      : `Nothing logged for ${monthName} yet.`);
+      : emptyBox(`Nothing logged for ${monthName} yet. Find a spot, then tap Getting it on it.`));
     const body = $("savings-table").querySelector("tbody");
     body.replaceChildren(...s.entries.map((e) => el("tr", {},
       el("td", {}, shortDate(e.date)),
@@ -224,7 +228,7 @@
     const list = readUsualOrders();
     const box = $("usual-list");
     if (!list.length) {
-      box.replaceChildren(el("p", { class: "help" }, "No saved orders yet."));
+      box.replaceChildren(emptyBox("No saved orders yet. Find a spot, then tap Save on it."));
       return;
     }
     box.replaceChildren(...list.map((saved) => {
@@ -282,9 +286,12 @@
   function showResults() {
     resultsShown = true;
     $("results-area").hidden = false;
+    $("results-placeholder").hidden = true;
     renderFeed();
     $("results-heading").focus({ preventScroll: true });
-    $("results-area").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    // Land on the first result (cards keep clear of the sticky top bar and cuisine row), else the results area.
+    const first = $("results").querySelector("article");
+    (first || $("results-area")).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
   document.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {
     tonight = null;
@@ -454,7 +461,9 @@
       (() => {
         const n = out.results.filter((x) => x.best.bogo).length;
         return n ? el("strong", { class: "bogo-count" }, ` ${n} with buy-one-get-one.`) : "";
-      })()
+      })(),
+      // Said once here instead of on every card; each order line still says where its portion came from.
+      out.results.some((x) => x.best.confidence === "estimate") ? " Portions marked ~ are estimated." : ""
     );
     if (!out.results.length) {
       const why = picked.length ? "None of the cuisines you picked match. Try All cuisines."
@@ -561,15 +570,15 @@
       ? el("a", { href: addPhoto, target: "_blank", rel: "noopener" }, text, el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)"))
       : null;
 
-    // Details live in tabs; only the ones that have something to show are added.
+    // Details live in tabs (short names so they fit one row on a phone); only ones with something to show.
     const sections = [
-      ["order", "Order", [lines, el("p", { class: "meta" }, CONFIDENCE[b.confidence] || ""),
+      ["order", "Order", [lines,
+        r.restaurant.address ? el("p", { class: "meta" }, r.restaurant.address) : null,
+        sourceLine(r.restaurant),
         addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null]],
-      ["price", "Price breakdown", breakdown],
-      r.options.length > 1 ? ["ways", "Ways to order", [channels]] : null,
-      b.check ? ["deal", "Deal check", [dealBlock(b)]] : null,
-      ["reviews", "Reviews", [reviewLinks(r.restaurant), sourceLine(r.restaurant)]],
-      ["split", "Split the bill", [el("div", { class: "split" })]]
+      ["price", "Price", breakdown],
+      r.options.length > 1 ? ["ways", "Ways", [channels]] : null,
+      b.check ? ["deal", "Deal", [dealBlock(b)]] : null
     ].filter(Boolean);
     const id = (key, part) => `r${n}-${part}-${key}`;
     const tabEls = sections.map(([key, label], i) =>
@@ -577,11 +586,7 @@
         "aria-selected": String(i === 0) }, label));
     const panelEls = sections.map(([key, , body]) =>
       el("div", { class: "subpanel card-panel", role: "tabpanel", id: id(key, "panel"), "aria-labelledby": id(key, "tab"), tabindex: "0" }, body));
-    // The split is built the first time its tab opens.
-    wireTabs(tabEls, panelEls, (i) => {
-      const box = panelEls[i].querySelector(".split");
-      if (box && !box.childNodes.length) splitPanel(box, r, q, n);
-    });
+    wireTabs(tabEls, panelEls);
 
     const extra = b.order.portions - out.portions;
     const verdict = b.check ? VERDICT[b.check.verdict] : null;
@@ -596,9 +601,12 @@
       ? el("figure", { class: "card-photo" },
         el("img", { src: photo.src, alt: photo.alt, loading: "lazy", width: "640", height: "360" }),
         el("figcaption", {}, `Photo: ${photo.by}`), tags)
+      // No photo yet: a slim band with the cuisine and tags, so the card stays short.
       : el("div", { class: "card-photo no-photo" },
-        el("span", { class: "no-photo-cuisine" }, (r.restaurant.cuisines || []).join(" · ")),
-        el("span", { class: "no-photo-note" }, "Photo coming soon", addPhoto ? " · " : "", addPhotoLink("Add yours")), tags);
+        el("span", { class: "no-photo-text" },
+          el("span", { class: "no-photo-cuisine" }, (r.restaurant.cuisines || []).join(" · ")),
+          addPhoto ? el("span", { class: "no-photo-note" }, addPhotoLink("Add a photo")) : null),
+        tags);
     return el("article", { class: "card" + (topPick ? " top-pick" : ""), id: "r-" + r.restaurant.id, tabindex: "-1" },
       top,
       el("div", { class: "card-head" },
@@ -608,11 +616,8 @@
             r.restaurant.neighborhood,
             rating && typeof rating.stars === "number"
               ? ` · ${rating.stars.toFixed(1)} stars (${rating.count.toLocaleString()} ${rating.source} ratings)` : "",
-            r.restaurant.address ? el("span", { class: "addr" }, r.restaurant.address) : null,
-            M.directionsUrl(r.restaurant)
-              ? el("a", { class: "directions", href: M.directionsUrl(r.restaurant), target: "_blank", rel: "noopener" }, "Directions",
-                el("span", { class: "sr-only" }, ` to ${r.restaurant.name} in Google Maps (opens in a new tab)`))
-              : null)
+            null),
+          headLinks(r.restaurant)
         )
       ),
       el("div", { class: "price-row" },
@@ -626,7 +631,7 @@
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
       driveLine(r),
       gasLine(r),
-      gettingThis(r),
+      gettingThis(r, q, n),
       el("div", { class: "card-tabs" },
         el("div", { class: "subtabs subtabs-card", role: "tablist", "aria-label": `${r.restaurant.name} details` }, tabEls),
         panelEls)
@@ -634,34 +639,77 @@
   }
 
   /* "I'm getting this": log the order in My savings, with what it saves against the apps. */
-  function gettingThis(r) {
+  // Small line icons for the card's action row (decorative: each button has a visible label).
+  const ICONS = {
+    check: "M5 12.5l4.5 4.5L19 7.5",
+    bookmark: "M7 4h10v16l-5-4-5 4z",
+    share: "M12 15V4m0 0L8 8m4-4l4 4M5 13v6h14v-6",
+    split: "M7 4v6a5 5 0 0 0 5 5 5 5 0 0 0 5-5V4M12 15v5"
+  };
+  function icon(name) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", ICONS[name]);
+    svg.append(path);
+    return svg;
+  }
+  const actionBtn = (name, label) => el("button", { type: "button", class: "act" }, icon(name), el("span", { class: "act-label" }, label));
+
+  function gettingThis(r, q, n) {
     const s = M.savingVsApp(r);
-    const note = el("p", { class: "help", "aria-live": "polite" },
-      s && s.saving > 0 ? `Saves est. ${money(s.saving)} vs ${s.app}.` : "");
-    const btn = el("button", { type: "button", class: "btn btn-ghost" }, "I'm getting this");
+    const note = el("p", { class: "help act-note", "aria-live": "polite" });
+    const btn = actionBtn("check", "Getting it");
     btn.addEventListener("click", () => {
       if (!logOrder(r)) { note.textContent = "Couldn't save on this device (private browsing?)."; return; }
       btn.disabled = true;
-      btn.textContent = "Added to My orders";
+      btn.querySelector(".act-label").textContent = "Logged";
       note.textContent = s && s.saving > 0 ? `Logged: est. ${money(s.saving)} saved vs ${s.app}.` : "Logged in My orders.";
       renderSavings();
     });
-    const share = el("button", { type: "button", class: "btn btn-ghost" }, "Share as image");
+    const share = actionBtn("share", "Share");
     share.addEventListener("click", async () => {
       share.disabled = true;
       try { note.textContent = await shareImage(r); }
       catch (e) { note.textContent = "Couldn't make the image in this browser."; }
       share.disabled = false;
     });
-    const keep = el("button", { type: "button", class: "btn btn-ghost" }, "Save as usual");
+    const keep = actionBtn("bookmark", "Save");
     keep.addEventListener("click", () => {
       if (!saveUsual(r)) { note.textContent = "Couldn't save on this device (private browsing?)."; return; }
       keep.disabled = true;
-      keep.textContent = "Saved to My orders";
-      note.textContent = "Saved. My orders shows its price each visit.";
+      keep.querySelector(".act-label").textContent = "Saved";
+      note.textContent = "Saved as a usual order. My orders shows its price each visit.";
       renderUsual();
     });
-    return el("div", { class: "getting" }, btn, keep, share, note);
+    // Split the bill opens under the actions, built the first time.
+    const splitBox = el("div", { class: "split split-open", id: `r${n}-split`, hidden: true });
+    const split = actionBtn("split", "Split");
+    split.setAttribute("aria-expanded", "false");
+    split.setAttribute("aria-controls", splitBox.id);
+    split.addEventListener("click", () => {
+      const open = split.getAttribute("aria-expanded") !== "true";
+      split.setAttribute("aria-expanded", String(open));
+      splitBox.hidden = !open;
+      if (open && !splitBox.childNodes.length) splitPanel(splitBox, r, q, n);
+      if (open) { const first = splitBox.querySelector("input, select"); if (first) first.focus(); }
+    });
+    return el("div", { class: "getting" },
+      el("div", { class: "acts" }, btn, keep, share, split), note, splitBox);
+  }
+
+  // Under the name: Directions and the three review sites, as one short row of links.
+  function headLinks(rest) {
+    const dir = M.directionsUrl(rest);
+    const sites = reviewSites(rest);
+    if (!dir && !sites.length) return null;
+    const newTab = (t) => el("span", { class: "sr-only" }, t);
+    return el("p", { class: "card-links" },
+      dir ? el("a", { href: dir, target: "_blank", rel: "noopener" }, "Directions", newTab(` to ${rest.name} in Google Maps (opens in a new tab)`)) : null,
+      sites.map(([name, url]) => el("a", { href: url, target: "_blank", rel: "noopener" }, name, newTab(` reviews of ${rest.name} (opens in a new tab)`))));
   }
 
   /* ---------- Split the bill (F6): names stay on this page, nothing is saved or sent ---------- */
@@ -767,7 +815,7 @@
           el("td", { class: "num" }, el("strong", {}, est + money(p.total))), el("td", {}, copy));
       });
       result.append(
-        el("div", { class: "table-wrap", role: "region", "aria-label": "Split", tabindex: "0" }, el("table", { class: "dish-table split-table" },
+        el("div", { class: "table-wrap", role: "region", "aria-label": `Split for ${rest.name}`, tabindex: "0" }, el("table", { class: "dish-table split-table" },
           el("thead", {}, el("tr", {}, ["Person", "Owes"].map((h) => el("th", { scope: "col" }, h)), el("th", { scope: "col" }, el("span", { class: "sr-only" }, "Copy")))),
           el("tbody", {}, rows),
           el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "Estimated total"), el("td", { class: "num" }, el("strong", {}, money(s.price.total))), el("td", {}))))),
@@ -985,18 +1033,15 @@
   }
 
   /* Reviews side by side: links to each site's page for this restaurant (no ratings are stored). */
-  function reviewLinks(rest) {
-    if (!rest.address) return null;
+  function reviewSites(rest) {
+    if (!rest.address) return [];
     const q = encodeURIComponent(`${rest.name.replace(/\s*\(.*?\)\s*/g, " ").trim()} ${rest.address}`);
     const sites = [
       ["Google", `https://www.google.com/maps/search/?api=1&query=${q}`],
       ["Yelp", `https://www.yelp.com/search?find_desc=${encodeURIComponent(rest.name)}&find_loc=${encodeURIComponent(rest.address)}`],
       ["Tripadvisor", `https://www.tripadvisor.com/Search?q=${q}`]
     ];
-    return el("div", { class: "reviews" },
-      el("span", { class: "label", style: "margin:0" }, "Reviews"),
-      el("div", { class: "review-row" },
-        sites.map(([name, url]) => el("a", { class: "review-link", href: url, target: "_blank", rel: "noopener" }, name))));
+    return sites;
   }
 
   /* Where the prices came from and when. */
