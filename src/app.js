@@ -26,6 +26,30 @@
     over: { text: "Over budget", cls: "tag-over" }
   };
 
+  /* ---------- Headline types itself in ---------- */
+  // Each letter becomes a span that appears on a delay (CSS does the timing), then the marker underlines "actually".
+  (function typeHeadline() {
+    const h1 = document.querySelector(".hero h1");
+    if (!h1 || !document.documentElement.classList.contains("type-in")) return;
+    h1.setAttribute("aria-label", h1.textContent);
+    let i = 0;
+    const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    for (const t of texts) {
+      const frag = document.createDocumentFragment();
+      for (const ch of t.data) {
+        if (ch === " ") { frag.append(" "); i++; continue; }
+        const s = el("span", { class: "ch", "aria-hidden": "true" }, ch);
+        s.style.setProperty("--i", i++);
+        frag.append(s);
+      }
+      t.replaceWith(frag);
+    }
+    h1.style.setProperty("--n", i);
+    h1.classList.add("typed");
+  })();
+
   /* ---------- Theme ---------- */
   const themeBtn = $("theme-toggle");
   // An icon button (moon in light, sun in dark); its label says what it switches to.
