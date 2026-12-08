@@ -641,7 +641,7 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 /* Panels and cards: 2px ink outlines, 20px corners, soft lift. */
 .search { border: var(--rule); box-shadow: var(--shadow-lift); }
 .field label, fieldset.checks legend { font-weight: 700; }
-.field input, .field select { border: 2px solid var(--line-strong); background: var(--paper-raised); }
+.field input, .field select { border: 2px solid var(--line-strong); background-color: var(--paper-raised); }
 .field input:focus-visible, .field select:focus-visible { border-color: var(--accent); outline-offset: 1px; }
 .check-row label { border: 2px solid var(--line); background: var(--paper-raised); }
 .check-row label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
