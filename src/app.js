@@ -307,8 +307,22 @@
   let tonight = null; // { usual: bool } while showing Tonight's top 5
   const TONIGHT_TOP = 5;
   document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.step), true)));
+  // On phones the search folds into one line (settings + Change search) once results show; laptops keep the sidebar.
+  const feedForm = $("feed-form"), changeBtn = $("change-search");
+  function foldSearch(folded) {
+    feedForm.classList.toggle("folded", folded);
+    changeBtn.hidden = !folded;
+    changeBtn.setAttribute("aria-expanded", String(!folded));
+  }
+  changeBtn.addEventListener("click", () => {
+    foldSearch(false);
+    const step = feedForm.querySelector('.step[aria-selected="true"]');
+    if (step) step.focus({ preventScroll: true });
+    feedForm.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
   function showResults() {
     resultsShown = true;
+    foldSearch(true);
     $("results-area").hidden = false;
     $("results-placeholder").hidden = true;
     renderFeed();
