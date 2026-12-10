@@ -964,38 +964,106 @@
     }
     return lines;
   }
+  // The Draplin look: cream paper, a white card with a thick ink outline,
+  // condensed caps for names and numbers, a mustard bar under the total. Always light, so it reads anywhere it's posted.
   async function drawShareCard(t) {
-    const S = 1080, P = 80, W = S - 2 * P;
+    const S = 1080, P = 72;
     const c = document.createElement("canvas");
     c.width = S; c.height = S;
     const ctx = c.getContext("2d");
-    try { await Promise.all(["400", "700", "800"].map((w) => document.fonts.load(`${w} 40px Figtree`))); } catch (e) {}
-    const font = (w, px) => { ctx.font = `${w} ${px}px Figtree, system-ui, sans-serif`; };
-    const INK = "#191919", MUTED = "#5c5c5c", TEAL = "#0f766e";
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, S, S);
-    ctx.fillStyle = TEAL; ctx.fillRect(0, 0, S, 16);
+    try {
+      await Promise.all([
+        ...["400", "700"].map((w) => document.fonts.load(`${w} 40px Figtree`)),
+        ...["700", "800"].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))
+      ]);
+    } catch (e) {}
+    const PAPER = "#f5efe3", RECEIPT = "#fffcf6", INK = "#1b2330", MUTED = "#575247", TEAL = "#0b6a62", MARKER = "#f2b632";
+    const font = (w, px, display) => {
+      ctx.font = display ? `${w} ${px}px "Barlow Condensed", Figtree, system-ui, sans-serif` : `${w} ${px}px Figtree, system-ui, sans-serif`;
+      if ("letterSpacing" in ctx) ctx.letterSpacing = display ? "1px" : "0px";
+    };
     ctx.textBaseline = "alphabetic";
-    let y = P + 40;
-    font(800, 44); ctx.fillStyle = TEAL; ctx.fillText("T", P, y);
-    const tW = ctx.measureText("T").width; ctx.fillStyle = INK; ctx.fillText("rueTab", P + tW, y);
-    const text = (str, w, px, color, gap, maxLines, lh) => {
-      font(w, px); ctx.fillStyle = color;
-      for (const line of wrapText(ctx, str, W, maxLines || 1)) { y += px * (lh || 1.2); ctx.fillText(line, P, y); }
+    ctx.fillStyle = PAPER; ctx.fillRect(0, 0, S, S);
+
+    // Header: TRUETAB wordmark (teal T) and the area, over a heavy ink rule.
+    font(800, 64, true);
+    ctx.fillStyle = TEAL; ctx.fillText("T", P, 118);
+    const tW = ctx.measureText("T").width;
+    ctx.fillStyle = INK; ctx.fillText("RUETAB", P + tW, 118);
+    font(700, 30, true); ctx.fillStyle = MUTED; ctx.textAlign = "right";
+    ctx.fillText("AUSTIN 78745", S - P, 112);
+    ctx.textAlign = "left";
+    ctx.fillStyle = INK; ctx.fillRect(P, 146, S - 2 * P, 8);
+
+    // The card: rounded corners, soft shadow, thick ink outline.
+    const rx = P, ry = 190, rw = S - 2 * P, rb = 900, r = 28;
+    const outline = () => {
+      ctx.beginPath();
+      ctx.moveTo(rx + r, ry);
+      ctx.lineTo(rx + rw - r, ry); ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + r);
+      ctx.lineTo(rx + rw, rb - r); ctx.quadraticCurveTo(rx + rw, rb, rx + rw - r, rb);
+      ctx.lineTo(rx + r, rb); ctx.quadraticCurveTo(rx, rb, rx, rb - r);
+      ctx.lineTo(rx, ry + r); ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+      ctx.closePath();
+    };
+    outline();
+    ctx.save();
+    ctx.shadowColor = "rgba(27, 35, 48, 0.22)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
+    ctx.fillStyle = RECEIPT; ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+
+    const X = rx + 52, W = rw - 104;
+    let y = ry + 34;
+    const text = (str, w, px, color, gap, maxLines, lh, display) => {
+      font(w, px, display); ctx.fillStyle = color;
+      for (const line of wrapText(ctx, str, W, maxLines || 1)) { y += px * (lh || 1.2); ctx.fillText(line, X, y); }
       y += gap;
     };
-    y += 40;
-    text(t.restaurant, 800, 72, INK, 8, 2);
-    text(t.who, 400, 34, MUTED, 40, 1);
-    text(t.totalLabel.toUpperCase(), 700, 26, MUTED, 0, 1);
-    text(t.total, 800, 140, INK, 10, 1, 1);
-    if (t.perPerson) text(t.perPerson, 400, 34, INK, 10, 1);
-    text(t.via, 700, 32, INK, 24, 2);
-    if (t.deal) text(t.deal, 700, 30, TEAL, 24, 2);
-    for (const l of t.lines) text(l, 400, 28, INK, 4, 1);
-    if (t.more) text(`+ ${t.more} more`, 400, 28, MUTED, 4, 1);
-    y = S - P - 86;
-    text(t.date, 400, 24, MUTED, 8, 2);
-    text(t.site, 800, 32, TEAL, 0, 1);
+    text(t.restaurant.toUpperCase(), 800, 76, INK, 6, 2, 1, true);
+    text(t.who, 400, 32, MUTED, 26, 1);
+    // Dashed divider between the name and the total.
+    ctx.save(); ctx.setLineDash([14, 10]); ctx.lineWidth = 4; ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X + W, y); ctx.stroke(); ctx.restore();
+    y += 18;
+    text(t.totalLabel.toUpperCase(), 700, 30, MUTED, 0, 1, 1.2, true);
+    // Total with a mustard marker bar behind its lower third.
+    font(800, 150, true);
+    const totalW = ctx.measureText(t.total).width;
+    y += 136;
+    ctx.fillStyle = MARKER; ctx.fillRect(X - 6, y - 40, totalW + 12, 34);
+    ctx.fillStyle = INK; ctx.fillText(t.total, X, y);
+    y += 14;
+    if (t.perPerson) text(t.perPerson, 700, 32, INK, 6, 1);
+    text(t.via, 400, 28, INK, 14, 2, 1.25);
+    if (t.deal) text(t.deal, 700, 28, TEAL, 14, 2, 1.25);
+
+    // Order lines: name left, price right, as many as fit on the card.
+    const fits = Math.max(0, Math.floor((rb - 28 - y) / 36));
+    let lines = t.lines, more = t.more;
+    if (lines.length + (more ? 1 : 0) > fits) {
+      // Keep one row for "+ N more" whenever anything is cut.
+      const keep = Math.max(0, fits - 1);
+      more += lines.length - keep;
+      lines = lines.slice(0, keep);
+      if (!fits) more = 0;
+    }
+    for (const l of lines) {
+      const [name, price] = l.split(/\s{3}/);
+      y += 36;
+      font(400, 27); ctx.fillStyle = INK;
+      ctx.fillText(wrapText(ctx, name, W - 190, 1)[0], X, y);
+      if (price) { font(700, 27); ctx.textAlign = "right"; ctx.fillText(price, X + W, y); ctx.textAlign = "left"; }
+    }
+    if (more) { y += 36; font(400, 27); ctx.fillStyle = MUTED; ctx.fillText(`+ ${more} more`, X, y); }
+
+    // Footer on the paper: the date and estimate note, then the site address.
+    font(400, 24); ctx.fillStyle = MUTED;
+    const foot = wrapText(ctx, t.date, S - 2 * P, 2);
+    let fy = S - 104 - (foot.length - 1) * 30;
+    for (const f of foot) { ctx.fillText(f, P, fy); fy += 30; }
+    font(800, 40, true); ctx.fillStyle = TEAL;
+    ctx.fillText(t.site.toUpperCase(), P, S - 40);
     return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("no image"))), "image/png"));
   }
   async function shareImage(r) {
