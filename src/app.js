@@ -964,7 +964,7 @@
     }
     return lines;
   }
-  // The Draplin look on a receipt: cream paper, a white receipt with a thick ink outline and torn bottom,
+  // The Draplin look: cream paper, a white card with a thick ink outline,
   // condensed caps for names and numbers, a mustard bar under the total. Always light, so it reads anywhere it's posted.
   async function drawShareCard(t) {
     const S = 1080, P = 72;
@@ -995,24 +995,15 @@
     ctx.textAlign = "left";
     ctx.fillStyle = INK; ctx.fillRect(P, 146, S - 2 * P, 8);
 
-    // The receipt: rounded top, a hand-torn bottom edge, soft shadow, thick ink outline.
-    const rx = P, ry = 190, rw = S - 2 * P, rb = 870, r = 28;
-    // Uneven tear: random-looking but fixed per restaurant, so the same share always looks the same.
-    let seed = 0;
-    for (const ch of t.restaurant) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-    const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-    const tear = [];
-    for (let x = rx + rw, down = true; x > rx; down = !down) {
-      tear.push([x, down ? rb + 8 + rand() * 22 : rb - 6 + rand() * 10]);
-      x -= 12 + rand() * 22;
-    }
-    tear.push([rx, rb + 4]);
+    // The card: rounded corners, soft shadow, thick ink outline.
+    const rx = P, ry = 190, rw = S - 2 * P, rb = 900, r = 28;
     const outline = () => {
       ctx.beginPath();
-      ctx.moveTo(rx, rb + 4);
-      ctx.lineTo(rx, ry + r); ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+      ctx.moveTo(rx + r, ry);
       ctx.lineTo(rx + rw - r, ry); ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + r);
-      for (const [x, y] of tear) ctx.lineTo(x, y);
+      ctx.lineTo(rx + rw, rb - r); ctx.quadraticCurveTo(rx + rw, rb, rx + rw - r, rb);
+      ctx.lineTo(rx + r, rb); ctx.quadraticCurveTo(rx, rb, rx, rb - r);
+      ctx.lineTo(rx, ry + r); ctx.quadraticCurveTo(rx, ry, rx + r, ry);
       ctx.closePath();
     };
     outline();
@@ -1020,18 +1011,7 @@
     ctx.shadowColor = "rgba(27, 35, 48, 0.22)"; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
     ctx.fillStyle = RECEIPT; ctx.fill();
     ctx.restore();
-    // A faint shade along the torn edge, like paper that's been pulled.
-    ctx.save();
-    outline(); ctx.clip();
-    const shade = ctx.createLinearGradient(0, rb - 70, 0, rb + 30);
-    shade.addColorStop(0, "rgba(27, 35, 48, 0)"); shade.addColorStop(1, "rgba(27, 35, 48, 0.08)");
-    ctx.fillStyle = shade; ctx.fillRect(rx, rb - 70, rw, 110);
-    ctx.restore();
-    // Perforation holes just above the tear.
-    ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
-    for (let x = rx + 34; x < rx + rw - 24; x += 30) { ctx.beginPath(); ctx.arc(x, rb - 30, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-    outline();
-    ctx.lineWidth = 6; ctx.lineJoin = "round"; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
 
     const X = rx + 52, W = rw - 104;
     let y = ry + 34;
@@ -1042,7 +1022,7 @@
     };
     text(t.restaurant.toUpperCase(), 800, 76, INK, 6, 2, 1, true);
     text(t.who, 400, 32, MUTED, 26, 1);
-    // Dashed tear line, like the cut between a receipt's header and its total.
+    // Dashed divider between the name and the total.
     ctx.save(); ctx.setLineDash([14, 10]); ctx.lineWidth = 4; ctx.strokeStyle = INK;
     ctx.beginPath(); ctx.moveTo(X, y); ctx.lineTo(X + W, y); ctx.stroke(); ctx.restore();
     y += 18;
@@ -1058,8 +1038,8 @@
     text(t.via, 400, 28, INK, 14, 2, 1.25);
     if (t.deal) text(t.deal, 700, 28, TEAL, 14, 2, 1.25);
 
-    // Order lines: name left, price right, as many as fit above the torn edge.
-    const fits = Math.max(0, Math.floor((rb - 48 - y) / 36));
+    // Order lines: name left, price right, as many as fit on the card.
+    const fits = Math.max(0, Math.floor((rb - 28 - y) / 36));
     let lines = t.lines, more = t.more;
     if (lines.length + (more ? 1 : 0) > fits) {
       // Keep one row for "+ N more" whenever anything is cut.
