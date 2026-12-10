@@ -687,3 +687,15 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 @keyframes th-blink { 0%, 50% { opacity: 1; } 25%, 75% { opacity: 0; } 100% { opacity: 0; } }
 .hero h1.typed .mark { background-size: 0 0.3em; animation: th-underline 0.45s calc(var(--n) * 38ms + 200ms) cubic-bezier(.2,.7,.2,1) forwards; }
 @keyframes th-underline { to { background-size: 100% 0.3em; } }
+
+/* Phones: after the first search the form folds to one line, the settings and a Change search button. */
+.change-search { margin-top: var(--space-3); width: 100%; }
+.search { scroll-margin-top: 80px; }
+@media (max-width: 63.99rem) {
+  .search.folded > :not(.settings-line):not(.change-search) { display: none; }
+  .search.folded { padding: var(--space-4); }
+  .search.folded .settings-line { margin: 0; padding: 0; border: 0; }
+}
+@media (min-width: 64rem) {
+  .change-search { display: none; }
+}
