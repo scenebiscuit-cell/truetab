@@ -170,21 +170,21 @@
     return null;
   }
 
-  // Plain-English reasons for a deal-check result (same wording as the main page).
+  // Plain-English reasons for a deal-check result (the main page's wording, minus "you": the reader is the restaurant).
   function dealReasons(c) {
     const reasons = [];
     reasons.push(c.saving > 0.005
-      ? `Saves ${money(c.saving)} (${c.pct}%) compared with the same order without the deal.`
-      : "Saves nothing compared with the same order without the deal.");
-    if (c.vsNoDeal < -0.005) reasons.push(`${c.noDealLabel} without any deal is ${money(-c.vsNoDeal)} cheaper.`);
-    else if (c.noDealSameChannel) reasons.push("Cheaper than any way of ordering without a deal.");
-    else reasons.push(`${money(c.vsNoDeal)} cheaper than the best way to order without a deal (${c.noDealLabel}).`);
+      ? `Saves ${money(c.saving)} (${c.pct}%) on this order.`
+      : "Doesn't save anything on this order.");
+    if (c.vsNoDeal < -0.005) reasons.push(`But ${c.noDealLabel} with no deal is ${money(-c.vsNoDeal)} cheaper.`);
+    else if (c.noDealSameChannel) reasons.push("Beats every way to order without a deal.");
+    else reasons.push(`${money(c.vsNoDeal)} less than the best no-deal option (${c.noDealLabel}).`);
     for (const n of c.nearby) {
       const how = n.status === "cheaper" ? "below" : n.status === "pricier" ? "above" : "about the same as";
-      reasons.push(`${n.name}: ${money(n.perPortion)} per portion with the deal, ${how} the typical ${money(n.median)} for similar dishes nearby (${n.count} compared).`);
+      reasons.push(`${n.name}: ${money(n.perPortion)} a serving with the deal. That's ${how} the usual ${money(n.median)} for dishes like it nearby (we checked ${n.count}).`);
     }
     for (const r of c.raised) {
-      reasons.push(`Watch out: ${r.name} went from ${money(r.from)} to ${money(r.to)} after ${r.date}, shortly before this deal started.`);
+      reasons.push(`Heads up: ${r.name} went from ${money(r.from)} to ${money(r.to)} on ${r.date}, right before this deal started.`);
     }
     return reasons;
   }
