@@ -429,3 +429,12 @@ test("Facebook links in sources are facebook.com pages the checklist can embed (
     assert.ok(M.facebookPageEmbed(x.sources.facebook), `${x.id}: ${x.sources.facebook} isn't a facebook.com page link`);
   }
 });
+
+test("specials sent in by a restaurant have a verified date on or after they were sent (M6)", () => {
+  for (const d of real.deals) {
+    if (!d.submitted) continue;
+    assert.match(d.submitted, /^\d{4}-\d{2}-\d{2}$/, d.id);
+    assert.match(d.verified || "", /^\d{4}-\d{2}-\d{2}$/, `${d.id} was sent in but never verified`);
+    assert.ok(d.verified >= d.submitted, `${d.id} verified before it was sent`);
+  }
+});

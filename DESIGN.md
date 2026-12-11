@@ -50,6 +50,7 @@ TrueTab is **Aaron Draplin meets modern Apple**: Draplin's field-badge graphics 
 
 - Budget tags: `success` Fits budget, `warning` Just over, `danger` Over budget. Always a word, never color alone.
 - Dish badges: Cheaper (`success`), About the same (neutral), Pricier (`danger`).
+- **Verified** (teal stamp, in the Deal tab): a special the restaurant sent in and Nick confirmed with them, with the date it was confirmed.
 - Estimated portions are marked with "~" and the words "Estimated ... (typical for this dish)".
 - Every big total sits under an "Estimated total" label. Smaller amounts, like per person, start with "est."
 

@@ -218,6 +218,8 @@
     if (!data.deals || !when) return [];
     return data.deals.filter((d) => {
       if (d.restaurantId !== restaurantId) return false;
+      // A special a restaurant sent in (M6) counts only after Nick has verified it.
+      if (d.submitted && !d.verified) return false;
       if (d.expires && when.date && when.date > d.expires) return false;
       if (d.channels && !d.channels.includes(channelId)) return false;
       if (d.days && !d.days.includes(when.day)) return false;
@@ -774,7 +776,7 @@
           price,
           perPerson: people ? cents(price.total / people) : price.total,
           confidence: orderConfidence(order.lines),
-          deals: usedDeals.map((d) => ({ id: d.id, title: d.title, note: d.note || null, type: d.type, channels: d.channels || null })),
+          deals: usedDeals.map((d) => ({ id: d.id, title: d.title, note: d.note || null, type: d.type, channels: d.channels || null, submitted: d.submitted || null, verified: d.verified || null })),
           bogo: order.lines.some((l) => l.promo === "bogo"),
           freeKids,
           savings: cents(basePrice.total - price.total),
@@ -996,6 +998,48 @@
     return out.sort((a, b) => b.pct - a.pct);
   }
 
+  // Portions that changed between checks: a history entry can note the old portion as `serves`.
+  // Same window as priceChanges. Shrinks first (they're the ones worth a closer look).
+  function portionChanges(data, today, days) {
+    const window = typeof days === "number" ? days : 30;
+    const out = [];
+    for (const r of data.restaurants) {
+      if (!r.lastChecked) continue;
+      const age = daysBetween(r.lastChecked, today);
+      if (age < 0 || age > window) continue;
+      for (const item of r.items) {
+        const now = item.portion && item.portion.serves;
+        const past = (item.history || []).filter((h) => typeof h.serves === "number" && h.date)
+          .sort((a, b) => (a.date < b.date ? -1 : 1));
+        const last = past[past.length - 1];
+        if (typeof now !== "number" || !last || last.serves === now) continue;
+        out.push({
+          restaurantId: r.id, restaurantName: r.name, itemId: item.id, itemName: item.name,
+          from: last.serves, to: now, smaller: now < last.serves, since: last.date, seen: r.lastChecked
+        });
+      }
+    }
+    return out.sort((a, b) => (a.to - a.from) - (b.to - b.from));
+  }
+
+  // Specials that started (`starts`) or ended (`expires`) in the last `days` days, up to today.
+  // A special that vanished from a menu gets `expires` set to the last day it was seen (docs/DATA.md).
+  function dealChanges(data, today, days) {
+    const window = typeof days === "number" ? days : 30;
+    const names = new Map(data.restaurants.map((r) => [r.id, r.name]));
+    const inWindow = (date) => {
+      if (!date) return false;
+      const age = daysBetween(date, today);
+      return age >= 0 && age <= window;
+    };
+    const row = (d, date) => ({ id: d.id, restaurantName: names.get(d.restaurantId) || d.restaurantId, title: d.title, date });
+    const deals = data.deals || [];
+    return {
+      started: deals.filter((d) => inWindow(d.starts)).map((d) => row(d, d.starts)).sort((a, b) => (a.date < b.date ? 1 : -1)),
+      ended: deals.filter((d) => inWindow(d.expires) && d.expires < today).map((d) => row(d, d.expires)).sort((a, b) => (a.date < b.date ? 1 : -1))
+    };
+  }
+
   // Link to Nick's Google Form (photos, or delivery checkouts with no dish field), with the restaurant and dishes filled in.
   // form: { url, restaurantField, dishField } from the data file; null until the form exists.
   function photoFormLink(form, restaurantName, dishNames) {
@@ -1065,6 +1109,8 @@
     dealCheck,
     perPortionMedians,
     compareDish,
-    priceChanges
+    priceChanges,
+    portionChanges,
+    dealChanges
   };
 });

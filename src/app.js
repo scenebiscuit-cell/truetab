@@ -74,6 +74,12 @@
     $("report-link").href = reportUrl;
     $("report-wrap").hidden = false;
   }
+  // Restaurant owners send their specials (M6); Nick verifies each before it counts.
+  const specialUrl = M.photoFormLink(data.specialForm, "", []);
+  if (specialUrl) {
+    $("special-link").href = specialUrl;
+    $("special-wrap").hidden = false;
+  }
 
   /* ---------- Install the app, share it ---------- */
   // Chrome/Edge/Android fire beforeinstallprompt when the site can be installed: then one tap installs it.
@@ -541,6 +547,16 @@
     return `This is a guess. We don't have ${o.channelLabel}'s prices for this spot yet, so we added ${pct} to the restaurant's own prices, plus typical fees. Your real checkout may be different.`;
   }
 
+  // "How many people did this feed?" (M7): links to Nick's form with the restaurant and dishes filled in.
+  // Answers become customer-report portions once Nick reviews them, replacing the ~ estimates.
+  function portionLink(r, b) {
+    const url = M.photoFormLink(data.portionForm, r.restaurant.name, b.order.lines.map((l) => l.name));
+    if (!url) return null;
+    return el("p", { class: "meta" }, "Ordered this? ",
+      el("a", { href: url, target: "_blank", rel: "noopener" }, "Tell us how many people it fed", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")),
+      ". It makes the portion estimates better.");
+  }
+
   function card(r, out, q, topPick, n) {
     const b = r.best;
     const itemById = new Map((r.restaurant.items || []).map((i) => [i.id, i]));
@@ -613,7 +629,8 @@
       ["order", "Order", [lines,
         r.restaurant.address ? el("p", { class: "meta" }, r.restaurant.address) : null,
         sourceLine(r.restaurant),
-        addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null]],
+        addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null,
+        portionLink(r, b)]],
       ["price", "Price", breakdown],
       r.options.length > 1 ? ["ways", "Ways", [channels]] : null,
       b.check ? ["deal", "Deal", [dealBlock(b)]] : null
@@ -1130,10 +1147,16 @@
       reasons.push(`Heads up: ${r.name} went from ${money(r.from)} to ${money(r.to)} on ${r.date}, right before this deal started.`);
     }
     const notes = b.deals.filter((d) => d.note).map((d) => d.note);
+    // Specials the restaurant sent in and Nick confirmed get a Verified stamp and say so.
+    const fromRestaurant = b.deals.filter((d) => d.submitted && d.verified);
     return el("div", { class: "deal" },
       el("div", { class: "deal-head" },
         el("span", { class: `tag ${cls}` }, label),
+        fromRestaurant.length ? el("span", { class: "tag tag-verified" }, "Verified") : null,
         el("strong", {}, what)),
+      fromRestaurant.length
+        ? el("p", { class: "deal-note" }, `Sent in by the restaurant and confirmed by Nick on ${fromRestaurant.map((d) => d.verified).sort().pop()}.`)
+        : null,
       el("ul", { class: "deal-reasons" }, reasons.map((t) => el("li", {}, t))),
       notes.length ? el("p", { class: "deal-note" }, notes.join(" ")) : null);
   }

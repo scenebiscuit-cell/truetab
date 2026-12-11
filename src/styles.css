@@ -705,3 +705,10 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 .post-embed { margin: 0; display: grid; gap: var(--space-2); max-width: 100%; }
 .post-embed iframe { max-width: 100%; background: var(--paper-raised); border-radius: var(--radius-sm, 8px); }
 .post-embed figcaption { font-weight: 700; }
+/* Verified: a special the restaurant sent in and Nick confirmed (M6). Teal stamp, same shape as the others. */
+.tag-verified { background: var(--accent-soft); color: var(--accent); }
+[data-theme="dark"] .tag-verified { background: transparent; }
+
+/* check.html: specials that started or ended, one per line with a stamp. */
+.specials-list { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: var(--space-2); }
+.specials-list .tag { margin-right: var(--space-1); }
