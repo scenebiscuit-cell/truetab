@@ -699,3 +699,7 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 @media (min-width: 64rem) {
   .change-search { display: none; }
 }
+
+/* check.html: specials that started or ended, one per line with a stamp. */
+.specials-list { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: var(--space-2); }
+.specials-list .tag { margin-right: var(--space-1); }
