@@ -541,6 +541,16 @@
     return `This is a guess. We don't have ${o.channelLabel}'s prices for this spot yet, so we added ${pct} to the restaurant's own prices, plus typical fees. Your real checkout may be different.`;
   }
 
+  // "How many people did this feed?" (M7): links to Nick's form with the restaurant and dishes filled in.
+  // Answers become customer-report portions once Nick reviews them, replacing the ~ estimates.
+  function portionLink(r, b) {
+    const url = M.photoFormLink(data.portionForm, r.restaurant.name, b.order.lines.map((l) => l.name));
+    if (!url) return null;
+    return el("p", { class: "meta" }, "Ordered this? ",
+      el("a", { href: url, target: "_blank", rel: "noopener" }, "Tell us how many people it fed", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")),
+      ". It makes the portion estimates better.");
+  }
+
   function card(r, out, q, topPick, n) {
     const b = r.best;
     const itemById = new Map((r.restaurant.items || []).map((i) => [i.id, i]));
@@ -613,7 +623,8 @@
       ["order", "Order", [lines,
         r.restaurant.address ? el("p", { class: "meta" }, r.restaurant.address) : null,
         sourceLine(r.restaurant),
-        addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null]],
+        addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null,
+        portionLink(r, b)]],
       ["price", "Price", breakdown],
       r.options.length > 1 ? ["ways", "Ways", [channels]] : null,
       b.check ? ["deal", "Deal", [dealBlock(b)]] : null
