@@ -78,6 +78,7 @@ All data lives in one file loaded by the page (`data/sample-data.js` now; `data/
 - `type`: `price` (the item costs `value`), `percent` (`value` off, 0.25 = 25%), `amountOff` (`value` dollars off each), `kids-free` (`perAdult` kids eat free per paying adult), `bogo` (buy one, get one free on matching items).
 - `starts` (optional, `YYYY-MM-DD`): when the deal began; `verified` is used if it's missing.
 - `expires` (optional, `YYYY-MM-DD`): the last day the deal runs. Required for app promotions.
+- `submitted` (optional, `YYYY-MM-DD`): the date a restaurant sent this special through the special form (docs/SPECIAL-FORM.md). Such a deal counts only once it also has `verified`, and its Deal tab shows a **Verified** stamp.
 - When a special disappears from a menu, don't delete it: set `expires` to the last day you saw it. Give new specials a `starts` date. `check.html` lists specials that started or ended in the last 30 days.
 - **App BOGOs** (DoorDash, Uber Eats): enter only what you see in the app yourself. Set `channels` to that app, `source` to "Seen in the Uber Eats app" (or DoorDash), `verified` to the date you saw it, and `expires` to the end date shown (or 7 days out if none is shown). Never collect them with a script.
 - A restaurant's own two-for-one items can also be regular items with `promo: "bogo"` and `portion.serves` for both orders.

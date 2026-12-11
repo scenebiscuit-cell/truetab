@@ -422,3 +422,12 @@ test("worth the drive counts the saving after gas when the gas cost is known", (
   assert.equal(noPrice.afterGas, null);
   assert.equal(noPrice.gas.status, "unavailable");
 });
+
+test("specials sent in by a restaurant have a verified date on or after they were sent (M6)", () => {
+  for (const d of real.deals) {
+    if (!d.submitted) continue;
+    assert.match(d.submitted, /^\d{4}-\d{2}-\d{2}$/, d.id);
+    assert.match(d.verified || "", /^\d{4}-\d{2}-\d{2}$/, `${d.id} was sent in but never verified`);
+    assert.ok(d.verified >= d.submitted, `${d.id} verified before it was sent`);
+  }
+});

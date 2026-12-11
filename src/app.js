@@ -74,6 +74,12 @@
     $("report-link").href = reportUrl;
     $("report-wrap").hidden = false;
   }
+  // Restaurant owners send their specials (M6); Nick verifies each before it counts.
+  const specialUrl = M.photoFormLink(data.specialForm, "", []);
+  if (specialUrl) {
+    $("special-link").href = specialUrl;
+    $("special-wrap").hidden = false;
+  }
 
   /* ---------- Install the app, share it ---------- */
   // Chrome/Edge/Android fire beforeinstallprompt when the site can be installed: then one tap installs it.
@@ -1141,10 +1147,16 @@
       reasons.push(`Heads up: ${r.name} went from ${money(r.from)} to ${money(r.to)} on ${r.date}, right before this deal started.`);
     }
     const notes = b.deals.filter((d) => d.note).map((d) => d.note);
+    // Specials the restaurant sent in and Nick confirmed get a Verified stamp and say so.
+    const fromRestaurant = b.deals.filter((d) => d.submitted && d.verified);
     return el("div", { class: "deal" },
       el("div", { class: "deal-head" },
         el("span", { class: `tag ${cls}` }, label),
+        fromRestaurant.length ? el("span", { class: "tag tag-verified" }, "Verified") : null,
         el("strong", {}, what)),
+      fromRestaurant.length
+        ? el("p", { class: "deal-note" }, `Sent in by the restaurant and confirmed by Nick on ${fromRestaurant.map((d) => d.verified).sort().pop()}.`)
+        : null,
       el("ul", { class: "deal-reasons" }, reasons.map((t) => el("li", {}, t))),
       notes.length ? el("p", { class: "deal-note" }, notes.join(" ")) : null);
   }

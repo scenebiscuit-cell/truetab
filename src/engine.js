@@ -218,6 +218,8 @@
     if (!data.deals || !when) return [];
     return data.deals.filter((d) => {
       if (d.restaurantId !== restaurantId) return false;
+      // A special a restaurant sent in (M6) counts only after Nick has verified it.
+      if (d.submitted && !d.verified) return false;
       if (d.expires && when.date && when.date > d.expires) return false;
       if (d.channels && !d.channels.includes(channelId)) return false;
       if (d.days && !d.days.includes(when.day)) return false;
@@ -774,7 +776,7 @@
           price,
           perPerson: people ? cents(price.total / people) : price.total,
           confidence: orderConfidence(order.lines),
-          deals: usedDeals.map((d) => ({ id: d.id, title: d.title, note: d.note || null, type: d.type, channels: d.channels || null })),
+          deals: usedDeals.map((d) => ({ id: d.id, title: d.title, note: d.note || null, type: d.type, channels: d.channels || null, submitted: d.submitted || null, verified: d.verified || null })),
           bogo: order.lines.some((l) => l.promo === "bogo"),
           freeKids,
           savings: cents(basePrice.total - price.total),
