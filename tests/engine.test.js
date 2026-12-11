@@ -335,6 +335,39 @@ test("price changes: drops are listed after rises", () => {
   assert.equal(out[i].change, -1.0);
 });
 
+test("portion changes: a smaller portion since the last check is listed, shrinks first", () => {
+  const copy = JSON.parse(JSON.stringify(data));
+  const items = copy.restaurants.find((r) => r.id === "bun-n-done").items;
+  items[0].portion = { serves: 1, source: "restaurant" };
+  items[0].history = [{ date: "2026-10-01", serves: 3 }, { date: "2026-10-15", direct: 7.0, serves: 2 }];
+  items[1].portion = { serves: 3, source: "restaurant" };
+  items[1].history = [{ date: "2026-10-15", direct: 12.5, serves: 2 }];
+  const out = M.portionChanges(copy, "2026-11-10", 30);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].itemId, "bd-b");
+  assert.equal(out[0].from, 2, "uses the newest history entry");
+  assert.equal(out[0].to, 1);
+  assert.equal(out[0].smaller, true);
+  assert.equal(out[1].smaller, false);
+  assert.deepEqual(M.portionChanges(copy, "2026-12-15", 30), [], "checked too long ago");
+  assert.deepEqual(M.portionChanges(data, "2026-11-10", 30), [], "price-only history is ignored");
+});
+
+test("deal changes: specials that started or ended in the window, never future ends", () => {
+  const copy = JSON.parse(JSON.stringify(data));
+  const [a, b, c] = copy.deals;
+  a.starts = "2026-11-01";
+  b.expires = "2026-11-05";
+  c.expires = "2026-11-20"; // still running on Nov 10
+  const out = M.dealChanges(copy, "2026-11-10", 30);
+  assert.deepEqual(out.started.map((x) => x.id), [a.id]);
+  assert.deepEqual(out.ended.map((x) => x.id), [b.id]);
+  assert.equal(out.ended[0].date, "2026-11-05");
+  assert.ok(out.ended[0].restaurantName);
+  const later = M.dealChanges(copy, "2026-12-10", 30); // Nov 20 is 20 days back, Nov 5 is 35
+  assert.deepEqual(later.ended.map((x) => x.id), [c.id], "older changes drop out of the window");
+});
+
 test("with no tip added, the price shows what a usual tip would add without counting it", () => {
   const none = M.allInPrice(20, ch("doordash"), 0, 0);
   assert.equal(none.tip, 0);

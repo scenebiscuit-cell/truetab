@@ -56,6 +56,10 @@
     // Until url is set, no "Send your checkout" link shows. Approved checkouts go in each restaurant's checkouts list.
     checkoutForm: { url: null, restaurantField: null },
 
+    // "How many people did this feed?" form (docs/PORTION-FORM.md): the form's link and its two prefill field ids.
+    // Until url is set, no link shows. Approved answers become portion.source "reports" on the item.
+    portionForm: { url: null, restaurantField: null, dishField: null },
+
     // "Report a problem" form for bugs and wrong prices (one question, nothing prefilled).
     supportForm: { url: "https://docs.google.com/forms/d/e/1FAIpQLSdyR3KfcxHqX8swbJWQNom9IyOhlegM_WJP-KbtqtnMJii7xQ/viewform" },
 
