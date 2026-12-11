@@ -52,6 +52,21 @@
         <tbody id="changes-body"></tbody>
       </table>
     </div>
+
+    <h2 class="check-h2" id="portions-heading">Portion changes in the last 30 days</h2>
+    <p class="summary" id="portions-summary"></p>
+    <div class="table-wrap" id="portions-wrap" role="region" aria-labelledby="portions-heading" tabindex="0" hidden>
+      <table class="dish-table" aria-labelledby="portions-heading">
+        <thead>
+          <tr><th scope="col">Restaurant</th><th scope="col">Item</th><th scope="col">Fed before</th><th scope="col">Feeds now</th><th scope="col">Change</th></tr>
+        </thead>
+        <tbody id="portions-body"></tbody>
+      </table>
+    </div>
+
+    <h2 class="check-h2" id="specials-heading">Specials that started or ended in the last 30 days</h2>
+    <p class="summary" id="specials-summary"></p>
+    <ul class="specials-list" id="specials-list" hidden></ul>
   </main>
 
   <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="report.html">Restaurant report builder</a> · <a href="post.html">Weekly post draft</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
@@ -121,6 +136,37 @@
         el("td", { class: "num" },
           el("span", { class: `tag ${up ? "tag-pricier" : "tag-cheaper"}` }, `${up ? "Up" : "Down"} ${money(Math.abs(c.change))}`),
           el("span", { class: "sub" }, `${up ? "+" : ""}${c.pct}%`))));
+    }
+
+    // Portion changes: an item now feeds fewer (or more) people than at an earlier check.
+    const portions = window.TrueTab.portionChanges(data, iso, 30);
+    const fed = (n) => `${n} ${n === 1 ? "person" : "people"}`;
+    document.getElementById("portions-summary").textContent = portions.length
+      ? `${portions.length} portion${portions.length === 1 ? "" : "s"} changed. Smaller portions first: worth a closer look on the next visit.`
+      : "None recorded yet. When a portion changes, add the old one to the item's history as serves (docs/DATA.md) before updating it.";
+    document.getElementById("portions-wrap").hidden = !portions.length;
+    for (const p of portions) {
+      document.getElementById("portions-body").append(el("tr", {},
+        el("td", {}, p.restaurantName),
+        el("td", {}, p.itemName),
+        el("td", { class: "num" }, fed(p.from), el("span", { class: "sub" }, p.since)),
+        el("td", { class: "num" }, fed(p.to), el("span", { class: "sub" }, p.seen)),
+        el("td", { class: "num" }, el("span", { class: `tag ${p.smaller ? "tag-pricier" : "tag-cheaper"}` }, p.smaller ? "Smaller" : "Bigger"))));
+    }
+
+    // Specials: new ones (starts) and ones that ended or disappeared (expires).
+    const specials = window.TrueTab.dealChanges(data, iso, 30);
+    const specialRows = [
+      ...specials.started.map((d) => ["Started", "tag-fits", d]),
+      ...specials.ended.map((d) => ["Ended", "tag-over", d])
+    ];
+    document.getElementById("specials-summary").textContent = specialRows.length
+      ? `${specials.started.length} started, ${specials.ended.length} ended.`
+      : "None recorded yet. Give a new special a starts date; when one ends or disappears from a menu, set expires to the last day it ran (docs/DATA.md).";
+    const list = document.getElementById("specials-list");
+    list.hidden = !specialRows.length;
+    for (const [word, cls, d] of specialRows) {
+      list.append(el("li", {}, el("span", { class: `tag ${cls}` }, word), " ", el("strong", {}, d.restaurantName), `: ${d.title} `, el("span", { class: "sub" }, d.date)));
     }
   }
   </script>
