@@ -3,7 +3,7 @@
 const fs = require("fs");
 const out = process.argv[2], guide = process.argv[3] === "guide";
 const C = { bg: "#0b6a62", bgGlow: "#13857b", paper: "#fffcf6", shade: "#f1e6d2", band: "#f2b632",
-  ink: "#1b2330", cheek: "#f4978e", mouth: "#c8463d", tongue: "#f7a9a0", line: "#d9cdb8" };
+  ink: "#1b2330", cheek: "#f4978e", line: "#d9cdb8" };
 
 // Chubby receipt body: wide, short, very round top corners and soft bulging sides; zigzag torn bottom.
 const x0 = 128, x1 = 384, top = 118, bot = 392, r = 84, teeth = 7;
@@ -14,11 +14,9 @@ const body = `M${x0} ${top + r} C${x0} ${top + 20} ${x0 + 20} ${top} ${x0 + r} $
   + ` C${x1 - 20} ${top} ${x1} ${top + 20} ${x1} ${top + r} C${x1 + 8} ${top + 160} ${x1 + 4} ${bot - 40} ${x1} ${bot}${zig}`
   + ` C${x0 - 4} ${bot - 40} ${x0 - 8} ${top + 160} ${x0} ${top + r} Z`;
 
-// Big sparkly eyes, set low and wide (cuter proportions).
+// Simple kawaii face: small dot eyes set wide apart, a tiny curved smile between them, soft blush.
 const eye = (cx) => `
-  <ellipse cx="${cx}" cy="250" rx="24" ry="30" fill="${C.ink}"/>
-  <ellipse cx="${cx + 7}" cy="236" rx="9" ry="11" fill="#fff"/>
-  <circle cx="${cx - 8}" cy="262" r="5" fill="#fff"/>`;
+  <circle cx="${cx}" cy="252" r="15" fill="${C.ink}"/>`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <rect width="512" height="512" fill="${C.bg}"/>
@@ -32,11 +30,10 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width
   <path d="${body}" fill="${C.paper}" stroke="${C.ink}" stroke-width="10" stroke-linejoin="round"/>
   <path d="M${x1 - 30} ${top + 60} Q${x1 - 22} 260 ${x1 - 28} ${bot - 44}" fill="none" stroke="${C.shade}" stroke-width="14" stroke-linecap="round"/>
   <rect x="206" y="152" width="100" height="18" rx="9" fill="${C.band}"/>
-  ${eye(206)}${eye(306)}
-  <ellipse cx="172" cy="298" rx="22" ry="13" fill="${C.cheek}"/>
-  <ellipse cx="340" cy="298" rx="22" ry="13" fill="${C.cheek}"/>
-  <path d="M240 290 Q256 318 272 290 Z" fill="${C.mouth}" stroke="${C.ink}" stroke-width="7" stroke-linejoin="round"/>
-  <path d="M248 303 Q256 298 264 303 Q261 311 256 311 Q251 311 248 303 Z" fill="${C.tongue}"/>
+  ${eye(194)}${eye(318)}
+  <ellipse cx="176" cy="286" rx="20" ry="11" fill="${C.cheek}" opacity="0.75"/>
+  <ellipse cx="336" cy="286" rx="20" ry="11" fill="${C.cheek}" opacity="0.75"/>
+  <path d="M238 262 Q256 286 274 262" fill="none" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/>
   <g stroke="${C.line}" stroke-width="9" stroke-linecap="round">
     <path d="M200 344 L276 344"/><path d="M296 344 L314 344"/>
   </g>${guide ? `
