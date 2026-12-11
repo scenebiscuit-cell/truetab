@@ -423,6 +423,13 @@ test("worth the drive counts the saving after gas when the gas cost is known", (
   assert.equal(noPrice.gas.status, "unavailable");
 });
 
+test("Facebook links in sources are facebook.com pages the checklist can embed (M8)", () => {
+  for (const x of real.restaurants) {
+    if (!x.sources.facebook) continue;
+    assert.ok(M.facebookPageEmbed(x.sources.facebook), `${x.id}: ${x.sources.facebook} isn't a facebook.com page link`);
+  }
+});
+
 test("specials sent in by a restaurant have a verified date on or after they were sent (M6)", () => {
   for (const d of real.deals) {
     if (!d.submitted) continue;

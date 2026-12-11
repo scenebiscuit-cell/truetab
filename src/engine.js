@@ -1051,7 +1051,23 @@
     return u.toString();
   }
 
+  // Facebook's official Page Plugin (M8): the iframe address that shows a restaurant page's latest posts.
+  // Only for facebook.com page links; anything else gives null. Nothing is copied or stored.
+  function facebookPageEmbed(pageUrl, width) {
+    let u;
+    try { u = new URL(pageUrl); } catch (e) { return null; }
+    if (u.protocol !== "https:" || !/^(www\.|m\.)?facebook\.com$/.test(u.hostname)) return null;
+    const path = u.pathname.replace(/\/+$/, "");
+    if (!path || path === "/plugins" || path.startsWith("/plugins/")) return null;
+    const q = new URLSearchParams({
+      href: "https://www.facebook.com" + path, tabs: "timeline", width: String(width || 340), height: "500",
+      small_header: "true", hide_cover: "true", show_facepile: "false"
+    });
+    return "https://www.facebook.com/plugins/page.php?" + q.toString();
+  }
+
   return {
+    facebookPageEmbed,
     photoFormLink,
     cents,
     fmtServes,
