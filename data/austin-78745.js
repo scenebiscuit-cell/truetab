@@ -59,6 +59,10 @@
     // "Report a problem" form for bugs and wrong prices (one question, nothing prefilled).
     supportForm: { url: "https://docs.google.com/forms/d/e/1FAIpQLSdyR3KfcxHqX8swbJWQNom9IyOhlegM_WJP-KbtqtnMJii7xQ/viewform" },
 
+    // "Send your special" form for restaurant owners (docs/SPECIAL-FORM.md). Until url is set, no link shows.
+    // Specials sent this way get submitted: "<date>" and only count once Nick verifies them (verified: "<date>").
+    specialForm: { url: null },
+
     dishTypes: {
       "breakfast-taco":   { label: "Breakfast taco",            group: "tacos",   defaultServes: 0.34 },
       "taco":             { label: "Taco",                      group: "tacos",   defaultServes: 0.34 },

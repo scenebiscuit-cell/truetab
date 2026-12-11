@@ -699,3 +699,7 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 @media (min-width: 64rem) {
   .change-search { display: none; }
 }
+
+/* Verified: a special the restaurant sent in and Nick confirmed (M6). Teal stamp, same shape as the others. */
+.tag-verified { background: var(--accent-soft); color: var(--accent); }
+[data-theme="dark"] .tag-verified { background: transparent; }

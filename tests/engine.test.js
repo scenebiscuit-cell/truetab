@@ -365,3 +365,13 @@ test("Tonight lists spots with a deal or BOGO first, then the rest in order, top
   assert.deepEqual(M.tonightOrder(list, 4).map((x) => x.id), ["b", "d", "a", "c"]);
   assert.deepEqual(M.tonightOrder(list.slice(0, 2), 5).map((x) => x.id), ["b", "a"]);
 });
+
+test("a special a restaurant sent in counts only once Nick has verified it (M6)", () => {
+  const copy = JSON.parse(JSON.stringify(data));
+  const d = copy.deals.find((x) => x.restaurantId === "sol-y-masa");
+  d.submitted = "2026-11-01";
+  delete d.verified;
+  assert.equal(M.activeDeals(copy, "sol-y-masa", "pickup", TUE_NOON).length, 0, "not verified yet");
+  d.verified = "2026-11-03";
+  assert.equal(M.activeDeals(copy, "sol-y-masa", "pickup", TUE_NOON).length, 1);
+});
