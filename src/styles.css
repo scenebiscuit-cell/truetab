@@ -699,3 +699,9 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 @media (min-width: 64rem) {
   .change-search { display: none; }
 }
+
+/* check.html Recent posts (M8): Facebook's own Page Plugin frames, side by side where they fit. */
+.posts-grid { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-3); }
+.post-embed { margin: 0; display: grid; gap: var(--space-2); max-width: 100%; }
+.post-embed iframe { max-width: 100%; background: var(--paper-raised); border-radius: var(--radius-sm, 8px); }
+.post-embed figcaption { font-weight: 700; }

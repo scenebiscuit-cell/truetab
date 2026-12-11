@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-10b">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-11d">
   <script>
     (function () {
       var saved = null;
@@ -52,12 +52,18 @@
         <tbody id="changes-body"></tbody>
       </table>
     </div>
+
+    <h2 class="check-h2" id="posts-heading">Recent posts</h2>
+    <p class="summary" id="posts-summary"></p>
+    <p id="posts-load-wrap" hidden><button type="button" class="btn" id="posts-load">Show Facebook posts</button></p>
+    <div class="posts-grid" id="posts-grid" hidden></div>
+    <p class="summary" id="posts-instagram" hidden></p>
   </main>
 
   <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="report.html">Restaurant report builder</a> · <a href="post.html">Weekly post draft</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
 
-  <script src="data/austin-78745.js?v=2026-12-10b"></script>
-  <script src="src/engine.js?v=2026-12-10b"></script>
+  <script src="data/austin-78745.js?v=2026-12-11d"></script>
+  <script src="src/engine.js?v=2026-12-11d"></script>
   <script>
   {
     const data = window.MENU_DATA;
@@ -100,6 +106,34 @@
           ? deals.map((d) => el("span", { class: "sub", style: "display:block" }, `${d.title} (verified ${d.verified})`))
           : el("span", { class: "sub" }, "None"))
       ));
+    }
+
+    // Recent posts (M8 step 1): Facebook's official Page Plugin for each restaurant with a Facebook link.
+    // Loaded only when Nick presses the button, so Facebook's scripts never run on a plain visit. Nothing is copied.
+    const withFb = data.restaurants.filter((r) => window.TrueTab.facebookPageEmbed(r.sources && r.sources.facebook));
+    const withIg = data.restaurants.filter((r) => r.sources && /^https:\/\/(www\.)?instagram\.com\//.test(r.sources.instagram || ""));
+    document.getElementById("posts-summary").textContent = withFb.length
+      ? `${withFb.length} restaurant${withFb.length === 1 ? " has" : "s have"} a Facebook page. Look for new specials, then add them by hand (docs/DATA.md). Loading the posts lets Facebook see this visit.`
+      : "No Facebook pages yet. Add each restaurant's Facebook page link to sources.facebook (docs/DATA.md) and its latest posts show up here.";
+    document.getElementById("posts-load-wrap").hidden = !withFb.length;
+    document.getElementById("posts-load").addEventListener("click", (e) => {
+      const grid = document.getElementById("posts-grid");
+      for (const r of withFb) {
+        grid.append(el("figure", { class: "post-embed" },
+          el("figcaption", {}, el("a", { href: r.sources.facebook, target: "_blank", rel: "noopener" }, r.name, el("span", { class: "sr-only" }, " on Facebook (opens in a new tab)"))),
+          el("iframe", { src: window.TrueTab.facebookPageEmbed(r.sources.facebook, 340), title: `${r.name}: latest Facebook posts`,
+            width: "340", height: "500", loading: "lazy", style: "border:0;overflow:hidden", scrolling: "no",
+            allow: "encrypted-media", referrerpolicy: "no-referrer-when-downgrade" })));
+      }
+      grid.hidden = false;
+      e.currentTarget.closest("p").hidden = true;
+      grid.querySelector("a").focus();
+    });
+    if (withIg.length) {
+      const ig = document.getElementById("posts-instagram");
+      ig.append("Instagram (open each one; there's no official feed embed): ",
+        ...withIg.flatMap((r, i) => [i ? " · " : "", el("a", { href: r.sources.instagram, target: "_blank", rel: "noopener" }, r.name, el("span", { class: "sr-only" }, " on Instagram (opens in a new tab)"))]));
+      ig.hidden = false;
     }
 
     // Price changes between weekly checks (math in src/engine.js).

@@ -365,3 +365,16 @@ test("Tonight lists spots with a deal or BOGO first, then the rest in order, top
   assert.deepEqual(M.tonightOrder(list, 4).map((x) => x.id), ["b", "d", "a", "c"]);
   assert.deepEqual(M.tonightOrder(list.slice(0, 2), 5).map((x) => x.id), ["b", "a"]);
 });
+
+test("Facebook embeds: only facebook.com page links become an official Page Plugin address (M8)", () => {
+  const u = new URL(M.facebookPageEmbed("https://www.facebook.com/EvangelineCafeAustin/", 340));
+  assert.equal(u.origin + u.pathname, "https://www.facebook.com/plugins/page.php");
+  assert.equal(u.searchParams.get("href"), "https://www.facebook.com/EvangelineCafeAustin");
+  assert.equal(u.searchParams.get("tabs"), "timeline");
+  assert.equal(new URL(M.facebookPageEmbed("https://m.facebook.com/somepage")).searchParams.get("href"), "https://www.facebook.com/somepage");
+  assert.equal(M.facebookPageEmbed(null), null);
+  assert.equal(M.facebookPageEmbed("not a link"), null);
+  assert.equal(M.facebookPageEmbed("http://www.facebook.com/page"), null, "https only");
+  assert.equal(M.facebookPageEmbed("https://facebook.com.evil.example/page"), null);
+  assert.equal(M.facebookPageEmbed("https://www.facebook.com/"), null, "no page");
+});
