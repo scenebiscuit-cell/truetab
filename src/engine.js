@@ -1022,6 +1022,33 @@
     return out.sort((a, b) => (a.to - a.from) - (b.to - b.from));
   }
 
+  // Leftovers counted as value: when the cheapest order feeds at least one more portion than the group needs,
+  // how many are left and what share of the total paid they are (so it includes deals, fees and tax).
+  // Portions are the same counts the card shows, so leftovers are only as exact as those (often estimates).
+  function leftovers(orderPortions, portionsNeeded, total) {
+    if (!(orderPortions > 0) || !(total > 0)) return null;
+    const extra = Math.round((orderPortions - portionsNeeded) * 100) / 100;
+    if (extra < 1) return null;
+    return { portions: extra, worth: cents((total * extra) / orderPortions) };
+  }
+
+  // "Leftovers for tomorrow": what one more adult portion would add to each result, the same way of ordering.
+  // Runs the search once more with one extra adult (budgets off, so nothing drops out) and keeps each
+  // restaurant's total per way of ordering. Returns a function: (result) => { add } or null.
+  function extraPortionCost(data, query) {
+    const more = search(data, Object.assign({}, query, { adults: (query.adults || 0) + 1, budget: 0, budgetMin: 0 }));
+    const totals = new Map();
+    for (const r of more.results) for (const o of r.options) totals.set(r.restaurant.id + "|" + o.channelId, o.price.total);
+    return (result) => {
+      const b = result && result.best;
+      if (!b || b.freeKids) return null;
+      const t = totals.get(result.restaurant.id + "|" + b.channelId);
+      if (typeof t !== "number") return null;
+      const add = cents(t - b.price.total);
+      return add > 0 ? { add } : null;
+    };
+  }
+
   // Specials that started (`starts`) or ended (`expires`) in the last `days` days, up to today.
   // A special that vanished from a menu gets `expires` set to the last day it was seen (docs/DATA.md).
   function dealChanges(data, today, days) {
@@ -1111,6 +1138,8 @@
     compareDish,
     priceChanges,
     portionChanges,
-    dealChanges
+    dealChanges,
+    leftovers,
+    extraPortionCost
   };
 });

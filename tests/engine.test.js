@@ -421,3 +421,29 @@ test("a special a restaurant sent in counts only once Nick has verified it (M6)"
   d.verified = "2026-11-03";
   assert.equal(M.activeDeals(copy, "sol-y-masa", "pickup", TUE_NOON).length, 1);
 });
+
+test("leftovers: whole extra portions get their share of what was paid; less than one isn't counted", () => {
+  assert.deepEqual(M.leftovers(4, 2, 40), { portions: 2, worth: 20 });
+  assert.deepEqual(M.leftovers(3, 1.6, 30), { portions: 1.4, worth: 14 });
+  assert.equal(M.leftovers(2.5, 2, 25), null, "half a portion isn't a leftover meal");
+  assert.equal(M.leftovers(2, 2, 25), null);
+  assert.equal(M.leftovers(0, 0, 0), null);
+  assert.equal(M.leftovers(3, 1, 10).worth, 6.67, "rounded to cents");
+});
+
+test("leftovers for tomorrow: one more portion costs the difference with one extra adult, same way of ordering", () => {
+  const q = { adults: 2, kids: 0, when: TUE_NOON };
+  const now = M.search(data, q), more = M.search(data, Object.assign({}, q, { adults: 3 }));
+  const extra = M.extraPortionCost(data, q);
+  let checked = 0;
+  for (const r of now.results) {
+    const e = extra(r);
+    const same = more.results.find((x) => x.restaurant.id === r.restaurant.id).options.find((o) => o.channelId === r.best.channelId);
+    if (!same) { assert.equal(e, null); continue; }
+    const diff = Math.round((same.price.total - r.best.price.total) * 100) / 100;
+    if (diff > 0) { assert.equal(e.add, diff, r.restaurant.id); checked++; } else assert.equal(e, null);
+  }
+  assert.ok(checked >= 3, "checked several restaurants");
+  const tight = M.extraPortionCost(data, Object.assign({}, q, { budget: 1 }));
+  assert.ok(now.results.some((r) => tight(r)), "budgets don't hide the extra-portion price");
+});

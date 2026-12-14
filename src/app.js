@@ -489,6 +489,7 @@
     cuisineFilter(all.results);
     const picked = [...pickedCuisines];
     const out = Object.assign({}, all, { results: picked.length ? all.results.filter((r) => M.cuisineAllowed(r.restaurant, picked)) : all.results });
+    out.extraPortion = M.extraPortionCost(data, q);
     const fits = out.results.filter((r) => r.status === "fits").length;
     const who = [q.adults && `${q.adults} adult${q.adults === 1 ? "" : "s"}`, q.kids && `${q.kids} kid${q.kids === 1 ? "" : "s"}`]
       .filter(Boolean).join(" and ");
@@ -684,6 +685,7 @@
         b.freeKids
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
+      leftoverLine(r, out, p),
       driveLine(r),
       gasLine(r),
       gettingThis(r, q, n),
@@ -1180,6 +1182,18 @@
     const host = rest.sources.website ? "restaurant's website" : "restaurant's Toast ordering page";
     return el("p", { class: "meta" }, "Prices from the ", el("a", { href: src, target: "_blank", rel: "noopener" }, host),
       rest.lastChecked ? `, checked ${rest.lastChecked}.` : ".");
+  }
+
+  // Leftovers counted as value. If the order already has a whole extra portion, say what it's worth;
+  // otherwise say what one more portion for later would add. Not for kids-eat-free orders.
+  function leftoverLine(r, out, p) {
+    const b = r.best;
+    if (b.freeKids) return null;
+    const left = M.leftovers(b.order.portions, out.portions, p.total);
+    if (left) return el("p", { class: "meta leftovers" },
+      `Leftovers: about ${portionWord(left.portions)}, roughly ${money(left.worth)} of this order (est.) for another meal.`);
+    const more = out.extraPortion && out.extraPortion(r);
+    return more ? el("p", { class: "meta leftovers" }, `Leftovers for tomorrow: one more portion adds about ${money(more.add)} (est.).`) : null;
   }
 
   function portionWord(n) {
