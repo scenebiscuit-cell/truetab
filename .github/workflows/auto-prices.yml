@@ -1,0 +1,62 @@
+# Lets a price update go live without waiting for Nick, but only when it is provably just a price update
+# (CLAUDE.md, "Automatic price updates"). Runs on pull requests from branches named auto-prices/...
+#
+# It merges the pull request only if ALL of these hold:
+#   1. the branch is in this repository (not a fork)
+#   2. the only file changed is data/austin-78745.js
+#   3. scripts/price-guard.js (the copy on main, not the branch's) says the change is only restaurant prices,
+#      each within 30%, with the old price saved to history and the checked date moved forward
+#   4. npm test passes with the new data
+# Otherwise it leaves the pull request open with a comment saying why, for Nick to review.
+name: Automatic price update
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  guard:
+    if: startsWith(github.head_ref, 'auto-prices/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main (the trusted copy of the guard and the tests)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check the change and merge it if it's safe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          hold() {
+            printf 'Not merged automatically. Waiting for Nick.\n\n%s\n' "$1" > /tmp/hold.md
+            gh pr comment "$PR" --body-file /tmp/hold.md
+            exit 0
+          }
+          git fetch origin "$HEAD_SHA"
+          files=$(git diff --name-only "main...$HEAD_SHA")
+          if [ "$files" != "data/austin-78745.js" ]; then
+            hold "This pull request changes more than data/austin-78745.js:
+          $files"
+          fi
+          cp data/austin-78745.js /tmp/live.js
+          git show "$HEAD_SHA:data/austin-78745.js" > /tmp/proposed.js
+          if ! node scripts/price-guard.js /tmp/live.js /tmp/proposed.js > /tmp/guard.txt 2>&1; then
+            hold "$(cat /tmp/guard.txt)"
+          fi
+          cp /tmp/proposed.js data/austin-78745.js
+          if ! npm test > /tmp/test.txt 2>&1; then
+            hold "The tests fail with this data:
+          $(tail -n 30 /tmp/test.txt)"
+          fi
+          printf 'Merged automatically: only prices changed, each within 30%%, with history kept. Tests pass.\n\n%s\n' "$(cat /tmp/guard.txt)" > /tmp/ok.md
+          gh pr comment "$PR" --body-file /tmp/ok.md
+          gh pr merge "$PR" --merge --delete-branch --match-head-commit "$HEAD_SHA"
