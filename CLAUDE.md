@@ -10,6 +10,16 @@ Read README.md, PLAN.md and docs/DATA.md before changing anything.
 - New branch from the current main for every change, then a pull request. Never push to main. Merge only when Nick says "merge."
 - When referring back to earlier steps or drafts, paste them in full.
 
+## Automatic price updates (Nick's decision, 2026-12-17)
+
+The one exception to "merge only when Nick says merge." Nick reviews these afterwards, in batches (docs/PRICE-UPDATES.md).
+
+- A pull request from a branch named `auto-prices/<date>` that changes only `data/austin-78745.js` may go live without Nick: `.github/workflows/auto-prices.yml` merges it when `scripts/price-guard.js` and `npm test` both pass. The guard allows only restaurant prices (each within 30%), the old price saved to `history`, and a newer `lastChecked`.
+- The weekly menu watch (`.github/workflows/weekly-menus.yml`) merges its own report, `data/menu-watch.js`. It never changes a price.
+- Never merge these by hand, and never loosen the guard, to get a change through. If the guard holds a pull request, it waits for Nick.
+- Everything else still waits for "merge": new restaurants or items, deals, portions, names, code, styles and these rules.
+- Prices still come only from the restaurant's own website or from Nick. Rule 5 is unchanged.
+
 ## Hard rules
 
 1. No build step and no dependencies. Plain HTML, CSS and vanilla JS.

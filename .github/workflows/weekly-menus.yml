@@ -1,0 +1,54 @@
+# Every Monday, check whether each restaurant's own menu page still shows the prices in our data
+# (scripts/menu-watch.js), and put the result on the site (data/menu-watch.js).
+# It never changes a price. It only touches data/menu-watch.js, so it merges its own pull request once
+# the tests pass (CLAUDE.md, "Automatic price updates").
+# It visits only restaurants' own websites, one request each. Never Toast or the delivery apps.
+# Needs: Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests".
+# Run it any time from the Actions tab: "Weekly menu watch" -> "Run workflow".
+name: Weekly menu watch
+
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Mondays 14:00 UTC (8 or 9 am in Austin)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare each restaurant's own menu page with our prices
+        run: node scripts/menu-watch.js data/austin-78745.js data/menu-watch.js
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Publish the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain | grep -v ' data/menu-watch.js$')" ]; then
+            echo "Something other than data/menu-watch.js changed; stopping."
+            git status --porcelain
+            exit 1
+          fi
+          if git diff --quiet -- data/menu-watch.js; then
+            echo "Nothing new this week."
+            exit 0
+          fi
+          day=$(date -u +%F)
+          branch="menu-watch-$day"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add data/menu-watch.js
+          git commit -m "Menu watch for $day"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "Menu watch for $day" \
+            --body "Written by scripts/menu-watch.js: whether each restaurant's own menu page still shows the prices in our data. No price is changed. Merged automatically after the tests passed."
+          gh pr merge "$branch" --merge --delete-branch

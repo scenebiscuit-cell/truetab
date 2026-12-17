@@ -1180,8 +1180,19 @@
     const src = rest.sources && (rest.sources.website || rest.sources.toast);
     if (!src) return null;
     const host = rest.sources.website ? "restaurant's website" : "restaurant's Toast ordering page";
+    // Freshness: the last full check, a later automatic check that still found our prices on the menu page,
+    // and a plain warning when the menu has changed since or nothing has been checked for over 30 days.
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const watch = window.MENU_WATCH && window.MENU_WATCH.restaurants && window.MENU_WATCH.restaurants[rest.id];
+    const f = M.priceFreshness(rest.lastChecked, watch, today);
+    const warn = !f ? null
+      : f.changed ? "The menu has changed since; some prices may be out of date."
+      : f.stale ? "That's over 30 days ago; prices may be out of date." : null;
     return el("p", { class: "meta" }, "Prices from the ", el("a", { href: src, target: "_blank", rel: "noopener" }, host),
-      rest.lastChecked ? `, checked ${rest.lastChecked}.` : ".");
+      f ? `, checked ${f.checked}.` : ".",
+      f && f.auto ? ` Still matched the menu page on ${f.auto} (automatic check).` : "",
+      warn ? [" ", el("strong", { class: "stale-note" }, warn)] : null);
   }
 
   // Leftovers counted as value. If the order already has a whole extra portion, say what it's worth;

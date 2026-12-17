@@ -1032,6 +1032,19 @@
     return { portions: extra, worth: cents((total * extra) / orderPortions) };
   }
 
+  // How fresh a restaurant's prices are. `checked` is the last full check of its menu (lastChecked).
+  // `auto` is a later weekly menu watch that found every listed price still on the restaurant's own page
+  // (scripts/menu-watch.js), or null. Stale = neither is within `staleDays`. `changed` = the watch saw that
+  // some listed prices are gone from the page since the last check, so they may be out of date.
+  function priceFreshness(lastChecked, watch, today, staleDays) {
+    if (!lastChecked) return null;
+    const limit = typeof staleDays === "number" ? staleDays : 30;
+    const seen = watch && watch.checked && watch.checked > lastChecked ? watch : null;
+    const auto = seen && seen.status === "match" ? seen.checked : null;
+    const days = daysBetween(auto || lastChecked, today);
+    return { checked: lastChecked, auto, days, stale: days > limit, changed: !!(seen && seen.status === "changed") };
+  }
+
   // "Leftovers for tomorrow": what one more adult portion would add to each result, the same way of ordering.
   // Runs the search once more with one extra adult (budgets off, so nothing drops out) and keeps each
   // restaurant's total per way of ordering. Returns a function: (result) => { add } or null.
@@ -1140,6 +1153,7 @@
     portionChanges,
     dealChanges,
     leftovers,
-    extraPortionCost
+    extraPortionCost,
+    priceFreshness
   };
 });

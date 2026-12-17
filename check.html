@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-11g">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-17a">
   <script>
     (function () {
       var saved = null;
@@ -77,8 +77,9 @@
 
   <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="report.html">Restaurant report builder</a> · <a href="post.html">Weekly post draft</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
 
-  <script src="data/austin-78745.js?v=2026-12-11g"></script>
-  <script src="src/engine.js?v=2026-12-11g"></script>
+  <script src="data/austin-78745.js?v=2026-12-17a"></script>
+  <script src="data/menu-watch.js?v=2026-12-17a"></script>
+  <script src="src/engine.js?v=2026-12-17a"></script>
   <script>
   {
     const data = window.MENU_DATA;
@@ -92,6 +93,18 @@
       for (const [k, v] of Object.entries(attrs || {})) if (v != null) k === "class" ? (n.className = v) : n.setAttribute(k, v);
       for (const k of kids.flat()) if (k != null && k !== false) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
       return n;
+    }
+
+    // Weekly menu watch (scripts/menu-watch.js): does the restaurant's own menu page still show our prices?
+    const watched = (window.MENU_WATCH && window.MENU_WATCH.restaurants) || {};
+    function watchNote(r) {
+      const w = watched[r.id];
+      if (!w) return el("span", { class: "sub" }, r.sources && r.sources.website ? "Menu watch: not run yet." : "Menu watch: can't (no prices on its own website). Check by hand.");
+      if (w.status === "match") return el("span", { class: "sub" }, `Menu watch: all prices still on its menu page, ${w.checked}.`);
+      if (w.status === "changed") return el("span", { class: "sub" },
+        el("strong", {}, `Menu changed (${w.checked}): `), w.missing.map((m) => `${m.name} $${m.price.toFixed(2)}`).join("; "), " no longer on the page. Recheck.");
+      if (w.status === "unreadable") return el("span", { class: "sub" }, "Menu watch: the page shows too few prices to compare. Check by hand.");
+      return el("span", { class: "sub" }, `Menu watch: the page didn't load on ${w.tried}.`);
     }
 
     const rows = data.restaurants
@@ -115,7 +128,8 @@
         el("td", {},
           r.lastChecked || "Never",
           el("span", { class: "sub" }, age === Infinity ? "" : `${age} day${age === 1 ? "" : "s"} ago`),
-          age >= DUE_DAYS ? el("span", { class: "tag tag-just-over" }, "Due") : el("span", { class: "tag tag-fits" }, "Current")),
+          age >= DUE_DAYS ? el("span", { class: "tag tag-just-over" }, "Due") : el("span", { class: "tag tag-fits" }, "Current"),
+          watchNote(r)),
         el("td", {}, links.flatMap((l, i) => (i ? [" · ", l] : [l]))),
         el("td", {}, deals.length
           ? deals.map((d) => el("span", { class: "sub", style: "display:block" }, `${d.title} (verified ${d.verified})`))
