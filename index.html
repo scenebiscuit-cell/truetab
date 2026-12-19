@@ -293,6 +293,30 @@
         <button type="button" class="btn btn-ghost" id="savings-clear">Clear my history</button>
       </div>
       <p class="help" id="savings-msg" aria-live="polite"></p>
+
+      <h2 class="mine-second">Is a delivery membership worth it?</h2>
+      <p class="mine-lead">DashPass and Uber One drop the delivery fee for a monthly price. See if you order enough to come out ahead.</p>
+      <form class="controls" id="member-form" novalidate>
+        <div class="field">
+          <label for="member-plan">Membership</label>
+          <select id="member-plan" name="memberPlan"></select>
+        </div>
+        <div class="field">
+          <label for="member-price">Price a month</label>
+          <div class="money"><span aria-hidden="true">$</span><input id="member-price" name="memberPrice" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        </div>
+        <div class="field">
+          <label for="member-orders">Delivery orders a month</label>
+          <input id="member-orders" name="memberOrders" type="number" inputmode="numeric" min="0" max="60" step="1" value="4">
+        </div>
+        <div class="field">
+          <label for="member-food">Food in a typical order</label>
+          <div class="money"><span aria-hidden="true">$</span><input id="member-food" name="memberFood" type="number" inputmode="decimal" min="1" step="1" value="30"></div>
+          <p class="help">At the restaurant's own prices.</p>
+        </div>
+      </form>
+      <div class="summary" id="member-result" aria-live="polite"></div>
+      <p class="help" id="member-source"></p>
     </section>
 
     <!-- How it works -->

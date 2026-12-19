@@ -48,6 +48,14 @@
     ],
     defaultMarkupPct: 0.2,
 
+    // Delivery memberships (My orders > "Is a delivery membership worth it?"). Prices can be changed on the page.
+    memberships: [
+      { id: "dashpass", label: "DashPass", channelId: "doordash", monthly: 9.99, checked: "2026-12-18",
+        source: "https://help.doordash.com/en-us/consumers/article/dashpass-12month-limited-time-offer" },
+      { id: "uber-one", label: "Uber One", channelId: "ubereats", monthly: 9.99, checked: "2026-12-18",
+        source: "https://www.uber.com/us/en/u/uber-one/" }
+    ],
+
     // Visitor photo form (docs/PHOTO-FORM.md): paste the form's link and its two prefill field ids.
     // Until url is set, no "Add a photo" link shows.
     photoForm: { url: null, restaurantField: null, dishField: null },

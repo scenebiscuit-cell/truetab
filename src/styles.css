@@ -741,3 +741,8 @@ html:not(.intro) .hero h1 { position: absolute; width: 1px; height: 1px; overflo
 html:not(.intro) .tonight { margin-top: 0; }
 html:not(.intro) .notice { margin-top: var(--space-4); }
 @media (min-width: 64rem) { .intro-points { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); max-width: none; } }
+
+/* ---------- Delivery membership check (My orders) ---------- */
+#member-form { margin-top: var(--space-4); }
+#member-result p { margin: 0; }
+#member-result p + p { margin-top: var(--space-2); }

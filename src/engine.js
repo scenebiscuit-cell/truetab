@@ -485,6 +485,27 @@
   }
 
   /*
+   * Is a delivery membership (DashPass, Uber One) worth its monthly price?
+   * Counts only the delivery fee it removes: the apps don't publish how much they cut the service fee.
+   * food: a typical order at the restaurant's own prices. Also says what each order still costs over pickup
+   * with the membership (app markup + service fee), so "worth it" is never confused with "cheapest".
+   */
+  function membershipValue({ monthly, orders, food, channel, markupPct, taxRate }) {
+    const perOrder = channel.deliveryFee || 0;
+    if (!(monthly >= 0) || !(orders >= 0) || !(food > 0) || !(perOrder > 0)) return null;
+    const app = allInPrice(food * (1 + markupPct), channel, taxRate, 0);
+    const pickup = cents(food + cents(food * (taxRate || 0)));
+    const saved = cents(perOrder * orders);
+    return {
+      perOrder,
+      saved,
+      net: cents(saved - monthly),
+      breakEven: Math.max(1, Math.ceil(monthly / perOrder - 1e-9)),
+      overPickup: cents(app.total - perOrder - pickup)
+    };
+  }
+
+  /*
    * Cheapest way to feed the group, trying two plans and keeping the cheaper:
    * A) everyone eats from the regular menu; B) each kid gets the cheapest kids' meal
    * and the adults eat from the regular menu. Kids-only items never feed adults.
@@ -1124,6 +1145,7 @@
     isOpen,
     itemsForChannel,
     bestOrder,
+    membershipValue,
     activeDeals,
     itemsWithDeals,
     dietItems,

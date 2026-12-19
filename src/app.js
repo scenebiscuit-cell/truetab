@@ -243,6 +243,42 @@
     renderSavings();
     $("savings-msg").textContent = "Your savings history is cleared.";
   });
+
+  /* ---------- Is a delivery membership worth it? ---------- */
+  const plans = data.memberships || [];
+  const planSel = $("member-plan");
+  for (const m of plans) planSel.append(el("option", { value: m.id }, m.label));
+  function renderMembership() {
+    const plan = plans.find((m) => m.id === planSel.value);
+    const channel = plan && data.channels.find((c) => c.id === plan.channelId);
+    const num = (id) => parseFloat($(id).value);
+    const orders = Math.floor(num("member-orders"));
+    const v = channel && M.membershipValue({ monthly: num("member-price"), orders, food: num("member-food"),
+      channel, markupPct: data.defaultMarkupPct, taxRate: data.taxRate });
+    if (!v) {
+      $("member-result").textContent = "Fill in all three numbers to see if it pays off.";
+      return;
+    }
+    const n = `${orders} order${orders === 1 ? "" : "s"}`;
+    $("member-result").replaceChildren(
+      el("p", {}, el("strong", {}, v.net > 0.005 ? `Worth it: est. ${money(v.net)} ahead a month.` : v.net < -0.005 ? `Not worth it: est. ${money(-v.net)} behind a month.` : "You'd break even."),
+        ` At ${n} a month it saves about ${money(v.saved)} in delivery fees. You need ${v.breakEven} order${v.breakEven === 1 ? "" : "s"} a month to cover the price.`),
+      el("p", {}, `Even with ${plan.label}, each of those orders costs est. ${money(v.overPickup)} more than picking it up, before tip.`));
+    $("member-source").replaceChildren(
+      `Based on a typical ${money(v.perOrder)} delivery fee and a ${Math.round(data.defaultMarkupPct * 100)}% app markup. Both are estimates. Members may also pay a lower service fee, but the apps don't say how much, so it isn't counted. Small orders may not qualify. Price checked ${plan.checked} (`,
+      el("a", { href: plan.source, target: "_blank", rel: "noopener" }, "source", el("span", { class: "sr-only" }, " (opens in a new tab)")), ").");
+  }
+  function setPlanPrice() {
+    const plan = plans.find((m) => m.id === planSel.value);
+    if (plan) $("member-price").value = plan.monthly.toFixed(2);
+  }
+  planSel.addEventListener("change", setPlanPrice);
+  $("member-form").addEventListener("input", renderMembership);
+  $("member-form").addEventListener("change", renderMembership);
+  $("member-form").addEventListener("submit", (e) => e.preventDefault());
+  setPlanPrice();
+  renderMembership();
+
   $("tab-mine").addEventListener("click", () => { renderSavings(); renderUsual(); });
   renderSavings();
 
