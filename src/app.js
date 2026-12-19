@@ -472,6 +472,8 @@
       sort: $("sort").value,
       tipPct: addTip ? parseFloat($("tip").value) : 0,
       dealsOnly: $("deals-only").checked,
+      drinks: $("add-drinks").checked,
+      side: $("add-side").checked,
       when: readWhen()
     };
   }
@@ -486,6 +488,7 @@
     if (q.meal !== "auto") parts.push(label("meal").toLowerCase());
     if (q.budgetMin > 0) parts.push(`at least ${money(q.budgetMin)}`);
     if (q.diet.length) parts.push(q.diet.map((d) => data.dietTags[d].toLowerCase()).join(" and ") + " only");
+    if (q.drinks || q.side) parts.push("with " + [q.drinks && "a drink each", q.side && "a side to share"].filter(Boolean).join(" and "));
     if (q.dealsOnly) parts.push("deals only");
     parts.push(q.tipPct ? `${label("tip")} tip added` : "before tip");
     $("settings-line").replaceChildren(el("strong", {}, "Search settings: "), parts.join(" · "));
@@ -739,6 +742,7 @@
         b.freeKids
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
+      missingLine(b.order.missing),
       leftoverLine(r, out, p),
       driveLine(r),
       gasLine(r),
@@ -1261,6 +1265,13 @@
     return more ? el("p", { class: "meta leftovers" }, `Leftovers for tomorrow: one more portion adds about ${money(more.add)} (est.).`) : null;
   }
 
+  // A drink or side was asked for, but this menu has none on file: say the total is without it.
+  function missingLine(missing) {
+    if (!missing || !missing.length) return null;
+    return el("p", { class: "meta leftovers" }, el("strong", { class: "stale-note" },
+      `We don't have a ${missing.join(" or ")} price for this spot, so the total leaves ${missing.length > 1 ? "them" : "it"} out.`));
+  }
+
   function portionWord(n) {
     return `${fmt(n)} portion${fmt(n) === "1" ? "" : "s"}`;
   }
@@ -1310,7 +1321,7 @@
     body.replaceChildren();
     const label = data.dishTypes[dishSelect.value].label.toLowerCase();
     $("dish-summary").textContent = out.rows.length
-      ? `${out.rows.length} places sell a ${label}. Typical price: ${money(out.median)} per portion. Menu price only, before fees.`
+      ? `${out.rows.length} menu item${out.rows.length === 1 ? "" : "s"} for ${label}. Typical price: ${money(out.median)} ${out.rows[0].perPortion == null ? "each" : "per portion"}. Menu price only, before fees.`
       : `No one in the sample sells a ${label} on this channel.`;
     const BADGE = { cheaper: "Cheaper", same: "About the same", pricier: "Pricier" };
     for (const row of out.rows) {

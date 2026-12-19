@@ -94,9 +94,10 @@
       "dumplings":        { label: "Dumplings or pot stickers (8)", group: "asian", defaultServes: 1 },
       "soup-dumplings":   { label: "Soup dumplings",            group: "asian",   defaultServes: 0.75 },
       "spring-rolls":     { label: "Spring or egg rolls",       group: "asian",   defaultServes: 0 },
-      "kids-meal":        { label: "Kids' meal",                group: "kids",    defaultServes: 0.6 }
+      "kids-meal":        { label: "Kids' meal",                group: "kids",    defaultServes: 0.6 },
+      "drink":            { label: "Soft drink",                group: "drinks",  defaultServes: 0 }
     },
-    groups: { tacos: "Tacos and Tex-Mex", burgers: "Burgers", cajun: "Cajun", plates: "Plates", asian: "Asian", kids: "Kids" },
+    groups: { tacos: "Tacos and Tex-Mex", burgers: "Burgers", cajun: "Cajun", plates: "Plates", asian: "Asian", kids: "Kids", drinks: "Drinks" },
     dietTags: { vegetarian: "Vegetarian", vegan: "Vegan", "gluten-free": "Gluten-free" },
 
     /*
@@ -145,6 +146,7 @@
           { id: "ec-fam-asada", name: "Carne asada family meal (feeds 4–6)", dishType: "taco-family-pack",
             portion: { serves: 4, source: "restaurant", note: "Menu says feeds 4–6; counted as 4." }, prices: { direct: 65.0 } },
           { id: "ec-queso", name: "Large chipotle queso", dishType: "queso", prices: { direct: 8.95 } },
+          { id: "ec-drink", name: "Fountain drink (16 oz)", dishType: "drink", costDrivers: [], prices: { direct: 2.5 } }, // added 2026-12-18
           { id: "ec-kids", name: "Kids quesadilla", dishType: "kids-meal", kidsOnly: true, prices: { direct: 2.5 } }
         ]
       },
@@ -167,7 +169,8 @@
           { id: "ev-rbr", name: "Red beans & rice", dishType: "entree", prices: { direct: 11.99 } },
           { id: "ev-etouffee", name: "Shrimp étouffée", dishType: "entree", prices: { direct: 16.99 } },
           { id: "ev-catfish", name: "Catfish basket", dishType: "entree", prices: { direct: 12.99 } },
-          { id: "ev-kids", name: "Kids' meal (fries or rice, and a drink)", dishType: "kids-meal", kidsOnly: true, prices: { direct: 6.99 } }
+          { id: "ev-drink", name: "Fountain drink", dishType: "drink", costDrivers: [], prices: { direct: 2.99 } }, // added 2026-12-18
+          { id: "ev-kids", name: "Kids' meal (fries or rice, and a drink)", dishType: "kids-meal", kidsOnly: true, includesDrink: true, prices: { direct: 6.99 } }
         ]
       },
       {
@@ -229,7 +232,7 @@
       {
         // Prices copied by hand from the restaurant's own site on 2026-11-23. The page still shows an old
         // "opening May 6th" banner; reviews from late 2025 say it is open. Nick: confirm on a visit.
-        // Left out: drinks, white rice, dim sum, appetizers other than egg rolls, and same-priced flavor variants.
+        // Left out: teas and other drinks (one basic soft drink is listed), white rice, dim sum, appetizers other than egg rolls, and same-priced flavor variants.
         // No item says how many people it feeds, so every portion is the dish-type estimate.
         id: "bee-dumpling", name: "Bee Dumpling", neighborhood: "W William Cannon", address: "1901 W William Cannon Dr #115, Austin, TX 78745", location: { lat: 30.2014943, lng: -97.8061581, source: "OpenStreetMap (Nominatim), 2026-12-01" },
         group: "asian", cuisines: ["Chinese"],
@@ -258,7 +261,8 @@
           { id: "bd-orange", name: "Orange chicken", dishType: "entree", prices: { direct: 13.99 } },
           { id: "bd-mongolian", name: "Mongolian beef", dishType: "entree", prices: { direct: 13.99 } },
           { id: "bd-mapo", name: "Mapo tofu", dishType: "entree", prices: { direct: 12.99 } },
-          { id: "bd-eggroll", name: "Egg rolls (4)", dishType: "spring-rolls", prices: { direct: 6.0 } }
+          { id: "bd-eggroll", name: "Egg rolls (4)", dishType: "spring-rolls", prices: { direct: 6.0 } },
+          { id: "bd-drink", name: "Coke, Sprite or Fanta", dishType: "drink", costDrivers: [], prices: { direct: 2.0 } } // added 2026-12-18
         ]
       }
     ]

@@ -540,6 +540,40 @@
     return a || b;
   }
 
+  // Extras on top of a meal: the cheapest soft drink for each person, and one cheapest side (queso, fries,
+  // rolls) to share. Kids' meals that come with a drink don't get another. extras: { drinks: <people>, side }.
+  // Returns the order with those lines added, plus what the menu on file doesn't have.
+  function withExtras(order, items, channel, extras, dishTypes) {
+    const x = extras || {};
+    const missing = [];
+    const added = [];
+    const cheapest = (test) => items.filter((i) => !i.kidsOnly && itemPrice(i, channel) !== null && test(i))
+      .sort((a, b) => itemPrice(a, channel) - itemPrice(b, channel))[0];
+    const line = (item, qty, label) => ({
+      itemId: item.id, name: item.name, qty, unitPrice: itemPrice(item, channel), lineTotal: cents(itemPrice(item, channel) * qty),
+      servesEach: { serves: 0, source: "none", label }, deal: item.deal || null, estimated: !!item.estimatedPrice,
+      dishType: item.dishType, baseItemId: item.baseItemId || item.id
+    });
+    if (x.side) {
+      const side = cheapest((i) => i.dishType !== "drink" && !servesFor(i, dishTypes).serves);
+      if (side) added.push(line(side, 1, "A side to share (not counted as a meal)"));
+      else missing.push("side");
+    }
+    if (x.drinks > 0) {
+      const included = order.lines.reduce((n, l) => n + ((items.find((i) => i.id === l.itemId) || {}).includesDrink ? l.qty : 0), 0);
+      const need = x.drinks - included;
+      const drink = cheapest((i) => i.dishType === "drink");
+      if (need > 0 && drink) added.push(line(drink, need, "One drink each" + (included ? "; the kids' meals include theirs" : "")));
+      else if (need > 0) missing.push("drink");
+    }
+    if (!added.length) return Object.assign({}, order, { missing });
+    return Object.assign({}, order, {
+      lines: order.lines.concat(added),
+      subtotal: cents(order.subtotal + added.reduce((n, l) => n + l.lineTotal, 0)),
+      missing
+    });
+  }
+
   /* ---------- Filters ---------- */
 
   // Items allowed by the diet filter: an item must carry every tag asked for.
@@ -726,7 +760,8 @@
   /*
    * The main search. For each restaurant, find the cheapest order that feeds the group
    * on every allowed channel, apply any deal running at that time, price it all-in, and rank.
-   * query: { adults, kids, budget, budgetMin, stretch, mode, cuisines, diet, meal, sort, tipPct, when }
+   * query: { adults, kids, budget, budgetMin, stretch, mode, cuisines, diet, meal, sort, tipPct, when, drinks, side }
+   * drinks: add a soft drink per person; side: add one side to share (both off by default, see withExtras)
    * meal: "any" (default) | "auto" (follows the time) | "breakfast" | "lunch-dinner"
    * mode: "any" | "takeout" (pickup or delivery) | "pickup" | "delivery" | "dine-in"
    */
@@ -745,10 +780,12 @@
     const medians = query.medians || perPortionMedians(data);
     const meal = mealFor(query);
     const today = query.today || localDate(new Date());
+    const extras = { drinks: query.drinks ? (typeof query.drinkers === "number" ? query.drinkers : people) : 0, side: !!query.side };
     for (const r of data.restaurants) {
       if (!cuisineAllowed(r, query.cuisines)) continue;
       if (!isOpen(r, query.when)) { closedNow++; continue; }
-      const allowedItems = mealItems(r, dietItems(r.items, query.diet), meal, query.when);
+      // Menus don't put diet tags on soft drinks, so the diet filter skips them.
+      const allowedItems = mealItems(r, r.items.filter((i) => i.dishType === "drink" || dietItems([i], query.diet).length), meal, query.when);
       const options = [];
       for (const base of data.channels) {
         const inMode = modeAllows(query.mode, base.kind);
@@ -756,10 +793,11 @@
         if (!pc) continue;
         const { ch, basis, markup: chMarkup } = pc;
         const chItems = itemsForChannel(allowedItems, ch, chMarkup);
-        const baseOrder = bestOrder(r, chItems, ch, adults, kids, appetite, data.dishTypes);
-        if (!baseOrder) continue;
+        const baseMeal = bestOrder(r, chItems, ch, adults, kids, appetite, data.dishTypes);
+        if (!baseMeal) continue;
+        const baseOrder = withExtras(baseMeal, chItems, ch, extras, data.dishTypes);
         const tip = ch.kind === "pickup" ? 0 : query.tipPct;
-        const extrasFor = (order) => restaurantExtras(r, ch, order.lines.reduce((n, l) => n + l.qty, 0));
+        const extrasFor = (order) => restaurantExtras(r, ch, order.lines.reduce((n, l) => n + (l.dishType === "drink" ? 0 : l.qty), 0));
         const basePrice = allInPrice(baseOrder.subtotal, ch, data.taxRate, tip, extrasFor(baseOrder));
 
         // Try again with any deals running right now.
@@ -772,8 +810,9 @@
           const kidsDeal = deals.find((d) => d.type === "kids-free");
           freeKids = kidsDeal && adults > 0 ? Math.min(kids, adults * (kidsDeal.perAdult || 1)) : 0;
           const dealItems = itemsWithDeals(chItems, deals, ch.priceKey);
-          const dealOrder = bestOrder(r, dealItems, ch, adults, kids - freeKids, appetite, data.dishTypes);
-          if (dealOrder) {
+          const dealMeal = bestOrder(r, dealItems, ch, adults, kids - freeKids, appetite, data.dishTypes);
+          if (dealMeal) {
+            const dealOrder = withExtras(dealMeal, dealItems, ch, extras, data.dishTypes);
             const dealPrice = allInPrice(dealOrder.subtotal, ch, data.taxRate, tip, extrasFor(dealOrder));
             if (dealPrice.total < basePrice.total - 0.005) {
               order = dealOrder;
@@ -796,7 +835,7 @@
           order,
           price,
           perPerson: people ? cents(price.total / people) : price.total,
-          confidence: orderConfidence(order.lines),
+          confidence: orderConfidence(order.lines.filter((l) => l.servesEach.source !== "none")), // add-ons don't feed anyone
           deals: usedDeals.map((d) => ({ id: d.id, title: d.title, note: d.note || null, type: d.type, channels: d.channels || null, submitted: d.submitted || null, verified: d.verified || null })),
           bogo: order.lines.some((l) => l.promo === "bogo"),
           freeKids,
@@ -1070,7 +1109,9 @@
   // Runs the search once more with one extra adult (budgets off, so nothing drops out) and keeps each
   // restaurant's total per way of ordering. Returns a function: (result) => { add } or null.
   function extraPortionCost(data, query) {
-    const more = search(data, Object.assign({}, query, { adults: (query.adults || 0) + 1, budget: 0, budgetMin: 0 }));
+    const more = search(data, Object.assign({}, query, {
+      adults: (query.adults || 0) + 1, budget: 0, budgetMin: 0, drinkers: (query.adults || 0) + (query.kids || 0) // food for later, no extra drink
+    }));
     const totals = new Map();
     for (const r of more.results) for (const o of r.options) totals.set(r.restaurant.id + "|" + o.channelId, o.price.total);
     return (result) => {
@@ -1145,6 +1186,7 @@
     isOpen,
     itemsForChannel,
     bestOrder,
+    withExtras,
     membershipValue,
     activeDeals,
     itemsWithDeals,
