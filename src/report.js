@@ -246,7 +246,7 @@
   /* ---------- Portions ---------- */
 
   function portionFacts(r, dishTypes) {
-    const meals = r.items.filter((i) => !i.kidsOnly && T.servesFor(i, dishTypes).serves > 0);
+    const meals = r.items.filter((i) => !i.kidsOnly && !i.catering && T.servesFor(i, dishTypes).serves > 0);
     const stated = meals.filter((i) => ["restaurant", "reports"].includes(T.servesFor(i, dishTypes).source)).length;
     return {
       mealItems: meals.length,
@@ -277,7 +277,7 @@
     const list = [];
     for (const x of restaurants) {
       for (const i of x.items) {
-        if (i.kidsOnly || typeof (i.prices || {}).direct !== "number") continue;
+        if (i.kidsOnly || i.catering || typeof (i.prices || {}).direct !== "number") continue;
         const s = T.servesFor(i, dishTypes);
         if (s.serves > 0 && (!filter || filter(s))) list.push(i.prices.direct / s.serves);
       }
