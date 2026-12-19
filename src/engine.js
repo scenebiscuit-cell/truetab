@@ -88,7 +88,7 @@
     const type = dishTypes && dishTypes[item.dishType];
     const d = type ? type.defaultServes : 0;
     if (!d) return { serves: 0, source: "none", label: "Add-on (not counted as a meal)" };
-    return { serves: d, source: "estimate", label: `Estimated ${fmtServes(d)} portion (typical for this dish)` };
+    return { serves: d, source: "estimate", label: `Estimated ${fmtServes(d)} portion${d >= 2 ? "s" : ""} (typical for this dish)` };
   }
 
   // 0.34 -> "1/3", 1.25 -> "1.25", 4 -> "4"
@@ -480,7 +480,7 @@
       typeof data.defaultMarkupPct === "number" ? data.defaultMarkupPct : 0.2);
     if (!pc) return [];
     return itemsForChannel(restaurant.items, pc.ch, pc.markup)
-      .filter((i) => itemPrice(i, pc.ch) !== null)
+      .filter((i) => itemPrice(i, pc.ch) !== null && !i.catering)
       .map((i) => ({ id: i.id, name: i.name, price: itemPrice(i, pc.ch), estimated: !!i.estimatedPrice }));
   }
 
@@ -572,6 +572,25 @@
       subtotal: cents(order.subtotal + added.reduce((n, l) => n + l.lineTotal, 0)),
       missing
     });
+  }
+
+  /*
+   * Catering for 10 or more: the cheapest way to feed the group from a restaurant's catering packs alone, picked up.
+   * Kept apart from the main search because packs need ordering ahead. null for smaller groups, searches without
+   * pickup, and restaurants with no catering prices on file that fit the diet and meal.
+   */
+  const CATERING_FROM = 10; // people
+  function cateringOption(data, restaurant, query) {
+    const adults = query.adults || 0, kids = query.kids || 0;
+    if (adults + kids < CATERING_FROM || !modeAllows(query.mode, "pickup")) return null;
+    const pickup = data.channels.find((c) => c.kind === "pickup");
+    const ch = pickup && channelFor(restaurant, pickup);
+    if (!ch) return null;
+    const packs = mealItems(restaurant, dietItems(restaurant.items.filter((i) => i.catering), query.diet), mealFor(query), query.when);
+    const order = cheapestOrder(Object.assign({}, restaurant, { items: packs }), ch, partyPortions(adults, kids, data.appetite), data.dishTypes);
+    if (!order) return null;
+    const price = allInPrice(order.subtotal, ch, data.taxRate, 0, restaurantExtras(restaurant, ch, order.lines.reduce((n, l) => n + l.qty, 0)));
+    return { lines: order.lines, portions: order.portions, total: price.total, catering: packs.find((i) => i.id === order.lines[0].itemId).catering };
   }
 
   /* ---------- Filters ---------- */
@@ -785,7 +804,7 @@
       if (!cuisineAllowed(r, query.cuisines)) continue;
       if (!isOpen(r, query.when)) { closedNow++; continue; }
       // Menus don't put diet tags on soft drinks, so the diet filter skips them.
-      const allowedItems = mealItems(r, r.items.filter((i) => i.dishType === "drink" || dietItems([i], query.diet).length), meal, query.when);
+      const allowedItems = mealItems(r, r.items.filter((i) => !i.catering && (i.dishType === "drink" || dietItems([i], query.diet).length)), meal, query.when);
       const options = [];
       for (const base of data.channels) {
         const inMode = modeAllows(query.mode, base.kind);
@@ -1210,6 +1229,8 @@
     itemsForChannel,
     bestOrder,
     withExtras,
+    CATERING_FROM,
+    cateringOption,
     membershipValue,
     activeDeals,
     itemsWithDeals,

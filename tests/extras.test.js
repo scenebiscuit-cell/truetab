@@ -88,3 +88,32 @@ test("lunch vs. dinner: no flag without a time, under $1, or when the spot is cl
   c.restaurants.find((x) => x.id === "me-con-bistro").hours[3] = [["17:00", "22:00"]];
   assert.equal(M.lunchVsDinner(c, q)("me-con-bistro"), null);
 });
+
+test("catering: offered as its own option to 10 or more people, never mixed into the search", () => {
+  const ec = real.restaurants.find((x) => x.id === "el-chilito");
+  const q = { adults: 15, kids: 0, mode: "any", meal: "lunch-dinner" };
+  const c = M.cateringOption(real, ec, q);
+  assert.deepEqual(c.lines.map((l) => [l.itemId, l.qty]), [["ec-party-pastor", 1]]);
+  assert.equal(c.total, M.cents(145 + M.cents(145 * real.taxRate)));
+  assert.equal(M.cateringOption(real, ec, Object.assign({}, q, { adults: 16 })).lines[0].qty, 2); // counted as 15 each
+  assert.equal(M.cateringOption(real, ec, Object.assign({}, q, { meal: "breakfast" })).lines[0].itemId, "ec-tray-bt");
+  for (const no of [{ adults: 9 }, { mode: "delivery" }, { mode: "dine-in" }, { diet: ["vegan"] }]) {
+    assert.equal(M.cateringOption(real, ec, Object.assign({}, q, no)), null, JSON.stringify(no));
+  }
+  assert.equal(M.cateringOption(real, real.restaurants.find((x) => x.id === "somos"), q), null);
+  const packs = new Set(ec.items.filter((i) => i.catering).map((i) => i.id));
+  for (const o of spot(M.search(real, q), "el-chilito").options) assert.ok(o.order.lines.every((l) => !packs.has(l.itemId)), o.channelId);
+});
+
+test("catering: every pack says where its price came from and how old that menu is, and the menu watch skips it", () => {
+  const { compare } = require("../scripts/menu-watch.js");
+  const ec = real.restaurants.find((x) => x.id === "el-chilito");
+  const packs = ec.items.filter((i) => i.catering);
+  assert.equal(packs.length, 3);
+  for (const i of packs) {
+    assert.match(i.catering.source, /^https:\/\/www\.elchilito\.com\//);
+    assert.match(i.catering.dated, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  const onPage = ec.items.filter((i) => !i.catering).map((i) => i.prices.direct.toFixed(2));
+  assert.equal(compare(ec, onPage).status, "match");
+});

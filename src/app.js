@@ -561,6 +561,7 @@
         : [`${out.results.length} spot${out.results.length === 1 ? "" : "s"}.`]),
       out.hiddenBelow ? ` ${out.hiddenBelow} cheaper spot${out.hiddenBelow === 1 ? "" : "s"} hidden by your minimum.` : "",
       out.closedNow ? ` ${out.closedNow} closed then.` : "",
+      out.people >= M.CATERING_FROM ? " For a group this big, call ahead so the kitchen is ready." : "",
       (() => {
         const n = out.results.filter((x) => x.best.bogo).length;
         return n ? el("strong", { class: "bogo-count" }, ` ${n} with buy-one-get-one.`) : "";
@@ -744,6 +745,7 @@
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
       missingLine(b.order.missing),
+      cateringLine(r, q, p),
       lunchDinnerLine(r, out),
       leftoverLine(r, out, p),
       driveLine(r),
@@ -1281,6 +1283,19 @@
     const hours = f.start && f.end ? ` Special runs ${clock(M.toMinutes(f.start))} to ${clock(M.toMinutes(f.end))}.` : "";
     return el("p", { class: "meta leftovers" }, el("strong", {}, `Cheaper at ${f.cheaper}: `),
       `est. ${money(f.saving)} less than ${f.cheaper === "lunch" ? "dinner" : "lunch"} for this group.${hours}`);
+  }
+
+  // Groups of 10+: what the restaurant's catering packs would cost instead, and how old that catering menu is.
+  function cateringLine(r, q, p) {
+    const c = M.cateringOption(data, r.restaurant, q);
+    if (!c) return null;
+    const dated = new Date(c.catering.dated + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const gap = M.cents(c.total - p.total);
+    return el("p", { class: "meta leftovers" }, el("strong", {}, "Or cater it: "),
+      `${c.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}, est. ${money(c.total)} with tax`,
+      Math.abs(gap) < 0.005 ? ", the same as this order." : `, ${money(Math.abs(gap))} ${gap > 0 ? "more" : "less"} than this order.`,
+      " Pickup, order ahead. Confirm the price: the ",
+      el("a", { href: c.catering.source, target: "_blank", rel: "noopener" }, "catering menu", el("span", { class: "sr-only" }, " (opens in a new tab)")), ` is dated ${dated}.`);
   }
 
   function portionWord(n) {

@@ -81,6 +81,8 @@
       "taco-large":       { label: "Large taco",                group: "tacos",   defaultServes: 0.5 },
       "burrito":          { label: "Burrito",                   group: "tacos",   defaultServes: 1 },
       "taco-family-pack": { label: "Taco family meal",          group: "tacos",   defaultServes: 4 },
+      "taco-party-pack":  { label: "Taco party pack",           group: "tacos",   defaultServes: 15 },
+      "breakfast-taco-tray": { label: "50 breakfast tacos",     group: "tacos",   defaultServes: 17 },
       "queso":            { label: "Queso",                     group: "tacos",   defaultServes: 0 },
       "burger":           { label: "Burger",                    group: "burgers", defaultServes: 1 },
       "burger-small":     { label: "Small burger",              group: "burgers", defaultServes: 0.75 },
@@ -145,6 +147,16 @@
             portion: { serves: 4, source: "restaurant", note: "Menu says feeds 4–6; counted as 4." }, prices: { direct: 55.0 } },
           { id: "ec-fam-asada", name: "Carne asada family meal (feeds 4–6)", dishType: "taco-family-pack",
             portion: { serves: 4, source: "restaurant", note: "Menu says feeds 4–6; counted as 4." }, prices: { direct: 65.0 } },
+          // Catering menu (its own PDF, linked from elchilito.com/catering, read 2026-12-18). The PDF is dated
+          // 2024-09-03 and says "pick up and delivery for large format orders": used for pickup, groups of 10+.
+          { id: "ec-party-pastor", name: "Al pastor taco party pack (serves 15–20, with chips and salsa)", dishType: "taco-party-pack",
+            portion: { serves: 15, source: "restaurant", note: "Menu says serves 15–20; counted as 15." },
+            catering: { source: "https://www.elchilito.com/catering", dated: "2024-09-03" }, prices: { direct: 145.0 } },
+          { id: "ec-party-asada", name: "Carne asada taco party pack (serves 15–20, with chips and salsa)", dishType: "taco-party-pack",
+            portion: { serves: 15, source: "restaurant", note: "Menu says serves 15–20; counted as 15." },
+            catering: { source: "https://www.elchilito.com/catering", dated: "2024-09-03" }, prices: { direct: 150.0 } },
+          { id: "ec-tray-bt", meal: "breakfast", name: "50 breakfast tacos", dishType: "breakfast-taco-tray",
+            catering: { source: "https://www.elchilito.com/catering", dated: "2024-09-03" }, prices: { direct: 155.0 } },
           { id: "ec-queso", name: "Large chipotle queso", dishType: "queso", prices: { direct: 8.95 } },
           { id: "ec-drink", name: "Fountain drink (16 oz)", dishType: "drink", costDrivers: [], prices: { direct: 2.5 } }, // added 2026-12-18
           { id: "ec-kids", name: "Kids quesadilla", dishType: "kids-meal", kidsOnly: true, prices: { direct: 2.5 } }
