@@ -65,3 +65,26 @@ test("leftovers: one more portion for later doesn't add another drink", () => {
   const cost = (query) => M.extraPortionCost(real, query)(spot(M.search(real, query), "bee-dumpling"));
   assert.ok(Math.abs(cost(withDrink).add - cost(q).add) < 0.015); // tax on the two totals can round a cent apart
 });
+
+test("lunch vs. dinner: flags a spot whose lunch special makes the same meal cheaper, with its hours", () => {
+  const when = { day: 3, minutes: 19 * 60, date: "2026-12-16" }; // a Wednesday evening
+  const q = { adults: 2, kids: 0, mode: "dine-in", when };
+  const flag = M.lunchVsDinner(real, q);
+  const f = flag("me-con-bistro");
+  assert.equal(f.cheaper, "lunch");
+  assert.equal(f.end, "14:30");
+  const total = (minutes) => spot(M.search(real, Object.assign({}, q, { meal: "lunch-dinner", when: Object.assign({}, when, { minutes }) })), "me-con-bistro").best.price.total;
+  assert.equal(f.saving, M.cents(total(18 * 60) - total(12 * 60)));
+  assert.equal(flag("bee-dumpling"), null); // same prices all day
+});
+
+test("lunch vs. dinner: no flag without a time, under $1, or when the spot is closed at one of them", () => {
+  const q = { adults: 1, kids: 0, mode: "pickup", when: { day: 3, minutes: 720, date: "2026-12-16" } };
+  assert.equal(M.lunchVsDinner(real, { adults: 1, kids: 0 })("me-con-bistro"), null);
+  const d = copy();
+  d.deals.find((x) => x.id === "mc-lunch").value = 12.2;
+  assert.equal(M.lunchVsDinner(d, q)("me-con-bistro"), null);
+  const c = copy();
+  c.restaurants.find((x) => x.id === "me-con-bistro").hours[3] = [["17:00", "22:00"]];
+  assert.equal(M.lunchVsDinner(c, q)("me-con-bistro"), null);
+});

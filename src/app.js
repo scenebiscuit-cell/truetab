@@ -547,6 +547,7 @@
     const picked = [...pickedCuisines];
     const out = Object.assign({}, all, { results: picked.length ? all.results.filter((r) => M.cuisineAllowed(r.restaurant, picked)) : all.results });
     out.extraPortion = M.extraPortionCost(data, q);
+    out.lunchDinner = M.lunchVsDinner(data, q);
     const fits = out.results.filter((r) => r.status === "fits").length;
     const who = [q.adults && `${q.adults} adult${q.adults === 1 ? "" : "s"}`, q.kids && `${q.kids} kid${q.kids === 1 ? "" : "s"}`]
       .filter(Boolean).join(" and ");
@@ -743,6 +744,7 @@
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
       missingLine(b.order.missing),
+      lunchDinnerLine(r, out),
       leftoverLine(r, out, p),
       driveLine(r),
       gasLine(r),
@@ -1270,6 +1272,15 @@
     if (!missing || !missing.length) return null;
     return el("p", { class: "meta leftovers" }, el("strong", { class: "stale-note" },
       `We don't have a ${missing.join(" or ")} price for this spot, so the total leaves ${missing.length > 1 ? "them" : "it"} out.`));
+  }
+
+  // "Cheaper at lunch": the same group at noon vs. 6 pm on the day searched.
+  function lunchDinnerLine(r, out) {
+    const f = out.lunchDinner && out.lunchDinner(r.restaurant.id);
+    if (!f) return null;
+    const hours = f.start && f.end ? ` Special runs ${clock(M.toMinutes(f.start))} to ${clock(M.toMinutes(f.end))}.` : "";
+    return el("p", { class: "meta leftovers" }, el("strong", {}, `Cheaper at ${f.cheaper}: `),
+      `est. ${money(f.saving)} less than ${f.cheaper === "lunch" ? "dinner" : "lunch"} for this group.${hours}`);
   }
 
   function portionWord(n) {

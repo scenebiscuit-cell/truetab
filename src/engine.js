@@ -1124,6 +1124,29 @@
     };
   }
 
+  /*
+   * Lunch vs. dinner: the same group at the same spot on the same day, at noon and at 6 pm. Says which is cheaper
+   * when the gap is at least $1, with the hours of the special behind it. Breakfast dishes are left out of both.
+   * Returns a function: (restaurantId) => { cheaper: "lunch" | "dinner", saving, start, end } or null (the same
+   * price, closed at one of them, or no time chosen). start and end are null when no special is behind it.
+   */
+  function lunchVsDinner(data, query) {
+    if (!query.when) return () => null;
+    const at = (minutes) => new Map(search(data, Object.assign({}, query, {
+      when: Object.assign({}, query.when, { minutes }), meal: "lunch-dinner", budget: 0, budgetMin: 0, dealsOnly: false
+    })).results.map((r) => [r.restaurant.id, r.best]));
+    const lunch = at(12 * 60), dinner = at(18 * 60);
+    return (id) => {
+      const l = lunch.get(id), d = dinner.get(id);
+      if (!l || !d) return null;
+      const gap = cents(d.price.total - l.price.total);
+      if (Math.abs(gap) < 1) return null;
+      const best = gap > 0 ? l : d;
+      const deal = best.deals.length ? (data.deals || []).find((x) => x.id === best.deals[0].id) : null;
+      return { cheaper: gap > 0 ? "lunch" : "dinner", saving: Math.abs(gap), start: (deal && deal.start) || null, end: (deal && deal.end) || null };
+    };
+  }
+
   // Specials that started (`starts`) or ended (`expires`) in the last `days` days, up to today.
   // A special that vanished from a menu gets `expires` set to the last day it was seen (docs/DATA.md).
   function dealChanges(data, today, days) {
@@ -1218,6 +1241,7 @@
     dealChanges,
     leftovers,
     extraPortionCost,
+    lunchVsDinner,
     priceFreshness
   };
 });
