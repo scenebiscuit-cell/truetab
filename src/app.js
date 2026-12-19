@@ -265,7 +265,7 @@
         ` At ${n} a month it saves about ${money(v.saved)} in delivery fees. You need ${v.breakEven} order${v.breakEven === 1 ? "" : "s"} a month to cover the price.`),
       el("p", {}, `Even with ${plan.label}, each of those orders costs est. ${money(v.overPickup)} more than picking it up, before tip.`));
     $("member-source").replaceChildren(
-      `Based on a typical ${money(v.perOrder)} delivery fee and a ${Math.round(data.defaultMarkupPct * 100)}% app markup. Both are estimates. Members may also pay a lower service fee, but the apps don't say how much, so it isn't counted. Small orders may not qualify. Price checked ${plan.checked} (`,
+      `Based on a typical ${money(v.perOrder)} delivery fee and a ${Math.round(data.defaultMarkupPct * 100)}% app markup. Both are estimates. Members may also pay a lower service fee, but the apps don't say how much, so it isn't counted. Small orders, some restaurants and longer trips may not qualify. Price before tax, checked ${plan.checked} (`,
       el("a", { href: plan.source, target: "_blank", rel: "noopener" }, "source", el("span", { class: "sr-only" }, " (opens in a new tab)")), ").");
   }
   function setPlanPrice() {

@@ -587,9 +587,11 @@
     const ch = pickup && channelFor(restaurant, pickup);
     if (!ch) return null;
     const packs = mealItems(restaurant, dietItems(restaurant.items.filter((i) => i.catering), query.diet), mealFor(query), query.when);
-    const order = cheapestOrder(Object.assign({}, restaurant, { items: packs }), ch, partyPortions(adults, kids, data.appetite), data.dishTypes);
-    if (!order) return null;
-    const price = allInPrice(order.subtotal, ch, data.taxRate, 0, restaurantExtras(restaurant, ch, order.lines.reduce((n, l) => n + l.qty, 0)));
+    const meal = cheapestOrder(Object.assign({}, restaurant, { items: packs }), ch, partyPortions(adults, kids, data.appetite), data.dishTypes);
+    if (!meal) return null;
+    // Same drinks as the main order, so the two totals compare fairly. No extra side: packs come with chips.
+    const order = withExtras(meal, restaurant.items, ch, { drinks: query.drinks ? adults + kids : 0 }, data.dishTypes);
+    const price = allInPrice(order.subtotal, ch, data.taxRate, 0, restaurantExtras(restaurant, ch, meal.lines.reduce((n, l) => n + l.qty, 0)));
     return { lines: order.lines, portions: order.portions, total: price.total, catering: packs.find((i) => i.id === order.lines[0].itemId).catering };
   }
 

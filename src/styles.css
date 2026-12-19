@@ -734,6 +734,7 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 .intro-points li { padding-top: var(--space-3); border-top: var(--rule); line-height: 1.5; }
 .intro-points strong { display: block; font: 800 var(--text-lg)/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: var(--space-1); }
 .intro .tonight { margin-top: var(--space-6); }
+#tonight-btn { transition: none; } /* outlined to filled in one step when the intro closes, never unreadable in between */
 .intro #tonight-btn { background: transparent; color: var(--ink); border-color: var(--ink); box-shadow: none; }
 html:not(.intro) .intro-points, html:not(.intro) #enter-btn, html:not(.intro) .hero .lead { display: none; }
 html:not(.intro) .hero { padding-top: var(--space-5); padding-bottom: var(--space-5); }

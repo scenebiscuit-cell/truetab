@@ -95,6 +95,8 @@ test("catering: offered as its own option to 10 or more people, never mixed into
   const c = M.cateringOption(real, ec, q);
   assert.deepEqual(c.lines.map((l) => [l.itemId, l.qty]), [["ec-party-pastor", 1]]);
   assert.equal(c.total, M.cents(145 + M.cents(145 * real.taxRate)));
+  const withDrinks = M.cateringOption(real, ec, Object.assign({}, q, { drinks: true })); // same drinks as the main order
+  assert.equal(withDrinks.total, M.cents(182.5 + M.cents(182.5 * real.taxRate)));
   assert.equal(M.cateringOption(real, ec, Object.assign({}, q, { adults: 16 })).lines[0].qty, 2); // counted as 15 each
   assert.equal(M.cateringOption(real, ec, Object.assign({}, q, { meal: "breakfast" })).lines[0].itemId, "ec-tray-bt");
   for (const no of [{ adults: 9 }, { mode: "delivery" }, { mode: "dine-in" }, { diet: ["vegan"] }]) {
