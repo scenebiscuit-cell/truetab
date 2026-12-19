@@ -22,12 +22,20 @@
       var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       document.documentElement.setAttribute("data-theme", saved || (dark ? "dark" : "light"));
       // Headline types itself in (app.js); hidden until then so it never flashes. Skipped for reduced motion.
-      if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("type-in");
+      // First visit: the intro screen. Afterwards, in the installed app, and from a link to a result: straight to the search.
+      var seen = null;
+      try { seen = localStorage.getItem("truetab-intro-seen"); } catch (e) {}
+      var installed = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+      var linked = /[?&]day=/.test(location.search) || /^#r-/.test(location.hash);
+      if (!seen && !installed && !linked) {
+        document.documentElement.classList.add("intro");
+        if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("type-in");
+      }
     })();
   </script>
 </head>
 <body>
-  <a class="skip" href="#feed-form">Skip to search</a>
+  <a class="skip" id="skip-link" href="#feed-form">Skip to search</a>
 
   <header class="top">
     <div class="wrap top-row">
@@ -43,14 +51,20 @@
     <section class="hero wrap">
       <h1>What does your budget <span class="mark">actually</span> get you?</h1>
       <p class="lead">The cheapest way to feed your group at each spot in Austin 78745, with fees and tax already counted.</p>
+      <ul class="intro-points">
+        <li><strong>The whole price</strong> Pickup, dine-in and delivery side by side, with every fee added up.</li>
+        <li><strong>Enough food</strong> Orders sized for your group, kids included, so you don't pay for too much or too little.</li>
+        <li><strong>Honest deals</strong> Every special gets checked: real deal, small saving, or not worth it.</li>
+      </ul>
       <div class="tonight">
+        <button type="button" class="btn btn-primary btn-big" id="enter-btn">Find food</button>
         <button type="button" class="btn btn-primary btn-big" id="tonight-btn">Tonight</button>
-        <p class="help" id="tonight-help">One tap: what's open right now for your usual group, deals first.</p>
+        <p class="help" id="tonight-help">Tonight is one tap: what's open right now for your usual group, deals first.</p>
       </div>
       <p class="notice" role="note" id="data-notice">Menus checked Nov 22–23, 2026 · app prices <strong>estimated</strong> · <a href="#view-how" id="notice-how">How the numbers work</a></p>
     </section>
 
-    <div class="wrap"><div class="tabs" role="tablist" aria-label="Views">
+    <div class="wrap tabs-row"><div class="tabs" role="tablist" aria-label="Views">
       <button type="button" class="tab" id="tab-feed" aria-selected="true" aria-controls="view-feed" role="tab">Feed my group</button>
       <button type="button" class="tab" id="tab-dish" aria-selected="false" aria-controls="view-dish" role="tab">Compare a dish</button>
       <button type="button" class="tab" id="tab-mine" aria-selected="false" aria-controls="view-mine" role="tab">My orders</button>
@@ -284,6 +298,7 @@
     <!-- How it works -->
     <section class="wrap view how" id="view-how" role="tabpanel" aria-labelledby="tab-how" hidden>
       <h2>How the numbers work</h2>
+      <p><button type="button" class="btn btn-ghost" id="intro-again">See the intro again</button></p>
       <div class="subtabs" role="tablist" aria-label="Topics">
         <button type="button" class="subtab" role="tab" id="ht-prices" aria-controls="hp-prices" aria-selected="true">Prices</button>
         <button type="button" class="subtab" role="tab" id="ht-portions" aria-controls="hp-portions" aria-selected="false">Portions</button>

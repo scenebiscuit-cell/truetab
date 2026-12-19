@@ -170,6 +170,23 @@
     showView(3, true);
   });
 
+  /* ---------- Intro screen: first visit only, then straight to the search (remembered on this device) ---------- */
+  const root = document.documentElement;
+  function enterApp() {
+    if (!root.classList.contains("intro")) return;
+    root.classList.remove("intro");
+    try { localStorage.setItem("truetab-intro-seen", "1"); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  $("enter-btn").addEventListener("click", () => { enterApp(); showView(0, true); });
+  $("intro-again").addEventListener("click", () => {
+    root.classList.add("intro");
+    window.scrollTo(0, 0);
+    $("enter-btn").focus({ preventScroll: true });
+  });
+  $("skip-link").addEventListener("click", () => { enterApp(); showView(0); });
+  $("notice-how").addEventListener("click", enterApp);
+
   /* ---------- My savings (F3): logged on this device only, never sent ---------- */
   const SAVINGS_KEY = "truetab-savings";
   function readSavings() {
@@ -356,6 +373,7 @@
     return null;
   }
   $("tonight-btn").addEventListener("click", () => {
+    enterApp();
     const usual = readUsual();
     const set = (id, v) => { $(id).value = String(v); };
     set("adults", usual ? usual.adults : 1);

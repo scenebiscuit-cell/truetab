@@ -726,3 +726,18 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 
 /* Price freshness warning on a result's source line (menu changed, or not checked for over 30 days). */
 .stale-note { color: var(--danger); font-weight: 600; }
+
+/* ---------- Intro screen (first visit) and the short top of the app after it ---------- */
+.intro .tabs-row, .intro .view { display: none !important; } /* beats the laptop grid on the search view */
+.intro .hero { padding-bottom: var(--space-8); }
+.intro-points { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-4); max-width: var(--measure); }
+.intro-points li { padding-top: var(--space-3); border-top: var(--rule); line-height: 1.5; }
+.intro-points strong { display: block; font: 800 var(--text-lg)/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: var(--space-1); }
+.intro .tonight { margin-top: var(--space-6); }
+.intro #tonight-btn { background: transparent; color: var(--ink); border-color: var(--ink); box-shadow: none; }
+html:not(.intro) .intro-points, html:not(.intro) #enter-btn, html:not(.intro) .hero .lead { display: none; }
+html:not(.intro) .hero { padding-top: var(--space-5); padding-bottom: var(--space-5); }
+html:not(.intro) .hero h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html:not(.intro) .tonight { margin-top: 0; }
+html:not(.intro) .notice { margin-top: var(--space-4); }
+@media (min-width: 64rem) { .intro-points { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); max-width: none; } }
