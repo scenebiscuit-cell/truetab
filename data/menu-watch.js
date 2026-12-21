@@ -7,25 +7,25 @@
   if (typeof module === "object" && module.exports) module.exports = data;
   else root.MENU_WATCH = data;
 })(typeof self !== "undefined" ? self : this, {
-  "checked": "2026-12-17",
+  "checked": "2026-12-21",
   "restaurants": {
     "el-chilito": {
       "status": "match",
       "seen": 52,
       "missing": [],
-      "checked": "2026-12-17"
+      "checked": "2026-12-21"
     },
     "evangeline-cafe": {
       "status": "match",
       "seen": 34,
       "missing": [],
-      "checked": "2026-12-17"
+      "checked": "2026-12-21"
     },
     "bee-dumpling": {
       "status": "match",
       "seen": 28,
       "missing": [],
-      "checked": "2026-12-17"
+      "checked": "2026-12-21"
     }
   }
 });
