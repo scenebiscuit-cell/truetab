@@ -17,7 +17,7 @@
   --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 28px -14px rgba(0, 0, 0, 0.22);
   --shadow-print: 0 1px 2px rgba(0, 0, 0, 0.08), 0 16px 34px -14px rgba(0, 0, 0, 0.28);
 
-  --font-display: "Barlow Condensed", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Roboto Condensed", "Arial Narrow", "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 

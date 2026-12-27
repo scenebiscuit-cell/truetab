@@ -373,7 +373,7 @@
     if (history.state && history.state.spot) history.back(); else backToList();
   });
   window.addEventListener("popstate", () => { if (document.body.dataset.stage === "detail") backToList(); });
-  function spotRow(r, topPick, n) {
+  function spotRow(r, topPick, n, onOpen) {
     const b = r.best;
     const verdict = b.check ? VERDICT[b.check.verdict] : null;
     const st = STATUS[r.status];
@@ -389,7 +389,7 @@
           : b.bogo ? el("span", { class: "tag tag-bogo" }, "BOGO")
           : verdict ? el("span", { class: `tag ${verdict[1]}` }, verdict[0])
           : r.status !== "fits" ? el("span", { class: `tag ${st.cls}` }, st.text) : null));
-    row.addEventListener("click", () => selectSpot(r.restaurant.id, true));
+    row.addEventListener("click", onOpen || (() => selectSpot(r.restaurant.id, true)));
     return el("li", {}, row);
   }
 
@@ -417,6 +417,35 @@
       if (u && Number.isFinite(u.adults) && Number.isFinite(u.kids) && Number.isFinite(u.budget) && u.adults + u.kids > 0) return u;
     } catch (e) {}
     return null;
+  }
+  /* Welcome back: someone who has searched before gets their usual group filled in, and the hero
+     shows the best spot for them right now instead of the first-visit headline. */
+  const returning = readUsual();
+  if (returning) {
+    for (const k of ["adults", "kids", "budget"]) $(k).value = String(returning[k]);
+    document.body.classList.add("returning");
+  }
+  function renderWelcome(q) {
+    if (!returning) return;
+    const people = q.adults + q.kids;
+    const m = q.when.minutes;
+    const meal = q.meal === "breakfast" || (q.meal !== "lunch-dinner" && m < 11 * 60) ? "Breakfast" : m < 16 * 60 ? "Lunch" : "Dinner";
+    document.querySelector(".hero h1").replaceChildren(people
+      ? `${meal} for ${people}${q.budget > 0 ? `, up to ${money(q.budget).replace(/\.00$/, "")}` : ""}` : "Who's eating?");
+    const results = people ? M.search(data, q).results : [];
+    const best = results[0];
+    const lead = document.querySelector(".hero .lead");
+    const pick = $("welcome-pick");
+    pick.replaceChildren();
+    if (!best) {
+      lead.textContent = people ? "Nothing matches these settings right now. Try another time under When." : "Add at least one adult or kid.";
+      return;
+    }
+    const fits = best.status === "fits";
+    const now = $("when-day").value === "now";
+    lead.textContent = fits ? (now ? "Your best bet right now:" : "Your best bet then:") : "Nothing fits that budget. The closest:";
+    const row = spotRow(best, fits, 0, () => { tonight = null; showResults(); selectSpot(best.restaurant.id, true); });
+    pick.append(row.firstChild);
   }
   $("tonight-btn").addEventListener("click", () => {
     const usual = readUsual();
@@ -531,6 +560,7 @@
   function renderFeed() {
     const q = readQuery();
     settingsLine(q);
+    renderWelcome(q);
     if (!resultsShown) return;
     const box = $("results");
     box.replaceChildren();

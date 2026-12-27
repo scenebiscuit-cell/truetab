@@ -76,6 +76,7 @@ Help people in Austin find the best meal for their money at any budget, from a $
 
 ## Decisions
 
+- 2026-12-27: Returning visitors get their usual group and the best open spot in the hero instead of the first-visit headline (Nick: the headline is "not great for a returning visitor"). Uses `truetab-usual`, already saved on their device; nothing is sent.
 - 2026-12-27: One-screen layout (Nick: "needs to fit all the information on screen without scrolling down", a friendlier flow, better spacing). Search, then a list of every spot, then one spot at a time; side by side on wide screens. Details in DESIGN.md, "One screen"; styles in `src/home.css`. A phone page with six results went from about 6,500px tall to one screen.
 - 2026-12-17: Price updates may go live without Nick reviewing each one first (Nick's call, so he can use the site as a real user); he reviews in batches on `check.html`. Guard rails: a weekly menu watch on restaurants' own websites (`scripts/menu-watch.js`, never changes a price), and `scripts/price-guard.js`, which lets only small, clean price changes merge automatically (`docs/PRICE-UPDATES.md`, CLAUDE.md). Everything else still waits for "merge". Toast-only restaurants can't be watched; prefer restaurants with prices on their own site.
 - 2026-11-22: Web page first; browser extension and app later, if ever.

@@ -39,6 +39,7 @@ The home page (`src/home.css`, loaded only by `index.html`) fits on one screen (
 
 - Each list row: result number, name, cuisine and cheapest way, what you'd order, "est." total, and one stamp (Top pick, BOGO, the deal check, or a budget tag when it doesn't fit). The open spot's row is tinted `accent-soft` with an ink outline. The first spot opens by itself on wide screens.
 - Each spot's card always shows its name, tags, estimated total, cheapest way, what pickup saves, and four actions (Getting it, Save, Share, Split). Everything else is a tab: Order, Price, Ways, Deal, Info. Info holds the address, Directions, review links and where the prices came from. A price-may-be-off warning always stays in Order. Opening Split hides the tabs until it's closed.
+- The hero has two versions. First visit: "What does your budget actually get you?" typed in. After someone has searched once on that device: their usual group ("Lunch for 4, up to $40"), filled into the form, over the best spot for them right now, which opens with one tap. It updates as they change the search.
 - The search has four step pills (Budget, When, Diet, Costs). Phones show only the current pill's name. Budget, adults and kids have − and + buttons (44px). **Tonight** and **Show results** stay in one place under every step; Show results is the only filled button.
 - Sort only appears when there's more than one way to sort.
 - Every tab is at least 44px tall and works with Left/Right/Home/End.

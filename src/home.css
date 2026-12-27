@@ -26,6 +26,13 @@
 .app .hero { padding: 0; }
 .app .hero h1 { font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4.5rem); max-width: none; }
 .hero-mascot { display: block; border-radius: var(--radius-lg); margin-bottom: var(--space-5); }
+/* Welcome back: the headline is the visitor's own group, and the best spot sits under it. */
+.welcome-pick { max-width: 34rem; margin-top: var(--space-3); }
+.welcome-pick:empty, .returning .hero-note { display: none; }
+.welcome-pick .spot { min-height: 80px; border-color: var(--ink); }
+.welcome-pick .spot { grid-template-columns: minmax(0, 1fr) auto; }
+.welcome-pick .spot-n { display: none; }
+.returning .hero-mascot { width: 88px; height: 88px; }
 .hero-note { margin: var(--space-4) 0 0; }
 .app .search { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
 .app .search > * { flex: none; }
@@ -173,6 +180,8 @@
   .app .tabs .tab { flex-direction: column; gap: 3px; min-height: 60px; padding: 0 2px; font: 700 var(--text-sm)/1 var(--font-display); letter-spacing: 0.03em; border-radius: 0; white-space: nowrap; }
   .app .view { padding-top: var(--space-4); padding-bottom: var(--space-4); }
   .hero-mascot { display: none; }
+  .returning .go .help { display: none; }
+  .app .tab span { max-width: 100%; overflow: hidden; }
   .app .hero .lead { margin-top: var(--space-2); line-height: 1.4; }
   .app .hero-note { margin-top: var(--space-2); }
   .app .search { padding: var(--space-4); }
@@ -242,6 +251,9 @@
 @media (max-width: 47.99rem) and (max-height: 740px) {
   .app .hero .lead, .go .help, .app #budget-help { display: none; }
   .app .hero h1 { font-size: 1.75rem; }
+  .welcome-pick .spot { min-height: 56px; }
+  .returning[data-at-step="0"] .step-actions { display: none; } /* the step pills above do the same job */
+  .returning .hero .lead:has(+ .welcome-pick:empty) { display: block; } /* "Nothing matches" must stay visible */
   .app .search, .app .search .step-panel:not([hidden]) { gap: var(--space-3); }
   .app .search .controls { gap: var(--space-3); }
   .go { padding-top: var(--space-3); }
