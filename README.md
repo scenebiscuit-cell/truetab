@@ -16,26 +16,26 @@ Created by Nick Lax.
 - **Map and "worth the drive?":** Show map draws the results as numbered pins on OpenStreetMap tiles (no map library; credited). Use my location (optional, never saved or sent) adds you to the map and a straight-line distance with a rough drive time. Pickup results say what pickup saves over the cheapest delivery when it's at least the "Worth the drive" amount in step 4 ($5 by default).
 - **Directions:** each card has a Directions link that opens Google Maps (or its app on a phone) with directions to that restaurant. A plain link: no Google account, key or script.
 - **Gas cost:** with your location shared, pickup and dine-in results show a rough round trip (straight line x 2 x 1.3) and its gas cost at your car's MPG (default 25) and the weekly Texas average from the U.S. Energy Information Administration, e.g. "6.3 mi round trip, about $0.96 in gas (Texas average $3.79, week of Nov 24)". Shown next to the total, never added. "Worth the drive" uses the saving after gas. MPG and ZIP stay on your device. Setup: `docs/GAS-PRICE.md`.
-- **Feed my group, step by step:** 1 Budget & group, 2 When & how, 3 Diet, 4 Costs (spend at least, sort, and an optional "Add a tip to the totals" checkbox), with Back and Next, and **Show results** on every step so you can search as soon as you've said what matters. Each restaurant shows its cheapest order that feeds everyone, the cheapest way to get it, cost per person, and a Fits / Just over / Over budget tag.
+- **Feed my group, step by step:** 1 Budget, 2 When, 3 Diet, 4 Costs (spend at least, and an optional "Add a tip" checkbox), with Back and Next, and **Show results** on every step so you can search as soon as you've said what matters. Each restaurant shows its cheapest order that feeds everyone, the cheapest way to get it, cost per person, and a Fits / Just over / Over budget tag.
 - **Cuisine filter and diet:** results start with every cuisine; chips above the results (with counts) narrow them, and All brings everything back. Vegetarian, vegan and gluten-free meals are built only from items the menu tags that way. Not an allergy guarantee, and the page says so.
 - **Meal:** Match the time (default: breakfast dishes like migas only before 11 am), Breakfast, Lunch or dinner, or Anything. Breakfast dishes are marked in the data.
 - **Deals:** set prices, percent off, dollars off and kids eat free, applied only on their days, hours and ways to order. Each card shows the deal and how much it saves.
 - **App price estimator:** DoorDash and Uber Eats menu prices estimated from the restaurant's price plus 20% (set by `defaultMarkupPct` in the data file, explained on each result), then typical fees. Always labeled "est."
-- **Report a problem:** a footer link and "Wrong price or info? Report it" on each result open the support form (a Google Form Nick owns, `supportForm` in the data).
+- **Report a problem:** a link in How it works, About, and "Wrong price or info? Report it" on each result open the support form (a Google Form Nick owns, `supportForm` in the data).
 - **Real checkouts:** when people send what DoorDash or Uber Eats actually charged at a restaurant (a Google Form, reviewed by Nick, `docs/CHECKOUT-FORM.md`), that restaurant's app estimates use the real markup and fees for 90 days and say "Based on 2 real checkouts". Otherwise they say "Typical app markup (no real checkouts yet)".
 - **Deal check:** every deal is graded Real deal, Small saving or Not worth it, with reasons: savings versus the same order, versus the cheapest way to order without any deal, versus similar dishes nearby, and versus the item's recent prices.
 - **Kids' meals, card surcharges, to-go fees and opening hours** are counted when the menu states them.
 - **Reviews side by side:** links to each restaurant's Google, Yelp and Tripadvisor pages. Live ratings are planned.
 - **Restaurant report** (`report.html`, linked from the checklist): a 2-page value check for one restaurant, with ranks, app vs. pickup, promo verdicts, portions and tested suggestions. Competitors are anonymized by default. Print it to PDF.
-- **Deals this week** (`calendar.html`, linked from the footer, the checklist and the post draft): every verified deal on a Monday-to-Sunday grid with hours, ways to order, its deal-check verdict and a See it link that opens the results at that day and time on that restaurant. Expired deals drop off. Prints on one landscape page.
+- **Deals this week** (`calendar.html`, linked from the footer (on phones, How it works, About), the checklist and the post draft): every verified deal on a Monday-to-Sunday grid with hours, ways to order, its deal-check verdict and a See it link that opens the results at that day and time on that restaurant. Expired deals drop off. Prints on one landscape page.
 - **Weekly post draft** (`post.html`, linked from the checklist): "78745 Real Deals" written from the data, with a list of things to check before posting. Copy, edit, post.
 - **Weekly reminder, driven by market prices:** every Monday a GitHub issue lists what to check by hand that week. A menu is due every 60 days, or sooner when government price data shows restaurant prices in the South up 2% or an ingredient it uses (beef, chicken, pork, eggs, rice, bread) up 8% since its last check. Up to 10 a week, deals re-verified weekly. Only `scripts/fetch-market.js` goes online, and only to the U.S. Bureau of Labor Statistics; nothing visits a restaurant's site or an app.
 - **Data checklist** (`check.html`): which restaurants are due for a weekly check, with links to their website and social pages, plus menu price changes found in the last 30 days.
 - **Honest portions:** every item says where its portion size came from: the restaurant, customer reports, or a typical amount for that kind of dish. Cards say "Some portions estimated" when any guess was used.
 - **Price breakdown** for every order, and a comparison of every way to order from that spot.
 - **Compare a dish:** the same kind of dish across restaurants, with price per portion and a Cheaper / About the same / Pricier tag against the typical price.
-- **One thing at a time:** the home page uses tabs for its views, the search settings, How it works, and each result card's details. A one-line summary always shows the settings in other tabs.
-- **Installs like an app:** an **Install the app** button (one tap on Android and in Chrome or Edge; Add to Home Screen steps on iPhone) and **Share TrueTab**. Installed, it opens full screen and still shows the last menus it loaded when offline. Friends testing it: `docs/TESTERS.md`.
+- **One screen, no page scrolling:** search, then a list of every spot with its estimated total, then the spot you tap. Phones show one of those at a time; laptops show all three side by side.
+- **Installs like an app:** an **Install** button in the top bar (one tap on Android and in Chrome or Edge; Add to Home Screen steps on iPhone) and **Share TrueTab**. Installed, it opens full screen and still shows the last menus it loaded when offline. Friends testing it: `docs/TESTERS.md`.
 - Light and dark themes, keyboard friendly, no accessibility issues found by axe-core.
 
 ## How the math works
@@ -68,7 +68,8 @@ npm test
 | `report.html` | Restaurant report builder (print to PDF) |
 | `calendar.html` | Deals this week (F4), from `dealCalendar` in `src/report.js` |
 | `post.html` | Weekly "Real Deals" post draft |
-| `src/styles.css` | Styles: TrueTab's app-style look, photo-first cards (see DESIGN.md) |
+| `src/styles.css` | Styles shared by every page: colors, type, buttons, cards (see DESIGN.md) |
+| `src/home.css` | The home page's one-screen layout (index.html only) |
 | `data/austin-78745.js` | Real 78745 data the page uses |
 | `data/sample-data.js` | Fictional sample data for tests |
 | `check.html` | Weekly data checklist |

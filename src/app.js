@@ -86,6 +86,12 @@
   // iPhone has no install prompt, so the button explains Add to Home Screen instead.
   const installBtn = $("install-btn");
   const appMsg = $("app-msg");
+  let sayTimer = null;
+  function say(text) { // a short note at the bottom of the screen; clears itself
+    appMsg.textContent = text;
+    clearTimeout(sayTimer);
+    sayTimer = setTimeout(() => { appMsg.textContent = ""; }, 8000);
+  }
   const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let installPrompt = null;
@@ -93,7 +99,7 @@
     navigator.serviceWorker.register("sw.js").catch(() => {}); // offline copy; the site works without it
   }
   if (ios && !standalone) {
-    installBtn.textContent = "Add to Home Screen";
+    installBtn.setAttribute("aria-label", "Install: add TrueTab to your Home Screen");
     installBtn.hidden = false;
   }
   window.addEventListener("beforeinstallprompt", (e) => {
@@ -103,7 +109,7 @@
   });
   window.addEventListener("appinstalled", () => {
     installBtn.hidden = true;
-    appMsg.textContent = "Installed. Look for TrueTab on your home screen or in your apps.";
+    say("Installed. Look for TrueTab on your home screen or in your apps.");
   });
   installBtn.addEventListener("click", async () => {
     if (installPrompt) {
@@ -113,9 +119,9 @@
       if (choice.outcome === "accepted") installBtn.hidden = true;
       return;
     }
-    appMsg.textContent = ios
+    say(ios
       ? "In Safari, tap the Share button (the square with an arrow), then Add to Home Screen."
-      : "Open your browser's menu and choose Install app or Add to Home screen.";
+      : "Open your browser's menu and choose Install app or Add to Home screen.");
   });
   $("share-btn").addEventListener("click", async () => {
     const url = new URL("./", location.href).href;
@@ -125,9 +131,9 @@
     }
     try {
       await navigator.clipboard.writeText(url);
-      appMsg.textContent = "Link copied. Paste it to a friend.";
+      say("Link copied. Paste it to a friend.");
     } catch (e) {
-      appMsg.textContent = "Copy this link: " + url;
+      say("Copy this link: " + url);
     }
   });
 
@@ -158,13 +164,14 @@
     return select;
   }
   // A tablist already in the page: its tabs name their panels with aria-controls.
-  function wireStaticTabs(list) {
+  function wireStaticTabs(list, onSelect) {
     const tabEls = [...list.querySelectorAll('[role="tab"]')];
-    return wireTabs(tabEls, tabEls.map((t) => $(t.getAttribute("aria-controls"))));
+    return wireTabs(tabEls, tabEls.map((t) => $(t.getAttribute("aria-controls"))), onSelect);
   }
-  const showView = wireStaticTabs(document.querySelector('.tabs[role="tablist"]'));
-  document.querySelectorAll('.subtabs[role="tablist"]:not(.steps)').forEach(wireStaticTabs);
-  const showStep = wireStaticTabs(document.querySelector('.steps[role="tablist"]'));
+  const VIEWS = ["feed", "dish", "mine", "how"];
+  const showView = wireStaticTabs(document.querySelector('.tabs[role="tablist"]'), (i) => { document.body.dataset.view = VIEWS[i]; });
+  document.querySelectorAll('.subtabs[role="tablist"]:not(.steps)').forEach((list) => wireStaticTabs(list));
+  const showStep = wireStaticTabs(document.querySelector('.steps[role="tablist"]'), (i) => { document.body.dataset.atStep = String(i); });
   $("notice-how").addEventListener("click", (e) => {
     e.preventDefault();
     showView(3, true);
@@ -294,7 +301,7 @@
     const sortSel = $("sort");
     sortSel.querySelector('option[value="value"]').remove();
     sortSel.value = "cheapest";
-    sortSel.closest(".field").append(el("p", { class: "help" }, "Best value returns once ratings are added."));
+    sortSel.closest(".field").hidden = true; // only one way to sort until ratings are added
   }
   /* Diet checkboxes (a search step: they change which dishes make up each order). */
   function checkbox(name, value, label, checked) {
@@ -312,31 +319,87 @@
   let resultsShown = false;
   let tonight = null; // { usual: bool } while showing Tonight's top 5
   const TONIGHT_TOP = 5;
-  document.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.step), true)));
-  // On phones the search folds into one line (settings + Change search) once results show; laptops keep the sidebar.
-  const feedForm = $("feed-form"), changeBtn = $("change-search");
-  function foldSearch(folded) {
-    feedForm.classList.toggle("folded", folded);
-    changeBtn.hidden = !folded;
-    changeBtn.setAttribute("aria-expanded", String(!folded));
+  document.querySelectorAll("button[data-step]").forEach((b) => b.addEventListener("click", () => showStep(Number(b.dataset.step), true)));
+  // One screen at a time. Phones show one stage: "search", then "list", then "detail" (one spot).
+  // Wide screens show the search, the list and the open spot side by side once there are results.
+  const changeBtn = $("change-search");
+  const wide = matchMedia("(min-width: 48rem)");
+  function setStage(stage) {
+    document.body.dataset.stage = stage;
+    changeBtn.hidden = stage === "search";
   }
+  setStage("search");
   changeBtn.addEventListener("click", () => {
-    foldSearch(false);
-    const step = feedForm.querySelector('.step[aria-selected="true"]');
+    setStage("search");
+    const step = $("feed-form").querySelector('.step[aria-selected="true"]');
     if (step) step.focus({ preventScroll: true });
-    feedForm.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
   function showResults() {
     resultsShown = true;
-    foldSearch(true);
+    selectedId = null; // a new search opens on its first spot
+    setStage("list");
     $("results-area").hidden = false;
-    $("results-placeholder").hidden = true;
     renderFeed();
+    $("spot-list").scrollTop = 0;
     $("results-heading").focus({ preventScroll: true });
-    // Land on the first result (cards keep clear of the sticky top bar and cuisine row), else the results area.
-    const first = $("results").querySelector("article");
-    (first || $("results-area")).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
+
+  /* The list picks which spot's card is open. */
+  let selectedId = null;
+  function selectSpot(id, open) {
+    const cards = [...$("results").querySelectorAll("article.card")];
+    if (!cards.some((c) => c.id === "r-" + id)) return null;
+    selectedId = id;
+    cards.forEach((c) => { c.hidden = c.id !== "r-" + id; });
+    $("spot-list").querySelectorAll(".spot").forEach((b) => {
+      if (b.dataset.id === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+    const target = $("r-" + id);
+    if (open) {
+      if (wide.matches) showMap(false);
+      else if (document.body.dataset.stage !== "detail") history.pushState({ spot: id }, ""); // the phone's Back button returns to the list
+      setStage("detail");
+      $("detail").scrollTop = 0;
+      target.focus({ preventScroll: true });
+    }
+    return target;
+  }
+  function backToList() {
+    setStage("list");
+    const row = $("spot-list").querySelector('[aria-current="true"]');
+    if (row) row.focus();
+  }
+  $("back-to-list").addEventListener("click", () => {
+    if (history.state && history.state.spot) history.back(); else backToList();
+  });
+  window.addEventListener("popstate", () => { if (document.body.dataset.stage === "detail") backToList(); });
+  function spotRow(r, topPick, n) {
+    const b = r.best;
+    const verdict = b.check ? VERDICT[b.check.verdict] : null;
+    const st = STATUS[r.status];
+    const row = el("button", { type: "button", class: "spot" + (topPick ? " spot-top" : ""), "data-id": r.restaurant.id },
+      el("span", { class: "spot-n", "aria-hidden": "true" }, String(n + 1)),
+      el("span", { class: "spot-main" },
+        el("span", { class: "spot-name" }, r.restaurant.name),
+        el("span", { class: "spot-sub" }, `${(r.restaurant.cuisines || []).join(", ")} · ${b.channelLabel}`),
+        el("span", { class: "spot-order" }, b.order.lines.map((l) => `${l.qty} × ${l.name}`).join(", "))),
+      el("span", { class: "spot-side" },
+        el("span", { class: "spot-price" }, el("small", {}, "est. "), money(b.price.total)),
+        topPick ? el("span", { class: "tag tag-top" }, "Top pick")
+          : b.bogo ? el("span", { class: "tag tag-bogo" }, "BOGO")
+          : verdict ? el("span", { class: `tag ${verdict[1]}` }, verdict[0])
+          : r.status !== "fits" ? el("span", { class: `tag ${st.cls}` }, st.text) : null));
+    row.addEventListener("click", () => selectSpot(r.restaurant.id, true));
+    return el("li", {}, row);
+  }
+
+  /* − and + beside the numbers. They fire the same input event as typing. */
+  document.querySelectorAll(".step-btn").forEach((b) => b.addEventListener("click", () => {
+    const input = $(b.dataset.for);
+    const max = input.max === "" ? Infinity : Number(input.max);
+    input.value = String(Math.min(max, Math.max(0, (parseFloat(input.value) || 0) + Number(b.dataset.by))));
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }));
   document.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {
     tonight = null;
     const q = readQuery();
@@ -383,7 +446,7 @@
     if (day === "now") {
       timeField.hidden = true;
       const d = new Date();
-      $("when-help").textContent = `Deals running now (${DAYS[d.getDay()]} ${d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}) are included.`;
+      $("when-help").textContent = `${DAYS[d.getDay()]} ${d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
       return { day: d.getDay(), minutes: d.getHours() * 60 + d.getMinutes(), date: isoDate(d) };
     }
     timeField.hidden = false;
@@ -434,7 +497,7 @@
     if (q.diet.length) parts.push(q.diet.map((d) => data.dietTags[d].toLowerCase()).join(" and ") + " only");
     if (q.dealsOnly) parts.push("deals only");
     parts.push(q.tipPct ? `${label("tip")} tip added` : "before tip");
-    $("settings-line").replaceChildren(el("strong", {}, "Search settings: "), parts.join(" · "));
+    $("settings-line").replaceChildren(el("span", { class: "sr-only" }, "Search settings: "), parts.join(" · "));
   }
   function clock(minutes) {
     const h = Math.floor(minutes / 60);
@@ -471,6 +534,9 @@
     if (!resultsShown) return;
     const box = $("results");
     box.replaceChildren();
+    $("spot-list").replaceChildren();
+    $("results-area").classList.add("no-spots"); // cleared once there is a list to show
+    lastShown = [];
     $("see-all-wrap").hidden = true;
     if (q.adults + q.kids === 0) {
       $("feed-summary").textContent = "";
@@ -491,24 +557,21 @@
     const out = Object.assign({}, all, { results: picked.length ? all.results.filter((r) => M.cuisineAllowed(r.restaurant, picked)) : all.results });
     out.extraPortion = M.extraPortionCost(data, q);
     const fits = out.results.filter((r) => r.status === "fits").length;
-    const who = [q.adults && `${q.adults} adult${q.adults === 1 ? "" : "s"}`, q.kids && `${q.kids} kid${q.kids === 1 ? "" : "s"}`]
-      .filter(Boolean).join(" and ");
     const summary = $("feed-summary");
     const range = q.budgetMin > 0 && q.budget > 0 ? `${money(q.budgetMin)}–${money(q.budget)}`
       : q.budget > 0 ? `${money(q.budget)}` : null;
+    const spots = (n) => `${n} spot${n === 1 ? "" : "s"}`;
     summary.replaceChildren(
-      "Feeding ", el("strong", {}, who), ` (${fmt(out.portions)} adult portion${out.portions === 1 ? "" : "s"}). `,
       ...(range && out.results.length
-        ? [el("strong", {}, `${fits} of ${out.results.length}`), ` spot${out.results.length === 1 ? "" : "s"} fit${out.results.length === 1 ? "s" : ""} ${range} all-in.`]
-        : [`${out.results.length} spot${out.results.length === 1 ? "" : "s"}.`]),
-      out.hiddenBelow ? ` ${out.hiddenBelow} cheaper spot${out.hiddenBelow === 1 ? "" : "s"} hidden by your minimum.` : "",
+        ? [el("strong", {}, `${fits} of ${spots(out.results.length)}`), ` fit${out.results.length === 1 ? "s" : ""} ${range} all-in`]
+        : [el("strong", {}, spots(out.results.length))]),
+      ` for ${fmt(out.portions)} adult portion${out.portions === 1 ? "" : "s"}.`,
+      out.hiddenBelow ? ` ${out.hiddenBelow} under your minimum.` : "",
       out.closedNow ? ` ${out.closedNow} closed then.` : "",
       (() => {
         const n = out.results.filter((x) => x.best.bogo).length;
         return n ? el("strong", { class: "bogo-count" }, ` ${n} with buy-one-get-one.`) : "";
-      })(),
-      // Said once here instead of on every card; each order line still says where its portion came from.
-      out.results.some((x) => x.best.confidence === "estimate") ? " Portions marked ~ are estimated." : ""
+      })()
     );
     if (!out.results.length) {
       const why = picked.length ? "None of the cuisines you picked match. Try All cuisines."
@@ -526,15 +589,22 @@
       const n = out.results.length;
       summary.prepend(el("strong", {}, `Tonight: ${shown.length === n ? (n === 1 ? "the 1 open spot" : `all ${n} open spots`) : `top ${shown.length} of ${n} open spots`}, deals first. `));
       if (!tonight.usual) {
-        summary.append(" Searching for 1 adult with no budget limit. Do one search with your usual group and budget (Show results), and Tonight will remember them on this device.");
+        summary.append(" Set for 1 adult, no limit. Search once with your group and Tonight remembers it on this device.");
       }
       if (shown.length < out.results.length) {
         $("see-all").textContent = `See all ${out.results.length} results`;
         $("see-all-wrap").hidden = false;
       }
     }
-    shown.forEach((r, i) => box.append(card(r, out, q, i === 0 && r.status === "fits" && !tonight, i)));
+    $("results-area").classList.remove("no-spots");
+    shown.forEach((r, i) => {
+      const top = i === 0 && r.status === "fits" && !tonight;
+      $("spot-list").append(spotRow(r, top, i));
+      box.append(card(r, out, q, top, i));
+    });
     lastShown = shown;
+    // Keep the open spot open when a filter or setting changes; otherwise open the first one.
+    if (!selectSpot(selectedId, false)) selectSpot(shown[0].restaurant.id, false);
     drawMap(shown);
   }
 
@@ -600,6 +670,7 @@
       p.tipIfAdded
         ? el("p", { class: "help" }, `No tip in this yet. A normal ${Math.round(p.tipSuggestedPct * 100)}% tip adds about ${money(p.tipIfAdded)}. Want it counted? Turn on "Add a tip" in step 4.`)
         : null,
+      leftoverLine(r, out, p),
       b.estimated ? el("p", { class: "help" }, basisNote(b)) : null,
       reportUrl
         ? el("p", { class: "help" }, "Wrong price or info? ", el("a", { href: reportUrl, target: "_blank", rel: "noopener" }, "Report it", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), ` and say it's about ${r.restaurant.name}.`)
@@ -628,13 +699,16 @@
     // Details live in tabs (short names so they fit one row on a phone); only ones with something to show.
     const sections = [
       ["order", "Order", [lines,
-        r.restaurant.address ? el("p", { class: "meta" }, r.restaurant.address) : null,
-        sourceLine(r.restaurant),
-        addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null,
-        portionLink(r, b)]],
+        staleNote(r.restaurant)]],
       ["price", "Price", breakdown],
       r.options.length > 1 ? ["ways", "Ways", [channels]] : null,
-      b.check ? ["deal", "Deal", [dealBlock(b)]] : null
+      b.check ? ["deal", "Deal", [dealBlock(b)]] : null,
+      ["info", "Info", [
+        r.restaurant.address ? el("p", { class: "meta" }, r.restaurant.address) : null,
+        headLinks(r.restaurant),
+        sourceLine(r.restaurant),
+        addPhoto ? el("p", { class: "meta" }, "Ate here? ", addPhotoLink("Send a photo of your food"), ". Nick checks each one before it goes up.") : null,
+        portionLink(r, b)]]
     ].filter(Boolean);
     const id = (key, part) => `r${n}-${part}-${key}`;
     const tabEls = sections.map(([key, label], i) =>
@@ -656,38 +730,29 @@
     const top = photo
       ? el("figure", { class: "card-photo" },
         el("img", { src: photo.src, alt: photo.alt, loading: "lazy", width: "640", height: "360" }),
-        el("figcaption", {}, `Photo: ${photo.by}`), tags)
-      // No photo yet: a slim band with the cuisine and tags, so the card stays short.
-      : el("div", { class: "card-photo no-photo" },
-        el("span", { class: "no-photo-text" },
-          el("span", { class: "no-photo-cuisine" }, (r.restaurant.cuisines || []).join(" · ")),
-          addPhoto ? el("span", { class: "no-photo-note" }, addPhotoLink("Add a photo")) : null),
-        tags);
+        el("figcaption", {}, `Photo: ${photo.by}`))
+      : null;
     return el("article", { class: "card" + (topPick ? " top-pick" : ""), id: "r-" + r.restaurant.id, tabindex: "-1" },
       top,
       el("div", { class: "card-head" },
         el("div", {},
           el("h3", {}, r.restaurant.name),
-          el("p", { class: "meta" },
-            r.restaurant.neighborhood,
-            rating && typeof rating.stars === "number"
-              ? ` · ${rating.stars.toFixed(1)} stars (${rating.count.toLocaleString()} ${rating.source} ratings)` : "",
-            null),
-          headLinks(r.restaurant)
-        )
-      ),
+          el("p", { class: "meta" }, [(r.restaurant.cuisines || []).join(", "), r.restaurant.neighborhood,
+            rating && typeof rating.stars === "number" ? `${rating.stars.toFixed(1)} stars (${rating.count.toLocaleString()} ${rating.source} ratings)` : null
+          ].filter(Boolean).join(" · "))),
+        tags),
       el("div", { class: "price-row" },
-        el("span", { class: "price-label" }, "Estimated total"),
-        el("span", { class: "price" }, money(p.total)),
-        out.people > 1 ? el("span", { class: "price-note" }, `est. ${money(b.perPerson)} per person`) : null
-      ),
-      el("p", { class: "via" }, "Cheapest way: ", el("strong", {}, b.channelLabel),
-        b.freeKids
-          ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
-          : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
-      leftoverLine(r, out, p),
-      driveLine(r),
-      gasLine(r),
+        el("div", {},
+          el("span", { class: "price-label" }, "Estimated total"),
+          el("span", { class: "price" }, money(p.total)),
+          out.people > 1 ? el("span", { class: "price-note" }, `est. ${money(b.perPerson)} per person`) : null),
+        el("div", { class: "price-why" },
+          el("p", { class: "via" }, "Cheapest way: ", el("strong", {}, b.channelLabel),
+            b.freeKids
+              ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
+              : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
+          driveLine(r),
+          gasLine(r))),
       gettingThis(r, q, n),
       el("div", { class: "card-tabs" },
         el("div", { class: "subtabs subtabs-card", role: "tablist", "aria-label": `${r.restaurant.name} details` }, tabEls),
@@ -898,12 +963,21 @@
   let userLoc = null;
   let mapOpen = false;
   let lastShown = [];
-  $("map-toggle").addEventListener("click", () => {
-    mapOpen = !mapOpen;
-    $("map-toggle").setAttribute("aria-expanded", String(mapOpen));
-    $("map-toggle").textContent = mapOpen ? "Hide map" : "Show map";
-    $("map-box").hidden = !mapOpen;
+  function showMap(open) {
+    mapOpen = open;
+    $("map-toggle").setAttribute("aria-expanded", String(open));
+    $("map-toggle").textContent = open ? "Hide map" : "Show map";
+    $("map-box").hidden = !open;
+    $("results-area").classList.toggle("map-open", open);
     drawMap(lastShown);
+  }
+  $("map-toggle").addEventListener("click", () => showMap(!mapOpen));
+  // A pin opens that spot, like tapping it in the list.
+  $("map").addEventListener("click", (e) => {
+    const pin = e.target.closest(".map-pin");
+    if (!pin) return;
+    e.preventDefault();
+    selectSpot(pin.getAttribute("href").slice("#r-".length), true);
   });
   $("locate").addEventListener("click", () => {
     if (!navigator.geolocation) { $("map-msg").textContent = "This browser can't share a location. The map and results still work."; return; }
@@ -1176,23 +1250,29 @@
   }
 
   /* Where the prices came from and when. */
+  // Freshness: the last full check, a later automatic check that still found our prices on the menu page,
+  // and a plain warning when the menu has changed since or nothing has been checked for over 30 days.
+  function freshness(rest) {
+    const watch = window.MENU_WATCH && window.MENU_WATCH.restaurants && window.MENU_WATCH.restaurants[rest.id];
+    return M.priceFreshness(rest.lastChecked, watch, isoDate(new Date()));
+  }
+  const priceSource = (rest) => rest.sources && (rest.sources.website || rest.sources.toast);
   function sourceLine(rest) {
-    const src = rest.sources && (rest.sources.website || rest.sources.toast);
+    const src = priceSource(rest);
     if (!src) return null;
     const host = rest.sources.website ? "restaurant's website" : "restaurant's Toast ordering page";
-    // Freshness: the last full check, a later automatic check that still found our prices on the menu page,
-    // and a plain warning when the menu has changed since or nothing has been checked for over 30 days.
-    const now = new Date();
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const watch = window.MENU_WATCH && window.MENU_WATCH.restaurants && window.MENU_WATCH.restaurants[rest.id];
-    const f = M.priceFreshness(rest.lastChecked, watch, today);
-    const warn = !f ? null
-      : f.changed ? "The menu has changed since; some prices may be out of date."
-      : f.stale ? "That's over 30 days ago; prices may be out of date." : null;
+    const f = freshness(rest);
     return el("p", { class: "meta" }, "Prices from the ", el("a", { href: src, target: "_blank", rel: "noopener" }, host),
       f ? `, checked ${f.checked}.` : ".",
-      f && f.auto ? ` Still matched the menu page on ${f.auto} (automatic check).` : "",
-      warn ? [" ", el("strong", { class: "stale-note" }, warn)] : null);
+      f && f.auto ? ` Still matched the menu page on ${f.auto} (automatic check).` : "");
+  }
+  // The warning sits with the order itself, never tucked away in Info.
+  function staleNote(rest) {
+    const f = priceSource(rest) ? freshness(rest) : null;
+    const warn = !f ? null
+      : f.changed ? "The menu has changed. Prices may be off."
+      : f.stale ? `Last checked ${shortDate(f.checked)}. Prices may be off.` : null;
+    return warn ? el("p", { class: "meta" }, el("strong", { class: "stale-note" }, warn)) : null;
   }
 
   // Leftovers counted as value. If the order already has a whole extra portion, say what it's worth;
@@ -1232,7 +1312,8 @@
     showResults();
     const target = location.hash && document.getElementById(location.hash.slice(1));
     if (target && target.matches("article.card")) {
-      target.scrollIntoView({ block: "start" });
+      selectSpot(target.id.slice("r-".length), false);
+      setStage("detail");
       target.focus({ preventScroll: true });
     }
   })();
@@ -1262,10 +1343,9 @@
     for (const row of out.rows) {
       body.append(
         el("tr", {},
-          el("td", {}, row.item.name, el("span", { class: "sub" }, `${row.restaurant.name} · ${row.restaurant.neighborhood}`)),
+          el("td", {}, row.item.name, el("span", { class: "sub" }, `${row.restaurant.name} · ${row.restaurant.neighborhood}`), el("span", { class: "sub" }, row.serves.label)),
           el("td", { class: "num" }, money(row.price)),
           el("td", { class: "num" }, row.perPortion == null ? "n/a" : money(row.perPortion)),
-          el("td", {}, row.serves.label),
           el("td", {}, el("span", { class: `tag tag-${row.badge}` }, BADGE[row.badge]))
         )
       );

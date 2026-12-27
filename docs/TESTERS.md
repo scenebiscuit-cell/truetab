@@ -8,17 +8,17 @@ TrueTab is a website that installs like an app. Friends need one link; no app st
 
 > Hey! I'm building TrueTab, an app that shows what your food budget actually gets you in South Austin (78745), with fees and tax counted. Can you try it and tell me what breaks or confuses you?
 > https://scenebiscuit.com/truetab/
-> To put it on your phone, scroll to the bottom of the page. Android: tap **Install the app**. iPhone: open the link in Safari and tap **Add to Home Screen** for the steps.
+> To put it on your phone, tap **Install** at the top. On iPhone, open the link in Safari first; Install shows the steps.
 
 ## How installing works
 
-The **Install the app** and **Share TrueTab** buttons are in the footer, at the bottom of the page.
+**Install** is in the top bar. **Share TrueTab** is in How it works, under About.
 
 | Phone or computer | What they do |
 |---|---|
-| Android (Chrome) | Tap **Install the app**, then **Install**. One tap. |
-| iPhone or iPad | Open the link in Safari. Tap **Add to Home Screen** at the bottom of the page for the steps: Share button (square with an arrow), then Add to Home Screen. Apple doesn't let websites install with one tap. |
-| Windows or Mac (Chrome or Edge) | Click **Install the app**, then **Install**. |
+| Android (Chrome) | Tap **Install**, then **Install**. One tap. |
+| iPhone or iPad | Open the link in Safari. Tap **Install** at the top for the steps: Share button (square with an arrow), then Add to Home Screen. Apple doesn't let websites install with one tap. |
+| Windows or Mac (Chrome or Edge) | Click **Install**, then **Install**. |
 
 The install button only shows when the browser allows installing, and hides once TrueTab is installed.
 
