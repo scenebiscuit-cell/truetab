@@ -170,6 +170,23 @@
     showView(3, true);
   });
 
+  /* ---------- Intro screen: first visit only, then straight to the search (remembered on this device) ---------- */
+  const root = document.documentElement;
+  function enterApp() {
+    if (!root.classList.contains("intro")) return;
+    root.classList.remove("intro");
+    try { localStorage.setItem("truetab-intro-seen", "1"); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  $("enter-btn").addEventListener("click", () => { enterApp(); showView(0, true); });
+  $("intro-again").addEventListener("click", () => {
+    root.classList.add("intro");
+    window.scrollTo(0, 0);
+    $("enter-btn").focus({ preventScroll: true });
+  });
+  $("skip-link").addEventListener("click", () => { enterApp(); showView(0); });
+  $("notice-how").addEventListener("click", enterApp);
+
   /* ---------- My savings (F3): logged on this device only, never sent ---------- */
   const SAVINGS_KEY = "truetab-savings";
   function readSavings() {
@@ -226,6 +243,42 @@
     renderSavings();
     $("savings-msg").textContent = "Your savings history is cleared.";
   });
+
+  /* ---------- Is a delivery membership worth it? ---------- */
+  const plans = data.memberships || [];
+  const planSel = $("member-plan");
+  for (const m of plans) planSel.append(el("option", { value: m.id }, m.label));
+  function renderMembership() {
+    const plan = plans.find((m) => m.id === planSel.value);
+    const channel = plan && data.channels.find((c) => c.id === plan.channelId);
+    const num = (id) => parseFloat($(id).value);
+    const orders = Math.floor(num("member-orders"));
+    const v = channel && M.membershipValue({ monthly: num("member-price"), orders, food: num("member-food"),
+      channel, markupPct: data.defaultMarkupPct, taxRate: data.taxRate });
+    if (!v) {
+      $("member-result").textContent = "Fill in all three numbers to see if it pays off.";
+      return;
+    }
+    const n = `${orders} order${orders === 1 ? "" : "s"}`;
+    $("member-result").replaceChildren(
+      el("p", {}, el("strong", {}, v.net > 0.005 ? `Worth it: est. ${money(v.net)} ahead a month.` : v.net < -0.005 ? `Not worth it: est. ${money(-v.net)} behind a month.` : "You'd break even."),
+        ` At ${n} a month it saves about ${money(v.saved)} in delivery fees. You need ${v.breakEven} order${v.breakEven === 1 ? "" : "s"} a month to cover the price.`),
+      el("p", {}, `Even with ${plan.label}, each of those orders costs est. ${money(v.overPickup)} more than picking it up, before tip.`));
+    $("member-source").replaceChildren(
+      `Based on a typical ${money(v.perOrder)} delivery fee and a ${Math.round(data.defaultMarkupPct * 100)}% app markup. Both are estimates. Members may also pay a lower service fee, but the apps don't say how much, so it isn't counted. Small orders, some restaurants and longer trips may not qualify. Price before tax, checked ${plan.checked} (`,
+      el("a", { href: plan.source, target: "_blank", rel: "noopener" }, "source", el("span", { class: "sr-only" }, " (opens in a new tab)")), ").");
+  }
+  function setPlanPrice() {
+    const plan = plans.find((m) => m.id === planSel.value);
+    if (plan) $("member-price").value = plan.monthly.toFixed(2);
+  }
+  planSel.addEventListener("change", setPlanPrice);
+  $("member-form").addEventListener("input", renderMembership);
+  $("member-form").addEventListener("change", renderMembership);
+  $("member-form").addEventListener("submit", (e) => e.preventDefault());
+  setPlanPrice();
+  renderMembership();
+
   $("tab-mine").addEventListener("click", () => { renderSavings(); renderUsual(); });
   renderSavings();
 
@@ -356,6 +409,7 @@
     return null;
   }
   $("tonight-btn").addEventListener("click", () => {
+    enterApp();
     const usual = readUsual();
     const set = (id, v) => { $(id).value = String(v); };
     set("adults", usual ? usual.adults : 1);
@@ -418,6 +472,8 @@
       sort: $("sort").value,
       tipPct: addTip ? parseFloat($("tip").value) : 0,
       dealsOnly: $("deals-only").checked,
+      drinks: $("add-drinks").checked,
+      side: $("add-side").checked,
       when: readWhen()
     };
   }
@@ -432,6 +488,7 @@
     if (q.meal !== "auto") parts.push(label("meal").toLowerCase());
     if (q.budgetMin > 0) parts.push(`at least ${money(q.budgetMin)}`);
     if (q.diet.length) parts.push(q.diet.map((d) => data.dietTags[d].toLowerCase()).join(" and ") + " only");
+    if (q.drinks || q.side) parts.push("with " + [q.drinks && "a drink each", q.side && "a side to share"].filter(Boolean).join(" and "));
     if (q.dealsOnly) parts.push("deals only");
     parts.push(q.tipPct ? `${label("tip")} tip added` : "before tip");
     $("settings-line").replaceChildren(el("strong", {}, "Search settings: "), parts.join(" · "));
@@ -490,6 +547,7 @@
     const picked = [...pickedCuisines];
     const out = Object.assign({}, all, { results: picked.length ? all.results.filter((r) => M.cuisineAllowed(r.restaurant, picked)) : all.results });
     out.extraPortion = M.extraPortionCost(data, q);
+    out.lunchDinner = M.lunchVsDinner(data, q);
     const fits = out.results.filter((r) => r.status === "fits").length;
     const who = [q.adults && `${q.adults} adult${q.adults === 1 ? "" : "s"}`, q.kids && `${q.kids} kid${q.kids === 1 ? "" : "s"}`]
       .filter(Boolean).join(" and ");
@@ -503,6 +561,7 @@
         : [`${out.results.length} spot${out.results.length === 1 ? "" : "s"}.`]),
       out.hiddenBelow ? ` ${out.hiddenBelow} cheaper spot${out.hiddenBelow === 1 ? "" : "s"} hidden by your minimum.` : "",
       out.closedNow ? ` ${out.closedNow} closed then.` : "",
+      out.people >= M.CATERING_FROM ? " For a group this big, call ahead so the kitchen is ready." : "",
       (() => {
         const n = out.results.filter((x) => x.best.bogo).length;
         return n ? el("strong", { class: "bogo-count" }, ` ${n} with buy-one-get-one.`) : "";
@@ -685,6 +744,9 @@
         b.freeKids
           ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
           : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
+      missingLine(b.order.missing),
+      cateringLine(r, q, p),
+      lunchDinnerLine(r, out),
       leftoverLine(r, out, p),
       driveLine(r),
       gasLine(r),
@@ -1207,6 +1269,35 @@
     return more ? el("p", { class: "meta leftovers" }, `Leftovers for tomorrow: one more portion adds about ${money(more.add)} (est.).`) : null;
   }
 
+  // A drink or side was asked for, but this menu has none on file: say the total is without it.
+  function missingLine(missing) {
+    if (!missing || !missing.length) return null;
+    return el("p", { class: "meta leftovers" }, el("strong", { class: "stale-note" },
+      `We don't have a ${missing.join(" or ")} price for this spot, so the total leaves ${missing.length > 1 ? "them" : "it"} out.`));
+  }
+
+  // "Cheaper at lunch": the same group at noon vs. 6 pm on the day searched.
+  function lunchDinnerLine(r, out) {
+    const f = out.lunchDinner && out.lunchDinner(r.restaurant.id);
+    if (!f) return null;
+    const hours = f.start && f.end ? ` Special runs ${clock(M.toMinutes(f.start))} to ${clock(M.toMinutes(f.end))}.` : "";
+    return el("p", { class: "meta leftovers" }, el("strong", {}, `Cheaper at ${f.cheaper}: `),
+      `est. ${money(f.saving)} less than ${f.cheaper === "lunch" ? "dinner" : "lunch"} for this group.${hours}`);
+  }
+
+  // Groups of 10+: what the restaurant's catering packs would cost instead, and how old that catering menu is.
+  function cateringLine(r, q, p) {
+    const c = M.cateringOption(data, r.restaurant, q);
+    if (!c) return null;
+    const dated = new Date(c.catering.dated + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const gap = M.cents(c.total - p.total);
+    return el("p", { class: "meta leftovers" }, el("strong", {}, "Or cater it: "),
+      `${c.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}, est. ${money(c.total)} with tax`,
+      Math.abs(gap) < 0.005 ? ", the same as this order." : `, ${money(Math.abs(gap))} ${gap > 0 ? "more" : "less"} than this order.`,
+      " Pickup, order ahead. Confirm the price: the ",
+      el("a", { href: c.catering.source, target: "_blank", rel: "noopener" }, "catering menu", el("span", { class: "sr-only" }, " (opens in a new tab)")), ` is dated ${dated}.`);
+  }
+
   function portionWord(n) {
     return `${fmt(n)} portion${fmt(n) === "1" ? "" : "s"}`;
   }
@@ -1256,7 +1347,7 @@
     body.replaceChildren();
     const label = data.dishTypes[dishSelect.value].label.toLowerCase();
     $("dish-summary").textContent = out.rows.length
-      ? `${out.rows.length} places sell a ${label}. Typical price: ${money(out.median)} per portion. Menu price only, before fees.`
+      ? `${out.rows.length} menu item${out.rows.length === 1 ? "" : "s"} for ${label}. Typical price: ${money(out.median)} ${out.rows[0].perPortion == null ? "each" : "per portion"}. Menu price only, before fees.`
       : `No one in the sample sells a ${label} on this channel.`;
     const BADGE = { cheaper: "Cheaper", same: "About the same", pricier: "Pricier" };
     for (const row of out.rows) {
