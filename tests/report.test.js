@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const R = require("../src/report.js");
 const real = require("../data/austin-78745.js");
+const M = require("../src/engine.js");
 
 const DATE = "2026-11-23";
 const ids = real.restaurants.map((x) => x.id);
@@ -172,7 +173,11 @@ test("anonymize hides every competitor name and id; turning it off shows them", 
 
 test("report headline and sections come from the engine", () => {
   const all = R.buildReport(real, "bee-dumpling", { date: DATE });
-  assert.match(all.headline, new RegExp(`out of ${real.restaurants.length} spots in South Austin`));
+  // Only spots open at that time are ranked (some close in the afternoon, some open after lunch).
+  const openAt = (minutes) => real.restaurants.filter((x) => M.isOpen(x, { day: 3, minutes })).length;
+  assert.ok(openAt(18 * 60) < real.restaurants.length);
+  assert.match(all.headline, new RegExp(`out of ${openAt(18 * 60)} spots in South Austin`));
+  assert.match(all.headline, new RegExp(`for one adult out of ${openAt(12 * 60)} `));
   assert.equal(all.method.checked.length, real.restaurants.length);
   const rep = R.buildReport(six, "bee-dumpling", { date: DATE });
   assert.equal(rep.headline,

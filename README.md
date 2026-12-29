@@ -4,7 +4,7 @@
 
 Created by Nick Lax.
 
-> **Status: real data for South Austin (13 restaurants in 78745, 78748 and 78704), collected 2026-11-22 to 2026-12-29 from restaurants' own websites and Toast ordering pages.** DoorDash and Uber Eats prices are estimated, not collected. `data/sample-data.js` is fictional and used only by the tests.
+> **Status: real data for South Austin (44 restaurants in 78745, 78748, 78749 and 78704), collected 2026-11-22 to 2026-12-29 from restaurants' own websites and Toast ordering pages.** DoorDash and Uber Eats prices are estimated, not collected. `data/sample-data.js` is fictional and used only by the tests.
 
 ## Features
 

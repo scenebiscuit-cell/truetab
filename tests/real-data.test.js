@@ -79,7 +79,19 @@ test("closed restaurants are hidden and counted", () => {
   assert.ok(!out.results.some((x) => x.restaurant.id === "moreno-burger")); // closed Mondays
   assert.ok(!out.results.some((x) => x.restaurant.id === "somos")); // closed Mon/Tue
   assert.ok(!out.results.some((x) => x.restaurant.id === "milano-pizza")); // opens at 4 on Mondays
-  assert.equal(out.closedNow, 3);
+  const closed = real.restaurants.filter((x) => !M.isOpen(x, monday)).map((x) => x.id).sort();
+  assert.deepEqual(closed, ["greek-bar", "its-italian", "lucky-robot", "milano-pizza", "moreno-burger", "morenos-bbq", "somos"], "closed Mondays, or open later in the day");
+  assert.equal(out.closedNow, closed.length);
+});
+
+test("a place that closes after midnight is still open then, and only on the right nights", () => {
+  const mezze = r("mezze-cafe"); // Monday, Friday and Saturday until 2 am; other nights until midnight
+  assert.ok(M.isOpen(mezze, { day: 1, minutes: 23 * 60 + 59 }), "Monday 11:59 pm");
+  assert.ok(M.isOpen(mezze, { day: 2, minutes: 90 }), "1:30 am after Monday night");
+  assert.ok(!M.isOpen(mezze, { day: 2, minutes: 120 }), "2 am: closed");
+  assert.ok(!M.isOpen(mezze, { day: 3, minutes: 90 }), "1:30 am after Tuesday night");
+  assert.ok(M.isOpen(mezze, { day: 0, minutes: 90 }), "1:30 am after Saturday night");
+  for (const day of [0, 1, 2, 3, 4, 5, 6]) assert.ok(M.isOpen(r("p-terrys-slaughter"), { day, minutes: 240 }), "open 24 hours");
 });
 
 test("Evangeline lunch special lowers jambalaya to $10.99 weekdays 11-3, not Sundays", () => {
@@ -183,7 +195,7 @@ test("before 11 am, Match the time allows breakfast; Breakfast uses only breakfa
   const b = elChilito({ meal: "breakfast", when: wed(14) });
   assert.ok(b.best.order.lines.every((l) => r("el-chilito").items.find((i) => i.id === (l.baseItemId || l.itemId)).meal === "breakfast"));
   const out = M.search(real, { adults: 1, kids: 0, meal: "breakfast", when: wed(12) });
-  assert.deepEqual(out.results.map((x) => x.restaurant.id).sort(), ["curras-grill", "el-chilito", "polvos-south"], "only spots with breakfast dishes");
+  assert.deepEqual(out.results.map((x) => x.restaurant.id).sort(), ["austin-java", "bird-bird-biscuit", "curras-grill", "el-chilito", "el-tacorrido-sur", "kerbey-lane-south", "la-posada", "polvos-south", "sazon"], "only spots serving breakfast dishes at noon");
 });
 
 test("a restaurant's stated breakfast end time is respected", () => {

@@ -82,7 +82,9 @@ test("restaurant prices in the South up 2% pulls every menu forward, once a week
 });
 
 test("an ingredient up 8% pulls forward only the menus that use it", () => {
-  const out = W.weeklyChecklist(checkedOn("2026-09-10"), "2026-09-20", { market: market({ beef: 108 }) });
+  const some = checkedOn("2026-09-10");
+  some.restaurants = some.restaurants.slice(0, 13); // few enough beef menus to fit in one week's batch
+  const out = W.weeklyChecklist(some, "2026-09-20", { market: market({ beef: 108 }) });
   const ids = out.batch.map((x) => x.r.id);
   assert.ok(ids.includes("moreno-burger"));
   assert.ok(ids.includes("el-chilito"), "carne asada");
@@ -94,6 +96,7 @@ test("an ingredient up 8% pulls forward only the menus that use it", () => {
 
 test("triggered menus come first, then the oldest; at most 10 a week", () => {
   const data = checkedOn("2026-09-10");
+  data.restaurants = data.restaurants.slice(0, 13); // few enough beef menus that both kinds fit in one batch
   r(data, "evangeline-cafe").lastChecked = "2026-06-01"; // overdue on the baseline, no beef
   const base = r(data, "evangeline-cafe"); // no beef: these copies are due on the baseline only
   for (let i = 0; i < 12; i++) {

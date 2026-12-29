@@ -17,6 +17,10 @@ test("menu watch: finds prices in page text, ignoring scripts, styles and longer
     <h2>Taco</h2><span>$3.50</span> <p>Plate &#36;12</p> <p>Combo 9.49</p> <p>Call 512.555.0100 or 1234.56</p>
     <script type="application/ld+json">{"price":"7.25"}</script>`;
   assert.deepEqual(W.pagePrices(html), ["3.50", "7.25", "9.49", "12.00"]);
+  // A menu that prints "14" with no $ sign (wholeDollars): plain numbers count, dates and decimals don't.
+  const bare = "<p>Super Bol</p><p>15</p><p>5.65</p><p>12/29</p><p>3-6</p>";
+  assert.deepEqual(W.pagePrices(bare), ["5.65"]);
+  assert.deepEqual(W.pagePrices(bare, true), ["5.65", "15.00"]);
 });
 
 test("menu watch: match when every listed price is on the page, changed when one is gone, unreadable when too few", () => {

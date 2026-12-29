@@ -603,7 +603,7 @@
     }, label);
     const all = chip(`All (${results.length})`, pickedCuisines.size === 0, null);
     all.addEventListener("click", () => { pickedCuisines.clear(); renderFeed(); });
-    const chips = [...allCuisines].sort((a, b) => !count(a) - !count(b)).map((c) => { // empty ones last
+    const chips = [...allCuisines].sort((a, b) => count(b) - count(a)).map((c) => { // most spots first, empty ones last
       const n = count(c);
       const b = chip(`${c} (${n})`, pickedCuisines.has(c), null, n === 0 && !pickedCuisines.has(c));
       b.addEventListener("click", () => {
