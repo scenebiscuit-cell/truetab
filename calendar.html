@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TrueTab: deals this week</title>
-  <meta name="description" content="Every verified restaurant deal in Austin 78745 this week, day by day, with whether it's actually a value.">
+  <meta name="description" content="Every verified restaurant deal in South Austin this week, day by day, with whether it's actually a value.">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-18b">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-29e">
   <script>
     (function () {
       var saved = null;
@@ -30,7 +30,7 @@
 
   <main class="wrap report">
     <h1 class="page-title">Deals this week</h1>
-    <p class="lead post-lead" id="cal-lead">Every verified deal in 78745, day by day, with its deal check: is it actually a value?</p>
+    <p class="lead post-lead" id="cal-lead">Every verified deal in South Austin, day by day, with its deal check: is it actually a value?</p>
 
     <form class="report-controls no-print" id="cal-form" novalidate>
       <div class="field">
@@ -47,9 +47,9 @@
   </main>
 
   <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="post.html">Weekly post draft</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
-  <script src="data/austin-78745.js?v=2026-12-18b"></script>
-  <script src="src/engine.js?v=2026-12-18b"></script>
-  <script src="src/report.js?v=2026-12-18b"></script>
+  <script src="data/austin-78745.js?v=2026-12-29e"></script>
+  <script src="src/engine.js?v=2026-12-29e"></script>
+  <script src="src/report.js?v=2026-12-29e"></script>
   <script>
   {
     const data = window.MENU_DATA;
@@ -99,7 +99,7 @@
 
     function draw() {
       const c = R.dealCalendar(data, { date: $("cal-date").value || undefined });
-      $("cal-lead").textContent = `Every verified deal in 78745, Monday ${short(c.weekOf)} to Sunday ${short(c.days[6].date)}, with its deal check: is it actually a value?`;
+      $("cal-lead").textContent = `Every verified deal in South Austin, Monday ${short(c.weekOf)} to Sunday ${short(c.days[6].date)}, with its deal check: is it actually a value?`;
       $("calendar").replaceChildren(...c.days.map((day) => el("section", { class: "cal-day", "aria-labelledby": "cal-" + day.weekday },
         el("h2", { id: "cal-" + day.weekday }, day.name, el("span", { class: "cal-date" }, short(day.date))),
         day.deals.length

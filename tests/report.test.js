@@ -6,6 +6,9 @@ const real = require("../data/austin-78745.js");
 
 const DATE = "2026-11-23";
 const ids = real.restaurants.map((x) => x.id);
+// The six spots the exact ranks below were worked out by hand for. More spots join the live data; these stay put.
+const SIX = ["el-chilito", "evangeline-cafe", "moreno-burger", "somos", "me-con-bistro", "bee-dumpling"];
+const six = Object.assign({}, real, { restaurants: real.restaurants.filter((x) => SIX.includes(x.id)) });
 const snapshot = () => JSON.parse(JSON.stringify(real));
 
 // No real 78745 spot has its own two-for-one item right now, so promo tests add a made-up "(sample)" spot to a copy of the data.
@@ -43,8 +46,8 @@ test("ranks are 1-based, never exceed the count, and name the cheapest competito
 });
 
 test("Bee Dumpling ranks 2nd of 6 for 1 adult and 6th of 6 for a family of 4 at pickup", () => {
-  const adult = R.rankFor(real, "bee-dumpling", "adult-pickup", { date: DATE });
-  const family = R.rankFor(real, "bee-dumpling", "family-pickup", { date: DATE });
+  const adult = R.rankFor(six, "bee-dumpling", "adult-pickup", { date: DATE });
+  const family = R.rankFor(six, "bee-dumpling", "family-pickup", { date: DATE });
   for (const x of [adult.lunch, adult.dinner]) assert.deepEqual([x.rank, x.of], [2, 6]);
   for (const x of [family.lunch, family.dinner]) assert.deepEqual([x.rank, x.of], [6, 6]);
   for (const x of [adult.lunch, adult.dinner, family.lunch, family.dinner]) assert.equal(x.cheapestOther.id, "el-chilito");
@@ -99,7 +102,7 @@ test("an expired deal is reported as ended, not graded", () => {
 });
 
 test("portion report counts stated portions, family packs and kids' meals against nearby spots", () => {
-  const bd = R.portionReport(real, "bee-dumpling");
+  const bd = R.portionReport(six, "bee-dumpling");
   assert.equal(bd.familyPack, false);
   assert.equal(bd.kidsMeals, false);
   assert.equal(bd.stated, 0, "no Bee Dumpling item states its portion");
@@ -131,7 +134,7 @@ test("a suggested fix always improves the rank it claims to, and the claim match
 });
 
 test("Moreno, last for 1 adult, is offered a lunch plate that moves it up", () => {
-  const f = R.suggestFixes(real, "moreno-burger", { date: DATE }).find((x) => x.id === "lunch-plate");
+  const f = R.suggestFixes(six, "moreno-burger", { date: DATE }).find((x) => x.id === "lunch-plate");
   assert.ok(f);
   assert.equal(f.time, "lunch");
   assert.equal(f.before.rank, 6);
@@ -168,13 +171,16 @@ test("anonymize hides every competitor name and id; turning it off shows them", 
 });
 
 test("report headline and sections come from the engine", () => {
-  const rep = R.buildReport(real, "bee-dumpling", { date: DATE });
+  const all = R.buildReport(real, "bee-dumpling", { date: DATE });
+  assert.match(all.headline, new RegExp(`out of ${real.restaurants.length} spots in South Austin`));
+  assert.equal(all.method.checked.length, real.restaurants.length);
+  const rep = R.buildReport(six, "bee-dumpling", { date: DATE });
   assert.equal(rep.headline,
-    "Bee Dumpling is the 6th-best value for a family of four out of 6 spots in 78745 (pickup, weekday dinner), and the 2nd-best value for one adult out of 6 (pickup, weekday lunch).");
+    "Bee Dumpling is the 6th-best value for a family of four out of 6 spots in South Austin (pickup, weekday dinner), and the 2nd-best value for one adult out of 6 (pickup, weekday lunch).");
   assert.deepEqual(rep.onApps, ["DoorDash"]);
   assert.ok(rep.fixesTested.length >= 1);
   assert.equal(rep.method.collected, real.meta.collected);
-  assert.equal(rep.method.checked.length, real.restaurants.length);
+  assert.equal(rep.method.checked.length, 6);
   assert.ok(!/rating|stars/i.test(JSON.stringify(rep)), "no ratings in the report");
 });
 

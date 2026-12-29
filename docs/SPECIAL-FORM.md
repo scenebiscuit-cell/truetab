@@ -2,7 +2,7 @@
 
 Restaurant owners and managers can tell TrueTab about a special: a lunch plate, a family deal, kids eat free. It goes to a Google Form you own. **Nothing reaches the site until you've confirmed it**, and confirmed specials show a teal **Verified** stamp in the result's Deal tab, with "Sent in by the restaurant and confirmed by Nick on …".
 
-The link shows in the site footer as **Own a restaurant? Send your special** once the form is connected. It's also worth mentioning in the restaurant report pitch (`PITCH.md`).
+The link shows in How it works, under About, as **Own a restaurant? Send your special** once the form is connected. It's also worth mentioning in the restaurant report pitch (`PITCH.md`).
 
 ## 1. Make the form (about 10 minutes, once)
 

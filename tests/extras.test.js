@@ -119,3 +119,13 @@ test("catering: every pack says where its price came from and how old that menu 
   const onPage = ec.items.filter((i) => !i.catering).map((i) => i.prices.direct.toFixed(2));
   assert.equal(compare(ec, onPage).status, "match");
 });
+
+test("a per-item to-go fee counts when picking the cheapest order", () => {
+  const out = M.search(real, { adults: 1, kids: 3, mode: "pickup", today: "2026-12-29", when: { day: 3, minutes: 750 } });
+  const ev = out.results.find((r) => r.restaurant.id === "evangeline-cafe").best;
+  // Two large po-boys: 31.98 food + 2 x 0.40 to-go + 2.64 tax. Not a po-boy and three kids' meals (4 fees, 36.20).
+  assert.strictEqual(ev.price.total, 35.42);
+  // With a drink each, the kids' meals (drink included) win: 10.99 + 3 x 6.99 + one 2.99 drink, 4 to-go fees, tax.
+  const drinks = M.search(real, { adults: 1, kids: 3, drinks: true, mode: "pickup", today: "2026-12-29", when: { day: 3, minutes: 750 } });
+  assert.strictEqual(drinks.results.find((r) => r.restaurant.id === "evangeline-cafe").best.price.total, 39.43);
+});
