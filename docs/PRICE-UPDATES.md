@@ -26,6 +26,20 @@ If any of those fails, the pull request stays open with a comment saying why, an
 
 **3. An age warning.** A result says "over 30 days ago; prices may be out of date" when neither a full check nor a matching automatic check has happened in 30 days.
 
+## Toast menus: five minutes a week, by hand
+
+Moreno Burger Co., Somos and Me Con Bistro only post prices on Toast, which scripts may not read. The Monday issue lists them every week. For each one:
+
+1. Open `check.html`, go to **Weekly check: Toast menus**, and open the restaurant.
+2. Open its Toast menu from the link. Change any price that's different. Tick **I checked every price here today**, even when nothing changed.
+3. Press **Copy the result**, then paste it to Claude. Or apply it yourself:
+
+```powershell
+cd C:\Projects\truetab; Get-Clipboard | node scripts/apply-prices.js
+```
+
+The script reads only what you pasted. It saves the old prices to `history`, sets `lastChecked`, and says if a change is big enough to need your review. The change then goes through the same `auto-prices/<date>` pull request and guard as any other price update.
+
 ## Your part: review in batches
 
 Open `check.html` whenever you like (once a week is plenty):
@@ -36,7 +50,7 @@ Open `check.html` whenever you like (once a week is plenty):
 
 ## What can't be automated (yet)
 
-- **Restaurants whose only online menu is a Toast ordering page** (today: Moreno Burger Co., Somos, Me Con Bistro). Rule 5 says never read those by script. They need a look by hand, or a receipt: when you order there, the receipt is the price. Later: Toast's partner program, with the restaurant's permission (M6c).
+- **Restaurants whose only online menu is a Toast ordering page** (today: Moreno Burger Co., Somos, Me Con Bistro). Rule 5 says never read those by script. They need the weekly look above, or a receipt: when you order there, the receipt is the price. Later: Toast's partner program, with the restaurant's permission (M6c).
 - **DoorDash and Uber Eats prices.** No price feed exists for outsiders. They stay estimates, improved by real checkouts (docs/CHECKOUT-FORM.md).
 - **A match isn't proof.** The watch checks that a price like "9.49" is still somewhere on the page, not that it's still next to the same dish. It catches most changes; your batch review and your receipts catch the rest.
 

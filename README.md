@@ -4,7 +4,7 @@
 
 Created by Nick Lax.
 
-> **Status: real data for 78745 (6 restaurants), collected 2026-11-22 and 2026-11-23 from restaurants' own websites and Toast ordering pages.** DoorDash and Uber Eats prices are estimated, not collected. `data/sample-data.js` is fictional and used only by the tests.
+> **Status: real data for South Austin (13 restaurants in 78745, 78748 and 78704), collected 2026-11-22 to 2026-12-29 from restaurants' own websites and Toast ordering pages.** DoorDash and Uber Eats prices are estimated, not collected. `data/sample-data.js` is fictional and used only by the tests.
 
 ## Features
 
@@ -75,7 +75,7 @@ npm test
 | `post.html` | Weekly "Real Deals" post draft |
 | `src/styles.css` | Styles shared by every page: colors, type, buttons, cards (see DESIGN.md) |
 | `src/home.css` | The home page's one-screen layout (index.html only) |
-| `data/austin-78745.js` | Real 78745 data the page uses |
+| `data/austin-78745.js` | Real South Austin data the page uses (named for where it started) |
 | `data/sample-data.js` | Fictional sample data for tests |
 | `check.html` | Weekly data checklist |
 | `tests/engine.test.js` | 43 engine tests (sample data) |

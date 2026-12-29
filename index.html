@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-29a">
-  <link rel="stylesheet" href="src/home.css?v=2026-12-29a">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-29e">
+  <link rel="stylesheet" href="src/home.css?v=2026-12-29e">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -61,7 +61,7 @@
     <section class="wrap intro-screen" id="intro-screen" aria-labelledby="intro-title">
       <img class="hero-mascot" src="img/icon.svg" alt="" width="132" height="132">
       <h2 class="intro-title" id="intro-title">What does your budget <span class="mark">actually</span> get you?</h2>
-      <p class="lead">The cheapest way to feed your group in Austin 78745, fees and tax included.</p>
+      <p class="lead">The cheapest way to feed your group in South Austin, fees and tax included.</p>
       <ul class="intro-points">
         <li><strong>The whole price</strong> Pickup, dine-in and delivery side by side, with every fee added up.</li>
         <li><strong>Enough food</strong> Orders sized for your group, kids included, so you don't pay for too much or too little.</li>
@@ -80,7 +80,7 @@
       <div class="hero">
         <img class="hero-mascot" src="img/icon.svg" alt="" width="132" height="132">
         <h1>What does your budget <span class="mark">actually</span> get you?</h1>
-        <p class="lead">The cheapest way to feed your group in Austin 78745, fees and tax included.</p>
+        <p class="lead">The cheapest way to feed your group in South Austin, fees and tax included.</p>
         <div class="welcome-pick" id="welcome-pick"></div>
         <p class="fine hero-note" id="data-notice">App prices are estimated. <a href="#view-how" id="notice-how">How the numbers work</a></p>
       </div>
@@ -102,7 +102,7 @@
                 <span aria-hidden="true">$</span><input id="budget" name="budget" type="number" inputmode="decimal" min="0" step="1" value="40" aria-describedby="budget-help">
                 <button type="button" class="step-btn" data-for="budget" data-by="5" aria-label="Spend $5 more">+</button>
               </div>
-              <p class="help" id="budget-help">Food, fees and tax for everyone. 0 means no limit.</p>
+              <p class="help" id="budget-help">Everything, with fees and tax. 0 = no limit.</p>
             </div>
             <div class="field">
               <label for="adults">Adults</label>
@@ -113,7 +113,7 @@
               </div>
             </div>
             <div class="field">
-              <label for="kids">Kids</label>
+              <div class="label-row"><label for="kids">Kids</label><span data-tip="kids"></span></div>
               <div class="stepper">
                 <button type="button" class="step-btn" data-for="kids" data-by="-1" aria-label="One fewer kid">−</button>
                 <input id="kids" name="kids" type="number" inputmode="numeric" min="0" max="60" step="1" value="2">
@@ -123,7 +123,7 @@
             <fieldset class="field wide checks extras">
               <legend>Add to the meal</legend>
               <div class="check-row">
-                <label><input type="checkbox" id="add-drinks" name="addDrinks">A soft drink each</label>
+                <label><input type="checkbox" id="add-drinks" name="addDrinks">A drink each</label>
                 <label><input type="checkbox" id="add-side" name="addSide">A side to share</label>
               </div>
             </fieldset>
@@ -166,12 +166,12 @@
             <div class="field">
               <label for="meal">Meal</label>
               <select id="meal" name="meal" aria-describedby="meal-help">
-                <option value="auto">Match the time</option>
+                <option value="auto">Based on the time</option>
                 <option value="breakfast">Breakfast</option>
                 <option value="lunch-dinner">Lunch or dinner</option>
                 <option value="any">Anything</option>
               </select>
-              <p class="help" id="meal-help">Breakfast ends at 11.</p>
+              <p class="help" id="meal-help">Breakfast is before 11 am.</p>
             </div>
             <div class="field wide">
               <label class="inline-check"><input type="checkbox" id="deals-only" name="dealsOnly"> Only spots with a deal running</label>
@@ -187,7 +187,7 @@
           <fieldset class="field checks">
             <legend>Diet</legend>
             <div class="check-row" id="diet-list"></div>
-            <p class="help">Meals are built only from dishes the menu marks this way. If you have an allergy, confirm with the restaurant.</p>
+            <p class="help">We only use dishes the menu marks this way. If you have an allergy, ask the restaurant.</p>
           </fieldset>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-step="1">Back</button>
@@ -200,7 +200,7 @@
             <div class="field">
               <label for="budget-min">Spend at least</label>
               <div class="money"><span aria-hidden="true">$</span><input id="budget-min" name="budgetMin" type="number" inputmode="decimal" min="0" step="1" value="0"></div>
-              <p class="help">Hides cheaper spots.</p>
+              <p class="help">Hides anything cheaper.</p>
             </div>
             <div class="field">
               <label for="sort">Sort by</label>
@@ -210,9 +210,9 @@
               </select>
             </div>
             <div class="field">
-              <label for="drive-min">Pickup must save</label>
+              <div class="label-row"><label for="drive-min">Drive to save</label><span data-tip="drive"></span></div>
               <div class="money"><span aria-hidden="true">$</span><input id="drive-min" name="driveMin" type="number" inputmode="decimal" min="0" step="1" value="5" aria-describedby="drive-help"></div>
-              <p class="help" id="drive-help">To be worth the drive.</p>
+              <p class="help" id="drive-help">Or more, over delivery.</p>
             </div>
             <div class="field">
               <label for="mpg">Your car's MPG</label>
@@ -221,7 +221,7 @@
             <div class="field">
               <label for="zip">Your ZIP code</label>
               <input id="zip" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" value="78745" aria-describedby="car-help">
-              <p class="help" id="car-help">For gas cost.</p>
+              <p class="help" id="car-help">To estimate gas.</p>
             </div>
             <div class="field wide">
               <label class="inline-check"><input type="checkbox" id="add-tip" name="addTip"> Add a tip (dine-in and delivery)</label>
@@ -283,11 +283,11 @@
           <select id="dish" name="dish"></select>
         </div>
         <div class="field">
-          <label for="price-on">Price on</label>
+          <label for="price-on">Prices from</label>
           <select id="price-on" name="priceOn"></select>
         </div>
       </form>
-      <p class="summary" id="dish-summary" aria-live="polite"></p>
+      <div class="dish-head"><p class="summary" id="dish-summary" aria-live="polite"></p><span data-tip="compared"></span></div>
       <div class="table-wrap" role="region" aria-label="Dish comparison table" tabindex="0">
         <table class="dish-table" id="dish-table">
           <thead>
@@ -306,10 +306,34 @@
       <div id="usual-list" class="usual-list"></div>
       <p class="help" id="usual-msg" aria-live="polite"></p>
 
+      <h2 class="mine-second">Is a delivery membership worth it?</h2>
+      <p class="mine-lead">DashPass and Uber One charge monthly and drop the delivery fee. See if you order enough to come out ahead.</p>
+      <form class="controls" id="member-form" novalidate>
+        <div class="field">
+          <label for="member-plan">Membership</label>
+          <select id="member-plan" name="memberPlan"></select>
+        </div>
+        <div class="field">
+          <label for="member-price">Monthly price</label>
+          <div class="money"><span aria-hidden="true">$</span><input id="member-price" name="memberPrice" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        </div>
+        <div class="field">
+          <label for="member-orders">Delivery orders a month</label>
+          <input id="member-orders" name="memberOrders" type="number" inputmode="numeric" min="0" max="60" step="1" value="4">
+        </div>
+        <div class="field">
+          <label for="member-food">Food in a typical order</label>
+          <div class="money"><span aria-hidden="true">$</span><input id="member-food" name="memberFood" type="number" inputmode="decimal" min="1" step="1" value="30"></div>
+          <p class="help">At the restaurant's own prices.</p>
+        </div>
+      </form>
+      <div class="summary" id="member-result" aria-live="polite"></div>
+      <p class="help" id="member-source"></p>
+
       </div>
       <div class="mine-col">
       <h2 class="mine-second">My savings</h2>
-      <p class="mine-lead">Tap <strong>Getting it</strong> when you order. Kept on this device only.</p>
+      <p class="mine-lead">Tap <strong>I got this</strong> on a spot when you order, and we'll add up what you saved over the apps. Kept on this device only.</p>
       <div class="summary" id="savings-summary"></div>
       <div class="table-wrap" id="savings-wrap" role="region" aria-label="My savings list" tabindex="0" hidden>
         <table class="dish-table" id="savings-table">
@@ -325,36 +349,12 @@
       </div>
       <p class="help" id="savings-msg" aria-live="polite"></p>
 
-      <h2 class="mine-second">Is a delivery membership worth it?</h2>
-      <p class="mine-lead">DashPass and Uber One drop the delivery fee for a monthly price. See if you order enough to come out ahead.</p>
-      <form class="controls" id="member-form" novalidate>
-        <div class="field">
-          <label for="member-plan">Membership</label>
-          <select id="member-plan" name="memberPlan"></select>
-        </div>
-        <div class="field">
-          <label for="member-price">Price a month</label>
-          <div class="money"><span aria-hidden="true">$</span><input id="member-price" name="memberPrice" type="number" inputmode="decimal" min="0" step="0.01"></div>
-        </div>
-        <div class="field">
-          <label for="member-orders">Delivery orders a month</label>
-          <input id="member-orders" name="memberOrders" type="number" inputmode="numeric" min="0" max="60" step="1" value="4">
-        </div>
-        <div class="field">
-          <label for="member-food">Food in a typical order</label>
-          <div class="money"><span aria-hidden="true">$</span><input id="member-food" name="memberFood" type="number" inputmode="decimal" min="1" step="1" value="30"></div>
-          <p class="help">At the restaurant's own prices.</p>
-        </div>
-      </form>
-      <div class="summary" id="member-result" aria-live="polite"></div>
-      <p class="help" id="member-source"></p>
       </div>
     </section>
 
     <!-- How it works -->
     <section class="wrap view how" id="view-how" role="tabpanel" aria-labelledby="tab-how" hidden>
       <h2>How the numbers work</h2>
-      <p><button type="button" class="btn btn-ghost" id="intro-again">See the intro again</button></p>
       <div class="subtabs" role="tablist" aria-label="Topics">
         <button type="button" class="subtab" role="tab" id="ht-prices" aria-controls="hp-prices" aria-selected="true">Prices</button>
         <button type="button" class="subtab" role="tab" id="ht-portions" aria-controls="hp-portions" aria-selected="false">Portions</button>
@@ -364,8 +364,8 @@
       </div>
       <div class="subpanel" id="hp-prices" role="tabpanel" aria-labelledby="ht-prices" tabindex="0">
         <ul>
-          <li><strong>The price you see is everything.</strong> Food, delivery fee, service fee, small-order fee and tax, all added up. Tip is only in there if you turn it on in step 4. If you don't, we show you what a normal tip would add. Pickup has no fees and no tip.</li>
-          <li><strong>Restaurant prices are real.</strong> We copied them by hand from each restaurant's own site on Nov 22–23, 2026. If a menu lists extra charges, like a card fee or a to-go box fee, we count those too. Prices change, so double-check before you go.</li>
+          <li><strong>The price you see is everything.</strong> Food, delivery fee, service fee, small-order fee and tax, all added up. Tip is only in there if you turn it on in step 4. If you don't, we show you what a normal tip would add. Pickup has no delivery fee and no tip. Tap any <strong>?</strong> next to a total to see the math.</li>
+          <li><strong>Restaurant prices are real.</strong> We copied them by hand from each restaurant's own site or its own online ordering page. Each spot's Info tab says when. If a menu lists extra charges, like a card fee or a to-go box fee, we count those too. Prices change, so double-check before you go.</li>
           <li><strong>App prices are our best guess.</strong> We don't pull prices from DoorDash or Uber Eats. Food usually costs more on the apps, about 20% more on average, so we add 20% to the restaurant's price, then typical fees. Once people send us real checkouts from a restaurant (from the last 90 days), we use those numbers instead and tell you how many we have. Fees still move around with distance, time of day and promos.</li>
         </ul>
       </div>
@@ -394,13 +394,16 @@
       </div>
       <div class="subpanel" id="hp-about" role="tabpanel" aria-labelledby="ht-about" tabindex="0" hidden>
         <ul>
-          <li><strong>Created by Nick Lax.</strong> Real 78745 menu data, checked Nov 22–23, 2026. Not affiliated with any delivery app.</li>
+          <li><strong>Created by Nick Lax.</strong> Real South Austin menus, checked Nov 22 to Dec 29, 2026. Not affiliated with any delivery app.</li>
           <li><a href="calendar.html">Deals this week</a>: every special we know about, day by day.</li>
           <li><a href="check.html">Data checklist</a>: when each menu was last checked.</li>
           <li id="report-wrap" hidden><a id="report-link" target="_blank" rel="noopener">Report a problem<span class="sr-only"> (opens Google Forms in a new tab)</span></a></li>
           <li id="special-wrap" hidden><a id="special-link" target="_blank" rel="noopener">Own a restaurant? Send your special<span class="sr-only"> (opens Google Forms in a new tab)</span></a></li>
         </ul>
-        <button type="button" class="btn btn-ghost" id="share-btn">Share TrueTab</button>
+        <div class="about-actions">
+          <button type="button" class="btn btn-ghost" id="share-btn">Share TrueTab</button>
+          <button type="button" class="btn btn-ghost" id="intro-again">See the intro again</button>
+        </div>
       </div>
     </section>
   </main>
@@ -410,10 +413,10 @@
   </footer>
   <p class="toast" id="app-msg" role="status"></p>
 
-  <script src="data/austin-78745.js?v=2026-12-29a"></script>
-  <script src="data/gas.js?v=2026-12-29a"></script>
-  <script src="data/menu-watch.js?v=2026-12-29a"></script>
-  <script src="src/engine.js?v=2026-12-29a"></script>
-  <script src="src/app.js?v=2026-12-29a"></script>
+  <script src="data/austin-78745.js?v=2026-12-29e"></script>
+  <script src="data/gas.js?v=2026-12-29e"></script>
+  <script src="data/menu-watch.js?v=2026-12-29e"></script>
+  <script src="src/engine.js?v=2026-12-29e"></script>
+  <script src="src/app.js?v=2026-12-29e"></script>
 </body>
 </html>

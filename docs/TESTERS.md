@@ -6,7 +6,7 @@ TrueTab is a website that installs like an app. Friends need one link; no app st
 
 ## Message you can send
 
-> Hey! I'm building TrueTab, an app that shows what your food budget actually gets you in South Austin (78745), with fees and tax counted. Can you try it and tell me what breaks or confuses you?
+> Hey! I'm building TrueTab, an app that shows what your food budget actually gets you in South Austin, with fees and tax counted. Can you try it and tell me what breaks or confuses you?
 > https://scenebiscuit.com/truetab/
 > To put it on your phone, tap **Install** at the top. On iPhone, open the link in Safari first; Install shows the steps.
 
@@ -32,7 +32,7 @@ Once installed it opens full screen with its own icon (a long receipt with a tea
 2. Under **Feed my group**, set their own group (budget, adults, kids), step through, and tap **Show results**. Does the top pick make sense?
 3. Change the day and time to a lunch and a late night. Do closed spots disappear?
 4. Tap a cuisine chip above the results, then **Show map** and **Use my location**.
-5. On a result, open its tabs: **Order**, **Price**, **Ways** (ways to order) and **Deal** (deal check). Try the buttons under the price: **Getting it**, **Save**, **Share** and **Split**.
+5. On a result, open its tabs: **Order**, **Price**, **Options** (ways to order) and **Deal** (deal check). Try the buttons under the price: **I got this**, **Save**, **Share** and **Split**.
 6. Open **My orders**. Do saved and logged orders show up?
 7. Try **Compare a dish** and read **How it works**.
 8. Switch to the dark theme (moon button, top right).

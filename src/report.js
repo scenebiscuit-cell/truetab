@@ -10,7 +10,7 @@
   else root.TrueTabReport = api;
 })(typeof self !== "undefined" ? self : this, function (T) {
   const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  // A typical weekday. Wednesday: every 78745 spot on file is open at both times.
+  // A typical weekday. Wednesday: every spot on file is open at both times.
   const WEEKDAY = 3;
   const TIMES = { lunch: "12:00", dinner: "18:00" };
   const SCENARIOS = {

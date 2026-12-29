@@ -58,14 +58,14 @@ test("calm market: a menu is due every 60 days", () => {
   const before = W.weeklyChecklist(checkedOn("2026-10-02"), "2026-11-30", { market: calm });
   assert.equal(before.batch.length, 0, "59 days");
   const at = W.weeklyChecklist(checkedOn("2026-10-01"), "2026-11-30", { market: calm });
-  assert.equal(at.batch.length, real.restaurants.length, "60 days");
+  assert.equal(at.due.length, real.restaurants.length, "60 days");
   assert.ok(at.batch.every((x) => x.triggers.length === 0));
 });
 
 test("no market data: a menu is due every 30 days, and the issue says why", () => {
   const out = W.weeklyChecklist(checkedOn("2026-10-31"), "2026-11-30", { market: null });
   assert.equal(out.baseline, W.FALLBACK_DAYS);
-  assert.equal(out.batch.length, real.restaurants.length);
+  assert.equal(out.due.length, real.restaurants.length);
   assert.match(out.body, /Market data couldn't be loaded this week/);
   assert.equal(W.weeklyChecklist(checkedOn("2026-11-01"), "2026-11-30", { market: null }).batch.length, 0);
 });
@@ -73,7 +73,7 @@ test("no market data: a menu is due every 30 days, and the issue says why", () =
 test("restaurant prices in the South up 2% pulls every menu forward, once a week has passed", () => {
   const m = market({ restaurants: 102 });
   const out = W.weeklyChecklist(checkedOn("2026-09-10"), "2026-09-20", { market: m });
-  assert.equal(out.batch.length, real.restaurants.length);
+  assert.equal(out.due.length, real.restaurants.length);
   assert.match(out.body, /\*\*Why now:\*\* restaurant prices in the South up 2% \(Sep 2026 to Oct 2026\)/);
   const tooSoon = W.weeklyChecklist(checkedOn("2026-09-15"), "2026-09-20", { market: m });
   assert.equal(tooSoon.batch.length, 0, "checked 5 days ago");

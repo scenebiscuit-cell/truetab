@@ -87,7 +87,7 @@
     }
     const type = dishTypes && dishTypes[item.dishType];
     const d = type ? type.defaultServes : 0;
-    if (!d) return { serves: 0, source: "none", label: "Add-on (not counted as a meal)" };
+    if (!d) return { serves: 0, source: "none", label: "A side, not counted as a meal" };
     return { serves: d, source: "estimate", label: `Estimated ${fmtServes(d)} portion${d >= 2 ? "s" : ""} (typical for this dish)` };
   }
 

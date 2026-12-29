@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-29a">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-29e">
   <script>
     (function () {
       var saved = null;
@@ -41,6 +41,13 @@
         <tbody></tbody>
       </table>
     </div>
+
+    <h2 class="check-h2" id="toast">Weekly check: Toast menus</h2>
+    <p class="summary">These restaurants only post prices on Toast, and scripts may not read Toast. So once a week, open each menu, compare, and change any price that's different here. Then copy the result and paste it to Claude, or run <code>Get-Clipboard | node scripts/apply-prices.js</code> in PowerShell.</p>
+    <div id="toast-forms"></div>
+    <p><button type="button" class="btn btn-primary" id="toast-copy">Copy the result</button> <span class="summary" id="toast-status" role="status"></span></p>
+    <label class="label" for="toast-out">Result to paste</label>
+    <textarea class="input toast-out" id="toast-out" rows="6" readonly></textarea>
 
     <h2 class="check-h2" id="changes-heading">Price changes in the last 30 days</h2>
     <p class="summary" id="changes-summary"></p>
@@ -77,13 +84,16 @@
 
   <footer class="foot"><div class="wrap"><p>Created by Nick Lax · <a href="report.html">Restaurant report builder</a> · <a href="post.html">Weekly post draft</a> · <a href="index.html">Back to TrueTab</a></p></div></footer>
 
-  <script src="data/austin-78745.js?v=2026-12-29a"></script>
-  <script src="data/menu-watch.js?v=2026-12-29a"></script>
-  <script src="src/engine.js?v=2026-12-29a"></script>
+  <script src="data/austin-78745.js?v=2026-12-29e"></script>
+  <script src="data/menu-watch.js?v=2026-12-29e"></script>
+  <script src="src/engine.js?v=2026-12-29e"></script>
   <script>
   {
     const data = window.MENU_DATA;
     const DUE_DAYS = 60; // same baseline as scripts/weekly-check.js
+    const TOAST_DAYS = 7; // prices only on Toast: a person looks every week
+    const toastOnly = (r) => !!(r.sources && r.sources.toast && !r.sources.website);
+    const isDue = (x) => x.age >= (toastOnly(x.r) ? TOAST_DAYS : DUE_DAYS);
     const today = new Date();
     const SOURCE_NAMES = { website: "Website", toast: "Toast", instagram: "Instagram", facebook: "Facebook", do512: "Do512" };
     const daysSince = (iso) => Math.floor((today - new Date(iso + "T12:00:00")) / 86400000);
@@ -110,9 +120,9 @@
     const rows = data.restaurants
       .map((r) => ({ r, age: r.lastChecked ? daysSince(r.lastChecked) : Infinity }))
       .sort((a, b) => b.age - a.age);
-    const due = rows.filter((x) => x.age >= DUE_DAYS).length;
+    const due = rows.filter(isDue).length;
     document.getElementById("check-summary").textContent =
-      `${due} of ${rows.length} restaurants are due (not checked in ${DUE_DAYS}+ days). The Monday GitHub issue can bring a menu forward sooner when ingredient or restaurant prices jump.` + (data.meta.isSample ? " Sample data: links are empty." : " Add Instagram and Facebook links as you find them.");
+      `${due} of ${rows.length} restaurants are due (${DUE_DAYS} days after the last check, or ${TOAST_DAYS} for Toast-only menus). The Monday GitHub issue can bring a menu forward sooner when ingredient or restaurant prices jump.` + (data.meta.isSample ? " Sample data: links are empty." : " Add Instagram and Facebook links as you find them.");
 
     const body = document.querySelector("#check-table tbody");
     for (const { r, age } of rows) {
@@ -128,13 +138,43 @@
         el("td", {},
           r.lastChecked || "Never",
           el("span", { class: "sub" }, age === Infinity ? "" : `${age} day${age === 1 ? "" : "s"} ago`),
-          age >= DUE_DAYS ? el("span", { class: "tag tag-just-over" }, "Due") : el("span", { class: "tag tag-fits" }, "Current"),
+          isDue({ r, age }) ? el("span", { class: "tag tag-just-over" }, "Due") : el("span", { class: "tag tag-fits" }, "Current"),
           watchNote(r)),
         el("td", {}, links.flatMap((l, i) => (i ? [" · ", l] : [l]))),
         el("td", {}, deals.length
           ? deals.map((d) => el("span", { class: "sub", style: "display:block" }, `${d.title} (verified ${d.verified})`))
           : el("span", { class: "sub" }, "None"))
       ));
+    }
+
+    // Toast check: a form filled in by a person. The result is read by scripts/apply-prices.js.
+    {
+      const box = document.getElementById("toast-forms");
+      const forms = rows.filter((x) => toastOnly(x.r)).map(({ r }) => {
+        const done = el("input", { type: "checkbox", id: `done-${r.id}` });
+        const prices = r.items.map((i) => ({ i, input: el("input", { class: "input", type: "number", min: "0.01", step: "0.01", value: i.prices.direct.toFixed(2), id: `price-${i.id}` }) }));
+        prices.forEach((p) => p.input.addEventListener("input", () => { done.checked = true; }));
+        box.append(el("details", { class: "toast-check" },
+          el("summary", {}, r.name, el("span", { class: "sub" }, `Last checked ${r.lastChecked}`)),
+          el("p", {}, el("a", { href: r.sources.toast, target: "_blank", rel: "noopener" }, "Open the menu on Toast", el("span", { class: "sr-only" }, " (opens in a new tab)"))),
+          el("div", { class: "toast-prices" }, prices.flatMap((p) => [el("label", { for: p.input.id }, p.i.name), p.input])),
+          el("p", {}, el("label", { class: "check-row", for: done.id }, done, " I checked every price here today"))));
+        return { r, done, prices };
+      });
+      document.getElementById("toast-copy").addEventListener("click", () => {
+        const status = document.getElementById("toast-status");
+        const picked = forms.filter((f) => f.done.checked);
+        const bad = picked.flatMap((f) => f.prices).find((p) => !(Number(p.input.value) > 0) || !p.input.checkValidity());
+        const out = document.getElementById("toast-out");
+        out.value = "";
+        if (!picked.length) { status.textContent = "Tick at least one restaurant you checked."; return; }
+        if (bad) { bad.input.closest("details").open = true; bad.input.focus(); status.textContent = `${bad.i.name} needs a price.`; return; }
+        const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+        out.value = [`TrueTab price check ${day}`, ...picked.flatMap((f) => [f.r.id,
+          ...f.prices.filter((p) => Number(p.input.value) !== p.i.prices.direct).map((p) => `${p.i.id} = ${Number(p.input.value).toFixed(2)}`)])].join("\n");
+        const said = (ok) => { status.textContent = ok ? "Copied." : "Copy the text below."; };
+        if (navigator.clipboard) navigator.clipboard.writeText(out.value).then(() => said(true), () => said(false)); else said(false);
+      });
     }
 
     // Recent posts (M8 step 1): Facebook's official Page Plugin for each restaurant with a Facebook link.

@@ -9,6 +9,7 @@
  * - Sooner, once a week has passed since its last check, if since that check restaurant prices in the
  *   South rose RESTAURANT_TRIGGER or more, or an ingredient its menu depends on rose INGREDIENT_TRIGGER or more.
  * - No market data this week: every FALLBACK_DAYS, to be safe.
+ * Menus that are only on Toast can't be watched by script, so a person looks at them every MIN_DAYS.
  * Deals are still re-verified weekly. At most BATCH restaurants a week; triggered ones first, then oldest.
  *
  * Run every Monday by .github/workflows/weekly-check.yml, which opens a GitHub issue with the result.
@@ -50,6 +51,9 @@ function restaurantDrivers(r, dishTypes) {
 function daysBetween(a, b) {
   return Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 86400000);
 }
+
+// Prices only on a Toast ordering page: no script may read it (rule 5), so it's checked by hand every week.
+const toastOnly = (r) => !!(r.sources && r.sources.toast && !r.sources.website);
 
 function longDate(iso) {
   return new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -114,6 +118,7 @@ function weeklyChecklist(data, today, opts) {
     b.age - a.age || a.r.name.localeCompare(b.r.name));
   const batch = due.slice(0, o.batch);
   const later = due.length - batch.length;
+  const byHand = rows.filter((x) => toastOnly(x.r) && x.age >= MIN_DAYS && !batch.includes(x)).sort((a, b) => b.age - a.age);
   const names = Object.fromEntries(data.restaurants.map((r) => [r.id, r.name]));
 
   const deals = [];
@@ -127,7 +132,7 @@ function weeklyChecklist(data, today, opts) {
   }
   const unverified = data.restaurants.filter((r) => r.verifiedBy !== "nick").map((r) => r.name);
 
-  const title = `Weekly price check: week of ${longDate(today)} (${batch.length} restaurant${batch.length === 1 ? "" : "s"}${later ? `, ${later} more waiting` : ""})`;
+  const title = `Weekly price check: week of ${longDate(today)} (${batch.length} restaurant${batch.length === 1 ? "" : "s"}${later ? `, ${later} more waiting` : ""}${byHand.length ? `, ${byHand.length} Toast menu${byHand.length === 1 ? "" : "s"}` : ""})`;
   const lines = [];
   lines.push(hasMarket
     ? `Check these by hand on each restaurant's own menu. A menu is due every ${BASELINE_DAYS} days, or sooner when ingredient or restaurant prices jump; those come first. Up to ${o.batch} a week.`
@@ -147,6 +152,14 @@ function weeklyChecklist(data, today, opts) {
   if (later) {
     lines.push("");
     lines.push(`${later} more ${later === 1 ? "is" : "are"} due and will come up in the next weeks.`);
+  }
+  if (byHand.length) {
+    lines.push("");
+    lines.push("## Toast menus: a quick look every week");
+    lines.push("");
+    lines.push(`These prices are only on Toast, which scripts may not read. Open ${o.siteUrl ? `[the Toast check](${o.siteUrl.replace(/\/?$/, "/")}check.html#toast)` : "check.html"}, compare, change what's different, then press Copy.`);
+    lines.push("");
+    for (const { r, age } of byHand) lines.push(`- [ ] **${r.name}**, ${age === Infinity ? "never checked" : `last checked ${longDate(r.lastChecked)} (${age} days ago)`}. [Ordering page](${r.sources.toast})`);
   }
   if (deals.length) {
     lines.push("");
@@ -195,11 +208,11 @@ function weeklyChecklist(data, today, opts) {
   lines.push("");
   lines.push("Never copy from DoorDash, Uber Eats, Grubhub or Yelp, and don't run scripts against any of these pages.");
   if (o.siteUrl) lines.push(`Data checklist: ${o.siteUrl.replace(/\/?$/, "/")}check.html`);
-  return { title, body: lines.join("\n") + "\n", due, batch, later, deals, unverified, baseline, hasMarket };
+  return { title, body: lines.join("\n") + "\n", due, batch, later, byHand, deals, unverified, baseline, hasMarket };
 }
 
 module.exports = {
-  weeklyChecklist, costDrivers, restaurantDrivers, changeSince, marketTriggers,
+  weeklyChecklist, costDrivers, restaurantDrivers, changeSince, marketTriggers, toastOnly,
   BASELINE_DAYS, FALLBACK_DAYS, MIN_DAYS, RESTAURANT_TRIGGER, INGREDIENT_TRIGGER, BATCH
 };
 

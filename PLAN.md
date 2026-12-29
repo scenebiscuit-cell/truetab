@@ -77,6 +77,10 @@ Help people in Austin find the best meal for their money at any budget, from a $
 
 ## Decisions
 
+- 2026-12-29: Area widened from 78745 to South Austin (78745, 78748, 78749, 78704), because few 78745 spots post prices on their own site. Seven added, all from their own websites: Milano Pizza, LeRoy and Lewis, China Dynasty, Phil's Icehouse, Curra's Grill, Polvos, Dong Nai. Nick hasn't checked them in person yet.
+- 2026-12-29: Toast-only menus get a quick hand check every week (form on `check.html`, applied by `scripts/apply-prices.js`). Still no scraping of Toast (2026-11-29); the automatic route is M6c, with permission.
+- 2026-12-29: Math audit against a separate recalculation of 6,464 orders. Fixed: a per-item to-go fee was ignored when picking the cheapest order, half cents rounded down, and drinks inside kids' meals weren't counted. Known and left: one Uber Eats case where buying extra food would dodge the small-order fee and save under $1. Tax is figured on food only; Texas may also tax delivery fees, so app totals can be slightly low.
+- 2026-12-29: Menu photos: Nick asked about pulling them from restaurants' menus. The 2026-11-28 rule stands (own photos, visitors' photos, or the restaurant's written OK); message to send is in docs/PHOTO-FORM.md.
 - 2026-12-27: Returning visitors get their usual group and the best open spot in the hero instead of the first-visit headline (Nick: the headline is "not great for a returning visitor"). Uses `truetab-usual`, already saved on their device; nothing is sent.
 - 2026-12-27: One-screen layout (Nick: "needs to fit all the information on screen without scrolling down", a friendlier flow, better spacing). Search, then a list of every spot, then one spot at a time; side by side on wide screens. Details in DESIGN.md, "One screen"; styles in `src/home.css`. A phone page with six results went from about 6,500px tall to one screen.
 - 2026-12-18: Features first, then more restaurants (Nick). Intro shows on a first visit only, with Tonight on it, so nobody has to click through it twice. Membership check leaves out any service fee cut because the apps don't publish one.

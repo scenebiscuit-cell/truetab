@@ -7,9 +7,9 @@ const real = require("../data/austin-78745.js");
 const r = (id) => real.restaurants.find((x) => x.id === id);
 const ch = (id) => real.channels.find((c) => c.id === id);
 
-test("every restaurant is in 78745 and has a source link and a checked date", () => {
+test("every restaurant is in South Austin and has a source link and a checked date", () => {
   for (const x of real.restaurants) {
-    assert.match(x.address, /78745$/, x.id);
+    assert.match(x.address, /Austin, TX (78745|78748|78749|78704)$/, x.id);
     const links = Object.values(x.sources).filter(Boolean);
     assert.ok(links.length >= 1, `${x.id} has no source link`);
     assert.match(x.lastChecked, /^\d{4}-\d{2}-\d{2}$/);
@@ -78,7 +78,8 @@ test("closed restaurants are hidden and counted", () => {
   const out = M.search(real, { adults: 1, kids: 0, when: monday });
   assert.ok(!out.results.some((x) => x.restaurant.id === "moreno-burger")); // closed Mondays
   assert.ok(!out.results.some((x) => x.restaurant.id === "somos")); // closed Mon/Tue
-  assert.equal(out.closedNow, 2);
+  assert.ok(!out.results.some((x) => x.restaurant.id === "milano-pizza")); // opens at 4 on Mondays
+  assert.equal(out.closedNow, 3);
 });
 
 test("Evangeline lunch special lowers jambalaya to $10.99 weekdays 11-3, not Sundays", () => {
@@ -182,7 +183,7 @@ test("before 11 am, Match the time allows breakfast; Breakfast uses only breakfa
   const b = elChilito({ meal: "breakfast", when: wed(14) });
   assert.ok(b.best.order.lines.every((l) => r("el-chilito").items.find((i) => i.id === (l.baseItemId || l.itemId)).meal === "breakfast"));
   const out = M.search(real, { adults: 1, kids: 0, meal: "breakfast", when: wed(12) });
-  assert.deepEqual(out.results.map((x) => x.restaurant.id), ["el-chilito"], "only spots with breakfast dishes");
+  assert.deepEqual(out.results.map((x) => x.restaurant.id).sort(), ["curras-grill", "el-chilito", "polvos-south"], "only spots with breakfast dishes");
 });
 
 test("a restaurant's stated breakfast end time is respected", () => {

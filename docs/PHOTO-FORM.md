@@ -52,3 +52,11 @@ Then:
 3. Add it to the data (see `photo` in docs/DATA.md) with `by` set to the name they typed, or `"a TrueTab visitor"` if blank. Never use their Google account name or email.
 
 Photos you don't use: delete them from Drive.
+
+## Asking a restaurant for its menu photos
+
+A restaurant's photos belong to it (or its photographer), so they need a written yes first. A message to send:
+
+> Hi! I run TrueTab, a free site that shows South Austin families what a meal costs at local restaurants: https://scenebiscuit.com/truetab/. [Restaurant] is on it. Could I show the food photos from your online menu next to your dishes, credited to you with a link to your menu? A quick "yes, that's fine" by reply is all I need, and I'll take them down any time you ask. Thanks! Nick
+
+Keep the reply. Then add each photo as `photo` with `by` set to the restaurant's name (docs/DATA.md).

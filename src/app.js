@@ -218,7 +218,7 @@
     const monthName = new Date().toLocaleDateString("en-US", { month: "long" });
     $("savings-summary").replaceChildren(s.count
       ? el("span", {}, "This month (" + monthName + "): ", el("strong", {}, `est. ${money(s.total)} saved`), ` across ${s.count} order${s.count === 1 ? "" : "s"}, compared with the cheapest delivery app each spot is on.`)
-      : emptyBox(`Nothing logged for ${monthName} yet. Find a spot, then tap Getting it on it.`));
+      : emptyBox(`Nothing logged for ${monthName} yet. Find a spot, then tap I got this.`));
     const body = $("savings-table").querySelector("tbody");
     body.replaceChildren(...s.entries.map((e) => el("tr", {},
       el("td", {}, shortDate(e.date)),
@@ -318,7 +318,7 @@
     const list = readUsualOrders();
     const box = $("usual-list");
     if (!list.length) {
-      box.replaceChildren(emptyBox("No saved orders yet. Find a spot, then tap Save on it."));
+      box.replaceChildren(emptyBox("No saved orders yet. Find a spot, then tap Save."));
       return;
     }
     box.replaceChildren(...list.map((saved) => {
@@ -570,19 +570,23 @@
     };
   }
 
+  // "2 adults and 1 kid"
+  function groupWords(q) {
+    return [q.adults && `${q.adults} adult${q.adults === 1 ? "" : "s"}`, q.kids && `${q.kids} kid${q.kids === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
+  }
   // One line that always shows the settings tucked away in the other search tabs.
   function settingsLine(q) {
     const label = (id) => $(id).selectedOptions[0].textContent.replace(/\s*\(.*\)$/, "");
     const parts = [
       q.budget > 0 ? `up to ${money(q.budget)}` : "no budget limit",
-      [q.adults && `${q.adults} adult${q.adults === 1 ? "" : "s"}`, q.kids && `${q.kids} kid${q.kids === 1 ? "" : "s"}`].filter(Boolean).join(", ") || "nobody yet",
+      groupWords(q) || "nobody yet",
       label("mode"), $("when-day").value === "now" ? "right now" : `${DAYS[q.when.day]} at ${clock(q.when.minutes)}`];
     if (q.meal !== "auto") parts.push(label("meal").toLowerCase());
     if (q.budgetMin > 0) parts.push(`at least ${money(q.budgetMin)}`);
     if (q.diet.length) parts.push(q.diet.map((d) => data.dietTags[d].toLowerCase()).join(" and ") + " only");
     if (q.drinks || q.side) parts.push("with " + [q.drinks && "a drink each", q.side && "a side to share"].filter(Boolean).join(" and "));
     if (q.dealsOnly) parts.push("deals only");
-    parts.push(q.tipPct ? `${label("tip")} tip added` : "before tip");
+    parts.push(q.tipPct ? `${label("tip")} tip added` : "tip not included");
     $("settings-line").replaceChildren(el("span", { class: "sr-only" }, "Search settings: "), parts.join(" · "));
   }
   function clock(minutes) {
@@ -599,7 +603,7 @@
     }, label);
     const all = chip(`All (${results.length})`, pickedCuisines.size === 0, null);
     all.addEventListener("click", () => { pickedCuisines.clear(); renderFeed(); });
-    const chips = allCuisines.map((c) => {
+    const chips = [...allCuisines].sort((a, b) => !count(a) - !count(b)).map((c) => { // empty ones last
       const n = count(c);
       const b = chip(`${c} (${n})`, pickedCuisines.has(c), null, n === 0 && !pickedCuisines.has(c));
       b.addEventListener("click", () => {
@@ -647,15 +651,15 @@
     const fits = out.results.filter((r) => r.status === "fits").length;
     const summary = $("feed-summary");
     const range = q.budgetMin > 0 && q.budget > 0 ? `${money(q.budgetMin)}–${money(q.budget)}`
-      : q.budget > 0 ? `${money(q.budget)}` : null;
+      : q.budget > 0 ? `the ${money(q.budget).replace(/\.00$/, "")} budget` : null;
     const spots = (n) => `${n} spot${n === 1 ? "" : "s"}`;
     summary.replaceChildren(
       ...(range && out.results.length
-        ? [el("strong", {}, `${fits} of ${spots(out.results.length)}`), ` fit${out.results.length === 1 ? "s" : ""} ${range} all-in`]
+        ? [el("strong", {}, `${fits} of ${spots(out.results.length)}`), ` fit${out.results.length === 1 ? "s" : ""} ${range}`]
         : [el("strong", {}, spots(out.results.length))]),
-      ` for ${fmt(out.portions)} adult portion${out.portions === 1 ? "" : "s"}.`,
+      ` for ${groupWords(q)}.`,
       out.hiddenBelow ? ` ${out.hiddenBelow} under your minimum.` : "",
-      out.closedNow ? ` ${out.closedNow} closed then.` : "",
+      out.closedNow ? ` ${out.closedNow} more ${out.closedNow === 1 ? "is" : "are"} closed ${$("when-day").value === "now" ? "right now" : "at that time"}.` : "",
       out.people >= M.CATERING_FROM ? " For a group this big, call ahead so the kitchen is ready." : "",
       (() => {
         const n = out.results.filter((x) => x.best.bogo).length;
@@ -676,10 +680,8 @@
     if (tonight) {
       shown = M.tonightOrder(out.results, TONIGHT_TOP);
       const n = out.results.length;
-      summary.prepend(el("strong", {}, `Tonight: ${shown.length === n ? (n === 1 ? "the 1 open spot" : `all ${n} open spots`) : `top ${shown.length} of ${n} open spots`}, deals first. `));
-      if (!tonight.usual) {
-        summary.append(" Set for 1 adult, no limit. Search once with your group and Tonight remembers it on this device.");
-      }
+      summary.replaceChildren(el("strong", {}, `${shown.length === n ? spots(n) : `Top ${shown.length} of ${spots(n)}`} open now`), ` for ${groupWords(q)}, deals first.`);
+      if (!tonight.usual) summary.append(" Search with your group once and we'll remember it here.");
       if (shown.length < out.results.length) {
         $("see-all").textContent = `See all ${out.results.length} results`;
         $("see-all-wrap").hidden = false;
@@ -695,6 +697,73 @@
     // Keep the open spot open when a filter or setting changes; otherwise open the first one.
     if (!selectSpot(selectedId, false)) selectSpot(shown[0].restaurant.id, false);
     drawMap(shown);
+  }
+
+  /* ---------- "?" tips: one shared popover, filled in when a "?" is tapped (works by tap, click and keyboard) ---------- */
+  const tipBox = el("div", { id: "tip", class: "tip-box", popover: "auto", tabindex: "-1", autofocus: true, role: "note" });
+  $("main").append(tipBox);
+  let tipFrom = null;
+  tipBox.addEventListener("toggle", (e) => {
+    if (e.newState !== "open" || !tipFrom) { tipBox.classList.remove("placed"); return; }
+    const b = tipFrom.getBoundingClientRect(), t = tipBox.getBoundingClientRect(), gap = 8, edge = 12;
+    tipBox.style.left = `${Math.max(edge, Math.min(b.left + b.width / 2 - t.width / 2, innerWidth - t.width - edge))}px`;
+    const below = b.bottom + gap;
+    tipBox.style.top = `${Math.max(edge, below + t.height + edge <= innerHeight ? below : b.top - gap - t.height)}px`;
+    tipBox.classList.add("placed");
+  });
+  // about: what the tip explains (for screen readers). fill: () => the tip's contents.
+  function tip(about, fill) {
+    const b = el("button", { type: "button", class: "tip-btn", "aria-label": about }, el("span", { "aria-hidden": "true" }, "?"));
+    b.popoverTargetElement = tipBox;
+    b.addEventListener("click", () => {
+      if (tipBox.matches(":popover-open")) return; // this tap closes it
+      tipFrom = b;
+      tipBox.replaceChildren(el("strong", { class: "tip-title" }, about), ...[].concat(fill()));
+    });
+    return b;
+  }
+  const tipText = (...lines) => () => lines.map((t) => el("p", {}, t));
+  const pctOf = (n) => `${Math.round(n * 10000) / 100}%`;
+  const TIPS = {
+    kids: ["How we count kids", tipText(`A kid eats about ${data.appetite.kid} of what an adult does, so 2 kids need a bit more than 1 adult portion. If kids' meals are cheaper, each kid gets one.`)],
+    drive: ["When pickup is worth the drive", tipText("Results show what picking up saves over delivery, but only when it's at least this much.", "If you share your location, we take gas off first, using your car's MPG.")],
+    compared: ["How we compare", tipText("We take the price per portion at each spot and find the middle one. Cheaper is more than 5% under it, Pricier is more than 5% over it.")]
+  };
+  document.querySelectorAll("[data-tip]").forEach((slot) => slot.replaceWith(tip(...TIPS[slot.dataset.tip])));
+
+  // The money rows behind a total. Shared by the Price tab and the "how it's figured" tips.
+  function priceRows(p) {
+    return [
+      ["Food", p.subtotal],
+      p.deliveryFee ? ["Delivery fee", p.deliveryFee] : null,
+      p.serviceFee ? ["Service fee", p.serviceFee] : null,
+      p.smallOrderFee ? ["Small-order fee", p.smallOrderFee] : null,
+      p.otherFee ? ["Other app fees", p.otherFee] : null,
+      p.cardSurcharge ? ["Restaurant's card fee", p.cardSurcharge] : null,
+      p.toGoFee ? ["Restaurant's to-go box fee", p.toGoFee] : null,
+      ["Tax", p.tax],
+      p.tip ? ["Tip", p.tip] : null
+    ].filter(Boolean);
+  }
+  function priceTable(p) {
+    return el("table", { class: "breakdown" },
+      el("tbody", {},
+        priceRows(p).map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, money(v)))),
+        el("tr", { class: "total" }, el("td", {}, "Estimated total"), el("td", {}, money(p.total)))));
+  }
+  // How one way to order is figured, with this order's own numbers.
+  function howFigured(o) {
+    const p = o.price, base = data.channels.find((c) => c.id === o.channelId);
+    const text = [];
+    if (o.estimated && o.basis) text.push(basisNote(o));
+    else if (o.estimated) {
+      text.push(`We don't have menu prices from ${o.channelLabel}, so this is a guess: the restaurant's price plus ${pctOf(o.markupPct)}, because food usually costs more in the apps.`);
+      text.push(`Then typical fees: ${money(base.deliveryFee)} delivery, and a ${pctOf(base.serviceFeePct)} service fee (at least ${money(base.serviceFeeMin)}). Food under ${money(base.smallOrderThreshold)} adds a ${money(base.smallOrderFee)} small-order fee.`);
+      text.push("Real fees change with distance and time. Apps may also tax their fees, which we leave out, so checkout can run a little higher.");
+    } else if (o.kind === "delivery") text.push("The restaurant delivers this itself: its own menu price, its delivery fee and tax.");
+    else text.push(`The restaurant's own menu price plus ${pctOf(data.taxRate)} sales tax.` + (o.kind === "pickup" ? " No delivery fee and no tip." : " Table service usually means a tip too.")
+      + (p.cardSurcharge || p.toGoFee ? " This spot adds its own fee, shown here." : ""));
+    return [...text.map((t) => el("p", {}, t)), priceTable(p)];
   }
 
   // What an app estimate is based on: real checkouts, or the typical markup.
@@ -738,45 +807,32 @@
     );
     const sendCheckout = M.photoFormLink(data.checkoutForm, r.restaurant.name, []);
     const p = b.price;
-    const rows = [
-      ["Food", p.subtotal],
-      p.deliveryFee ? ["Delivery fee", p.deliveryFee] : null,
-      p.serviceFee ? ["Service fee", p.serviceFee] : null,
-      p.smallOrderFee ? ["Small-order fee", p.smallOrderFee] : null,
-      p.otherFee ? ["Other app fees", p.otherFee] : null,
-      p.cardSurcharge ? ["Card surcharge (restaurant's)", p.cardSurcharge] : null,
-      p.toGoFee ? ["To-go container fee (restaurant's)", p.toGoFee] : null,
-      ["Tax", p.tax],
-      p.tip ? ["Tip", p.tip] : null
-    ].filter(Boolean);
     const breakdown = [
-      el("table", { class: "breakdown" },
-        el("tbody", {},
-          rows.map(([k, v]) => el("tr", {}, el("td", {}, k), el("td", {}, money(v)))),
-          el("tr", { class: "total" }, el("td", {}, "Estimated total"), el("td", {}, money(p.total)))
-        )
-      ),
+      priceTable(p),
       p.tipIfAdded
-        ? el("p", { class: "help" }, `No tip in this yet. A normal ${Math.round(p.tipSuggestedPct * 100)}% tip adds about ${money(p.tipIfAdded)}. Want it counted? Turn on "Add a tip" in step 4.`)
+        ? el("p", { class: "help" }, `Tip not included. ${Math.round(p.tipSuggestedPct * 100)}% would add about ${money(p.tipIfAdded)}. To count it, turn on "Add a tip" in step 4.`)
         : null,
       lunchDinnerLine(r, out),
       leftoverLine(r, out, p),
       cateringLine(r, q, p),
       b.estimated ? el("p", { class: "help" }, basisNote(b)) : null,
       reportUrl
-        ? el("p", { class: "help" }, "Wrong price or info? ", el("a", { href: reportUrl, target: "_blank", rel: "noopener" }, "Report it", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), ` and say it's about ${r.restaurant.name}.`)
+        ? el("p", { class: "help" }, "See a wrong price? ", el("a", { href: reportUrl, target: "_blank", rel: "noopener" }, "Report it", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), ` and mention ${r.restaurant.name.replace(/\.$/, "")}.`)
         : null,
       b.estimated && sendCheckout
         ? el("p", { class: "help" }, `Ordered from here on ${b.channelLabel}? `, el("a", { href: sendCheckout, target: "_blank", rel: "noopener" }, "Send your checkout", el("span", { class: "sr-only" }, " (opens Google Forms in a new tab)")), " so we can make this guess better.")
         : null
     ];
     const channels = el("table", { class: "channels" },
-      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Option"), el("th", { scope: "col" }, "Est. all-in"))),
+      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Way to order"), el("th", { scope: "col" }, "Est. total"))),
       el("tbody", {},
         r.options.map((o, i) =>
           el("tr", { class: i === 0 ? "cheapest" : null },
-            el("td", {}, o.channelLabel + (o.estimated ? (o.basis ? ` (est. from ${o.basis.count} real checkout${o.basis.count === 1 ? "" : "s"})` : " (estimated)") : "")
-              + (o.check ? ` (deal: ${VERDICT[o.check.verdict][0].toLowerCase()})` : "") + (i === 0 ? " (cheapest)" : "")),
+            el("td", {}, el("span", { class: "way" }, o.channelLabel, tip(`How the ${o.channelLabel} total is figured`, () => howFigured(o))),
+              el("span", { class: "way-notes" }, [
+                i === 0 ? "Cheapest" : o.price.total - r.options[0].price.total < 0.005 ? "Same price" : `${money(M.cents(o.price.total - r.options[0].price.total))} more`,
+                o.basis ? `from ${o.basis.count} real checkout${o.basis.count === 1 ? "" : "s"}` : o.estimated ? "our guess at app prices" : null,
+                o.check ? "deal included" : null].filter(Boolean).join(" · "))),
             el("td", {}, money(o.price.total)))
         )
       )
@@ -792,7 +848,7 @@
       ["order", "Order", [lines,
         staleNote(r.restaurant)]],
       ["price", "Price", breakdown],
-      r.options.length > 1 ? ["ways", "Ways", [channels]] : null,
+      r.options.length > 1 ? ["ways", "Options", [channels]] : null,
       b.check ? ["deal", "Deal", [dealBlock(b)]] : null,
       ["info", "Info", [
         r.restaurant.address ? el("p", { class: "meta" }, r.restaurant.address) : null,
@@ -834,14 +890,14 @@
         tags),
       el("div", { class: "price-row" },
         el("div", {},
-          el("span", { class: "price-label" }, "Estimated total"),
+          el("span", { class: "price-label" }, "Estimated total", tip("How this total is figured", () => howFigured(b))),
           el("span", { class: "price" }, money(p.total)),
           out.people > 1 ? el("span", { class: "price-note" }, `est. ${money(b.perPerson)} per person`) : null),
         el("div", { class: "price-why" },
           el("p", { class: "via" }, "Cheapest way: ", el("strong", {}, b.channelLabel),
             b.freeKids
-              ? `. Buys ${fmt(b.order.portions)} adult portion${b.order.portions === 1 ? "" : "s"}; ${b.freeKids} kids' meal${b.freeKids === 1 ? " is" : "s are"} free.`
-              : `. Feeds ${portionWord(b.order.portions)}` + (extra > 0.05 ? ` (${fmt(extra)} extra).` : ".")),
+              ? `. ${b.freeKids} kid${b.freeKids === 1 ? " eats" : "s eat"} free.`
+              : `. Enough for ${groupWords(q)}` + (extra >= 0.5 ? `, with about ${portionWord(extra)} left over.` : ".")),
           missingLine(b.order.missing),
           driveLine(r),
           gasLine(r))),
@@ -876,7 +932,7 @@
   function gettingThis(r, q, n) {
     const s = M.savingVsApp(r);
     const note = el("p", { class: "help act-note", "aria-live": "polite" });
-    const btn = actionBtn("check", "Getting it");
+    const btn = actionBtn("check", "I got this");
     btn.addEventListener("click", () => {
       if (!logOrder(r)) { note.textContent = "Couldn't save on this device (private browsing?)."; return; }
       btn.disabled = true;
@@ -1108,7 +1164,7 @@
   function driveLine(r) {
     const c = M.pickupCallout(r, readDriveMin(), userLoc, readCar());
     if (!c) return null;
-    const where = c.miles === null ? "" : ` · ${c.miles} mi away, about ${c.minutes} min drive (rough)`;
+    const where = c.miles === null ? "" : ` · ${c.miles} mi away, roughly a ${c.minutes} min drive`;
     const gas = c.afterGas === null ? "" : ` (est. ${money(c.afterGas)} after gas)`;
     return el("p", { class: "drive" }, `Pickup saves est. ${money(c.saving)} vs ${c.vs} delivery${gas}${where}.`);
   }
@@ -1190,7 +1246,7 @@
     const tW = ctx.measureText("T").width;
     ctx.fillStyle = INK; ctx.fillText("RUETAB", P + tW, 118);
     font(700, 30, true); ctx.fillStyle = MUTED; ctx.textAlign = "right";
-    ctx.fillText("AUSTIN 78745", S - P, 112);
+    ctx.fillText("SOUTH AUSTIN", S - P, 112);
     ctx.textAlign = "left";
     ctx.fillStyle = INK; ctx.fillRect(P, 146, S - 2 * P, 8);
 
@@ -1302,14 +1358,13 @@
       : "Buy one, get one on the restaurant's own menu";
     const reasons = [];
     reasons.push(c.saving > 0.005
-      ? `Saves you ${money(c.saving)} (${c.pct}%) on this order.`
-      : "Doesn't save you anything on this order.");
+      ? `Est. ${money(c.saving)} (${c.pct}%) less than the cheapest order here without it.`
+      : "Doesn't save your group anything.");
     if (c.vsNoDeal < -0.005) reasons.push(`But ${c.noDealLabel} with no deal is ${money(-c.vsNoDeal)} cheaper.`);
-    else if (c.noDealSameChannel) reasons.push("Beats every way to order without a deal.");
-    else reasons.push(`${money(c.vsNoDeal)} less than the best no-deal option (${c.noDealLabel}).`);
+    else if (!c.noDealSameChannel) reasons.push(`${money(c.vsNoDeal)} less than the best no-deal option (${c.noDealLabel}).`);
     for (const n of c.nearby) {
       const how = n.status === "cheaper" ? "below" : n.status === "pricier" ? "above" : "about the same as";
-      reasons.push(`${n.name}: ${money(n.perPortion)} a serving with the deal. That's ${how} the usual ${money(n.median)} for dishes like it nearby (we checked ${n.count}).`);
+      reasons.push(`${n.name} is ${money(n.perPortion)} a portion with the deal, ${how} the usual ${money(n.median)} for similar dishes nearby (${n.count} checked).`);
     }
     for (const r of c.raised) {
       reasons.push(`Heads up: ${r.name} went from ${money(r.from)} to ${money(r.to)} on ${r.date}, right before this deal started.`);
@@ -1362,8 +1417,8 @@
   function staleNote(rest) {
     const f = priceSource(rest) ? freshness(rest) : null;
     const warn = !f ? null
-      : f.changed ? "The menu has changed. Prices may be off."
-      : f.stale ? `Last checked ${shortDate(f.checked)}. Prices may be off.` : null;
+      : f.changed ? "The menu has changed since we checked. Prices may be different."
+      : f.stale ? `We last checked these prices ${shortDate(f.checked)}. They may have changed.` : null;
     return warn ? el("p", { class: "meta" }, el("strong", { class: "stale-note" }, warn)) : null;
   }
 
@@ -1374,9 +1429,9 @@
     if (b.freeKids) return null;
     const left = M.leftovers(b.order.portions, out.portions, p.total);
     if (left) return el("p", { class: "meta leftovers" },
-      `Leftovers: about ${portionWord(left.portions)}, roughly ${money(left.worth)} of this order (est.) for another meal.`);
+      `You'll have about ${portionWord(left.portions)} left over, worth est. ${money(left.worth)}.`);
     const more = out.extraPortion && out.extraPortion(r);
-    return more ? el("p", { class: "meta leftovers" }, `Leftovers for tomorrow: one more portion adds about ${money(more.add)} (est.).`) : null;
+    return more ? el("p", { class: "meta leftovers" }, `Want leftovers for tomorrow? One more portion adds about ${money(more.add)} (est.).`) : null;
   }
 
   // A drink or side was asked for, but this menu has none on file: say the total is without it.
@@ -1458,8 +1513,8 @@
     body.replaceChildren();
     const label = data.dishTypes[dishSelect.value].label.toLowerCase();
     $("dish-summary").textContent = out.rows.length
-      ? `${out.rows.length} menu item${out.rows.length === 1 ? "" : "s"} for ${label}. Typical price: ${money(out.median)} ${out.rows[0].perPortion == null ? "each" : "per portion"}. Menu price only, before fees.`
-      : `No one in the sample sells a ${label} on this channel.`;
+      ? `${out.rows.length} ${out.rows.length === 1 ? "match" : "matches"} for ${label}. The middle price is ${money(out.median)} ${out.rows[0].perPortion == null ? "each" : "a portion"}. Food only, before fees and tax.`
+      : `None of our spots list ${label} there. Try another dish or "Prices from".`;
     const BADGE = { cheaper: "Cheaper", same: "About the same", pricier: "Pricier" };
     for (const row of out.rows) {
       body.append(

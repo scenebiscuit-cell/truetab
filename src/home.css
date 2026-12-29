@@ -220,6 +220,16 @@
   .app #view-mine .mine-col + .mine-col { margin-top: var(--space-6); }
 }
 
+/* Phones: the four steps show their names, and Tonight / Show results stay in reach under any step. */
+@media (max-width: 47.99rem) {
+  .app .steps { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
+  .app .steps .step { padding: 0 var(--space-1); }
+  .app .steps .step-num { display: none; }
+  .app .steps .step[aria-selected] .step-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .app .step-actions, .app .go .help { display: none; }
+  .app .go { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 2; margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--paper-raised); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+}
+
 /* Phones: How it works reads as one compact page. */
 @media (max-width: 47.99rem) {
   .app .how .subtabs { flex-wrap: nowrap; gap: var(--space-1); }
@@ -288,3 +298,17 @@
   .spot-list, .detail, .feed .search, #view-dish .table-wrap { overflow: visible !important; max-height: none !important; }
   .app .top { position: static; }
 }
+
+/* ---------- Small shared fixes ---------- */
+.app .extras { border: 0; padding: 0; margin: 0; }
+.app .extras legend { padding: 0; margin-bottom: var(--space-1); }
+.app .extras .check-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: 0; }
+.app .extras .check-row label { margin: 0; padding: 0 6px; gap: 6px; font-size: 0.8125rem; min-height: var(--target-min); white-space: nowrap; }
+.dish-head { display: flex; align-items: center; gap: var(--space-3); }
+.about-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.app .mine-col > * + .mine-second { margin-top: var(--space-7); }
+.app .channels th:last-child { font-family: var(--font-sans); white-space: nowrap; }
+.app .channels td:last-child { white-space: nowrap; }
+.app .field .label-row { margin-bottom: var(--space-1); }
+.app .field .label-row label { margin: 0; }
+#view-mine #member-form { grid-template-columns: 1fr 1fr; }
