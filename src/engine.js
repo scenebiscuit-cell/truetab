@@ -7,7 +7,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.TrueTab = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  const cents = (n) => Math.round(n * 100) / 100;
+  const cents = (n) => Math.round(n * 100 + 1e-7) / 100; // the nudge keeps exact half cents (8.125) from rounding down
   const RES = 12; // portion resolution: 1/12 of an adult portion
 
   // The channel settings for one restaurant, with that restaurant's overrides applied.
@@ -118,6 +118,7 @@
   function cheapestOrder(restaurant, channel, portionsNeeded, dishTypes) {
     const need = Math.ceil(portionsNeeded * RES - 1e-9);
     if (need <= 0) return null;
+    const perItem = channel.perItemCost || 0; // a to-go fee can make fewer, bigger items the cheaper order
     const options = [];
     for (const item of restaurant.items) {
       const price = itemPrice(item, channel);
@@ -137,7 +138,7 @@
       for (let i = 0; i < options.length; i++) {
         const o = options[i];
         if (o.q > s || best[s - o.q] === Infinity) continue;
-        const c = best[s - o.q] + o.price;
+        const c = best[s - o.q] + o.price + perItem;
         if (c < best[s] - 1e-9) {
           best[s] = c;
           pick[s] = i;
@@ -171,7 +172,7 @@
         baseItemId: options[i].item.baseItemId || options[i].item.id
       }))
       .sort((a, b) => b.lineTotal - a.lineTotal);
-    return { lines, subtotal: cents(best[bestS]), portions: Math.round((bestS / RES) * 100) / 100 };
+    return { lines, subtotal: cents(lines.reduce((n, l) => n + l.lineTotal, 0)), portions: Math.round((bestS / RES) * 100) / 100 };
   }
 
   // For a restaurant's own two-for-one item (pairOf: the single item), the price of buying two singly.
@@ -510,7 +511,8 @@
    * A) everyone eats from the regular menu; B) each kid gets the cheapest kids' meal
    * and the adults eat from the regular menu. Kids-only items never feed adults.
    */
-  function bestOrder(restaurant, items, channel, adults, kids, appetite, dishTypes) {
+  // drinksWanted: everyone gets a soft drink too, so a kids' meal that includes one is worth that much more.
+  function bestOrder(restaurant, items, channel, adults, kids, appetite, dishTypes, drinksWanted) {
     const adultItems = items.filter((i) => !i.kidsOnly);
     const kidItems = items.filter((i) => i.kidsOnly && itemPrice(i, channel) !== null);
     const forAdults = Object.assign({}, restaurant, { items: adultItems });
@@ -536,7 +538,11 @@
         };
       }
     }
-    if (a && b) return b.subtotal < a.subtotal - 1e-9 ? b : a;
+    const drinkPrices = drinksWanted ? items.filter((i) => i.dishType === "drink").map((i) => itemPrice(i, channel)).filter((p) => p !== null) : [];
+    const drink = drinkPrices.length ? Math.min(...drinkPrices) : 0;
+    const cost = (o) => o.subtotal + o.lines.reduce((n, l) => n +
+      l.qty * ((channel.perItemCost || 0) - ((items.find((i) => i.id === l.itemId) || {}).includesDrink ? drink : 0)), 0);
+    if (a && b) return cost(b) < cost(a) - 1e-9 ? b : a;
     return a || b;
   }
 
@@ -812,9 +818,11 @@
         const inMode = modeAllows(query.mode, base.kind);
         const pc = pricedChannel(r, base, today, markupPct);
         if (!pc) continue;
-        const { ch, basis, markup: chMarkup } = pc;
+        const { basis, markup: chMarkup } = pc;
+        // The to-go fee isn't taxed here, so in menu-price terms it weighs a little less than its face value.
+        const ch = Object.assign({}, pc.ch, { perItemCost: restaurantExtras(r, pc.ch, 1).toGoFee / (1 + (data.taxRate || 0)) });
         const chItems = itemsForChannel(allowedItems, ch, chMarkup);
-        const baseMeal = bestOrder(r, chItems, ch, adults, kids, appetite, data.dishTypes);
+        const baseMeal = bestOrder(r, chItems, ch, adults, kids, appetite, data.dishTypes, extras.drinks > 0);
         if (!baseMeal) continue;
         const baseOrder = withExtras(baseMeal, chItems, ch, extras, data.dishTypes);
         const tip = ch.kind === "pickup" ? 0 : query.tipPct;
@@ -831,7 +839,7 @@
           const kidsDeal = deals.find((d) => d.type === "kids-free");
           freeKids = kidsDeal && adults > 0 ? Math.min(kids, adults * (kidsDeal.perAdult || 1)) : 0;
           const dealItems = itemsWithDeals(chItems, deals, ch.priceKey);
-          const dealMeal = bestOrder(r, dealItems, ch, adults, kids - freeKids, appetite, data.dishTypes);
+          const dealMeal = bestOrder(r, dealItems, ch, adults, kids - freeKids, appetite, data.dishTypes, extras.drinks > 0);
           if (dealMeal) {
             const dealOrder = withExtras(dealMeal, dealItems, ch, extras, data.dishTypes);
             const dealPrice = allInPrice(dealOrder.subtotal, ch, data.taxRate, tip, extrasFor(dealOrder));
