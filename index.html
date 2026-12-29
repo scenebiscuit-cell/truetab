@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-27a">
-  <link rel="stylesheet" href="src/home.css?v=2026-12-27a">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-29a">
+  <link rel="stylesheet" href="src/home.css?v=2026-12-29a">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -23,12 +23,18 @@
       var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       document.documentElement.setAttribute("data-theme", saved || (dark ? "dark" : "light"));
       // Headline types itself in (app.js); hidden until then so it never flashes. Skipped for reduced motion.
+      // First visit: the intro screen. Afterwards, in the installed app, and from a link to a result: straight to the search.
+      var seen = null;
+      try { seen = localStorage.getItem("truetab-intro-seen"); } catch (e) {}
+      var installed = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+      var linked = /[?&]day=/.test(location.search) || /^#r-/.test(location.hash);
+      if (!seen && !installed && !linked) document.documentElement.classList.add("intro");
       if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("type-in");
     })();
   </script>
 </head>
 <body class="app" data-view="feed">
-  <a class="skip" href="#feed-form">Skip to search</a>
+  <a class="skip" id="skip-link" href="#feed-form">Skip to search</a>
 
   <header class="top">
     <div class="wrap top-row">
@@ -51,6 +57,23 @@
 
   <main id="main">
 
+    <!-- First visit only (html.intro, set in the head script): what TrueTab is, then into the app. -->
+    <section class="wrap intro-screen" id="intro-screen" aria-labelledby="intro-title">
+      <img class="hero-mascot" src="img/icon.svg" alt="" width="132" height="132">
+      <h2 class="intro-title" id="intro-title">What does your budget <span class="mark">actually</span> get you?</h2>
+      <p class="lead">The cheapest way to feed your group in Austin 78745, fees and tax included.</p>
+      <ul class="intro-points">
+        <li><strong>The whole price</strong> Pickup, dine-in and delivery side by side, with every fee added up.</li>
+        <li><strong>Enough food</strong> Orders sized for your group, kids included, so you don't pay for too much or too little.</li>
+        <li><strong>Honest deals</strong> Every special gets checked: real deal, small saving, or not worth it.</li>
+      </ul>
+      <div class="intro-actions">
+        <button type="button" class="btn btn-primary btn-big" id="enter-btn">Find food</button>
+        <button type="button" class="btn btn-ghost btn-big" id="intro-tonight">Tonight</button>
+      </div>
+      <p class="help">Tonight is one tap: what's open right now for your usual group, deals first.</p>
+      <p class="fine">Menu prices are from each restaurant. App prices are estimated.</p>
+    </section>
 
     <!-- Feed my group -->
     <section class="wrap view feed" id="view-feed" role="tabpanel" aria-labelledby="tab-feed">
@@ -85,7 +108,7 @@
               <label for="adults">Adults</label>
               <div class="stepper">
                 <button type="button" class="step-btn" data-for="adults" data-by="-1" aria-label="One fewer adult">−</button>
-                <input id="adults" name="adults" type="number" inputmode="numeric" min="0" max="20" step="1" value="2">
+                <input id="adults" name="adults" type="number" inputmode="numeric" min="0" max="60" step="1" value="2">
                 <button type="button" class="step-btn" data-for="adults" data-by="1" aria-label="One more adult">+</button>
               </div>
             </div>
@@ -93,10 +116,17 @@
               <label for="kids">Kids</label>
               <div class="stepper">
                 <button type="button" class="step-btn" data-for="kids" data-by="-1" aria-label="One fewer kid">−</button>
-                <input id="kids" name="kids" type="number" inputmode="numeric" min="0" max="20" step="1" value="2">
+                <input id="kids" name="kids" type="number" inputmode="numeric" min="0" max="60" step="1" value="2">
                 <button type="button" class="step-btn" data-for="kids" data-by="1" aria-label="One more kid">+</button>
               </div>
             </div>
+            <fieldset class="field wide checks extras">
+              <legend>Add to the meal</legend>
+              <div class="check-row">
+                <label><input type="checkbox" id="add-drinks" name="addDrinks">A soft drink each</label>
+                <label><input type="checkbox" id="add-side" name="addSide">A side to share</label>
+              </div>
+            </fieldset>
           </div>
           <div class="step-actions">
             <button type="button" class="btn btn-ghost" data-step="1">Next: When</button>
@@ -294,12 +324,37 @@
         <button type="button" class="btn btn-ghost" id="savings-clear">Clear my history</button>
       </div>
       <p class="help" id="savings-msg" aria-live="polite"></p>
+
+      <h2 class="mine-second">Is a delivery membership worth it?</h2>
+      <p class="mine-lead">DashPass and Uber One drop the delivery fee for a monthly price. See if you order enough to come out ahead.</p>
+      <form class="controls" id="member-form" novalidate>
+        <div class="field">
+          <label for="member-plan">Membership</label>
+          <select id="member-plan" name="memberPlan"></select>
+        </div>
+        <div class="field">
+          <label for="member-price">Price a month</label>
+          <div class="money"><span aria-hidden="true">$</span><input id="member-price" name="memberPrice" type="number" inputmode="decimal" min="0" step="0.01"></div>
+        </div>
+        <div class="field">
+          <label for="member-orders">Delivery orders a month</label>
+          <input id="member-orders" name="memberOrders" type="number" inputmode="numeric" min="0" max="60" step="1" value="4">
+        </div>
+        <div class="field">
+          <label for="member-food">Food in a typical order</label>
+          <div class="money"><span aria-hidden="true">$</span><input id="member-food" name="memberFood" type="number" inputmode="decimal" min="1" step="1" value="30"></div>
+          <p class="help">At the restaurant's own prices.</p>
+        </div>
+      </form>
+      <div class="summary" id="member-result" aria-live="polite"></div>
+      <p class="help" id="member-source"></p>
       </div>
     </section>
 
     <!-- How it works -->
     <section class="wrap view how" id="view-how" role="tabpanel" aria-labelledby="tab-how" hidden>
       <h2>How the numbers work</h2>
+      <p><button type="button" class="btn btn-ghost" id="intro-again">See the intro again</button></p>
       <div class="subtabs" role="tablist" aria-label="Topics">
         <button type="button" class="subtab" role="tab" id="ht-prices" aria-controls="hp-prices" aria-selected="true">Prices</button>
         <button type="button" class="subtab" role="tab" id="ht-portions" aria-controls="hp-portions" aria-selected="false">Portions</button>
@@ -318,11 +373,14 @@
         <ul>
           <li><strong>How much food is in a dish?</strong> We go with what the restaurant says. If they don't say, we use what customers report. If nobody's said, we guess based on similar dishes. Every card tells you which one it is.</li>
           <li><strong>Kids</strong> eat a bit over half what an adult does (we use 0.6). If a kids' meal is cheaper, each kid gets one. Adults never get kids' meals.</li>
+          <li><strong>Drinks and sides</strong> aren't in the total unless you tick them in step 1. Then we add the cheapest soft drink for each person and one side to share. If we don't have a spot's price, its card says so.</li>
+          <li><strong>Feeding 10 or more?</strong> If a restaurant posts catering prices, its card shows what that would cost next to the regular order.</li>
         </ul>
       </div>
       <div class="subpanel" id="hp-deals" role="tabpanel" aria-labelledby="ht-deals" tabindex="0" hidden>
         <ul>
           <li><strong>Deals</strong> only count when they actually apply: the right day, the right hours, the right way to order. We price your order with and without the deal and keep whichever is cheaper.</li>
+          <li><strong>Lunch or dinner?</strong> When the same meal for your group is at least $1 cheaper at noon or at 6 pm that day, the card tells you.</li>
           <li><strong>Buy one, get one</strong> deals get a BOGO badge. The restaurant ones come from their menus. The DoorDash and Uber Eats ones we add by hand when we spot them, and they drop off when they end.</li>
           <li><strong>Is the deal any good?</strong> Every deal gets one of three grades: <em>Real deal</em> (saves you 10% or more, nothing fishy), <em>Small saving</em>, or <em>Not worth it</em>. To decide, we check it against the same order without the deal, the cheapest way to order with no deal at all, similar dishes nearby, and whether the restaurant raised prices right before.</li>
         </ul>
@@ -352,10 +410,10 @@
   </footer>
   <p class="toast" id="app-msg" role="status"></p>
 
-  <script src="data/austin-78745.js?v=2026-12-27a"></script>
-  <script src="data/gas.js?v=2026-12-27a"></script>
-  <script src="data/menu-watch.js?v=2026-12-27a"></script>
-  <script src="src/engine.js?v=2026-12-27a"></script>
-  <script src="src/app.js?v=2026-12-27a"></script>
+  <script src="data/austin-78745.js?v=2026-12-29a"></script>
+  <script src="data/gas.js?v=2026-12-29a"></script>
+  <script src="data/menu-watch.js?v=2026-12-29a"></script>
+  <script src="src/engine.js?v=2026-12-29a"></script>
+  <script src="src/app.js?v=2026-12-29a"></script>
 </body>
 </html>

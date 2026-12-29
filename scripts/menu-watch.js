@@ -38,6 +38,7 @@ function compare(restaurant, prices) {
   if (prices.length < MIN_PRICES) return { status: "unreadable", seen: prices.length, missing: [] };
   const seen = new Set(prices);
   const missing = restaurant.items
+    .filter((i) => !i.catering) // catering menus are separate documents, not on this page
     .filter((i) => i.prices && typeof i.prices.direct === "number" && !seen.has(i.prices.direct.toFixed(2)))
     .map((i) => ({ itemId: i.id, name: i.name, price: i.prices.direct }));
   return { status: missing.length ? "changed" : "match", seen: prices.length, missing };

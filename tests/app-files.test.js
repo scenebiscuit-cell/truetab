@@ -26,3 +26,23 @@ test("every page script parses (a typo in app.js would otherwise only show up in
     execFileSync(process.execPath, ["--check", path.join(root, f)]);
   }
 });
+
+// The intro shows once: the script in index.html's head decides before the page paints.
+test("the intro screen shows on a first visit only, never in the installed app or from a link to a result", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const head = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const run = ({ seen = null, installed = false, search = "", hash = "", blocked = false }) => {
+    const classes = new Set();
+    const document = { documentElement: { classList: { add: (c) => classes.add(c) }, setAttribute() {} } };
+    const window = { matchMedia: (q) => ({ matches: installed && q.includes("standalone") }) };
+    const localStorage = { getItem: (k) => { if (blocked) throw new Error("blocked"); return k === "truetab-intro-seen" ? seen : null; } };
+    new Function("document", "window", "localStorage", "location", "navigator", head)(document, window, localStorage, { search, hash }, {});
+    return classes.has("intro");
+  };
+  assert.equal(run({}), true);
+  assert.equal(run({ seen: "1" }), false);
+  assert.equal(run({ installed: true }), false);
+  assert.equal(run({ search: "?day=3&time=11:00" }), false);
+  assert.equal(run({ hash: "#r-somos" }), false);
+  assert.equal(run({ blocked: true }), true); // storage turned off: the page still works
+});
