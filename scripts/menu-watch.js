@@ -21,7 +21,8 @@ const NEVER = /(toasttab|doordash|ubereats|uber\.com|grubhub|yelp|instagram|face
 const MIN_PRICES = 5; // fewer than this on a page and it can't be compared
 
 // Every price-looking number in a page's text ("$9.49", "9.49", "12"), as cents-exact strings like "9.49".
-function pagePrices(html) {
+// wholeDollars: this menu prints prices like "14" with no $ sign, so plain whole numbers count too.
+function pagePrices(html, wholeDollars) {
   const text = String(html)
     .replace(/<script[\s\S]*?<\/script>/gi, (s) => (/application\/(ld\+)?json/i.test(s.slice(0, 200)) ? s : " "))
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -30,6 +31,7 @@ function pagePrices(html) {
   const found = new Set();
   for (const m of text.matchAll(/(?<![\d.])(\d{1,3})\.(\d{2})(?![\d])/g)) found.add(`${Number(m[1])}.${m[2]}`);
   for (const m of text.matchAll(/\$\s?(\d{1,3})(?![\d.])/g)) found.add(`${Number(m[1])}.00`);
+  if (wholeDollars) for (const m of text.matchAll(/(?<![\d.,/&#-])(\d{1,3})(?![\d.,/-])/g)) found.add(`${Number(m[1])}.00`);
   return [...found].sort((a, b) => Number(a) - Number(b));
 }
 
@@ -58,7 +60,7 @@ async function run(data, previous, today) {
     try {
       const res = await fetch(url, { headers: { "User-Agent": "TrueTab weekly menu check (one request a week)" }, redirect: "follow" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      result = Object.assign(compare(r, pagePrices(await res.text())), { checked: today });
+      result = Object.assign(compare(r, pagePrices(await res.text(), r.wholeDollars)), { checked: today });
     } catch (e) {
       const last = previous && previous.restaurants && previous.restaurants[r.id];
       result = Object.assign({}, last || { seen: 0, missing: [] }, { status: "error", error: String(e.message || e).slice(0, 80), tried: today });
