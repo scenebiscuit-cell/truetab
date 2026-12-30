@@ -31,7 +31,7 @@ Once installed it opens full screen with its own icon (a long receipt with a tea
 1. Tap **Tonight**. Does it show what's open right now, deals first?
 2. Under **Feed my group**, set their own group (budget, adults, kids), step through, and tap **Show results**. Does the top pick make sense?
 3. Change the day and time to a lunch and a late night. Do closed spots disappear?
-4. Tap a cuisine chip above the results, then **Show map** and **Use my location**.
+4. Tap a cuisine chip above the results, then **Map** and **Use my location**.
 5. On a result, open its tabs: **Order**, **Price**, **Options** (ways to order) and **Deal** (deal check). Try the buttons under the price: **I got this**, **Save**, **Share** and **Split**.
 6. Open **My orders**. Do saved and logged orders show up?
 7. Try **Compare a dish** and read **How it works**.

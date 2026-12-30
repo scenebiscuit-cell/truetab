@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-29f">
-  <link rel="stylesheet" href="src/home.css?v=2026-12-29f">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-30a">
+  <link rel="stylesheet" href="src/home.css?v=2026-12-30a">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -253,10 +253,22 @@
       <section class="results-area" id="results-area" aria-labelledby="results-heading" hidden>
         <h2 class="sr-only" id="results-heading" tabindex="-1">Results</h2>
         <div class="results-bar">
-          <div class="filter" role="group" aria-label="Filter by cuisine">
+          <div class="find">
+            <label class="sr-only" for="find">Find a spot or dish</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5"/></svg>
+            <input id="find" type="search" placeholder="Spot or dish" autocomplete="off" enterkeyhint="search">
+          </div>
+          <div class="order field">
+            <label class="sr-only" for="order">Sort the list</label>
+            <select id="order">
+              <option value="price">Cheapest</option>
+              <option value="near">Nearest</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-ghost btn-mini" id="map-toggle" aria-expanded="false" aria-controls="map-box">Map</button>
+          <div class="filter" role="group" aria-label="Filter the list">
             <div class="filter-chips" id="cuisine-filter"></div>
           </div>
-          <button type="button" class="btn btn-ghost btn-mini" id="map-toggle" aria-expanded="false" aria-controls="map-box">Show map</button>
           <p class="summary" id="feed-summary" aria-live="polite"></p>
         </div>
         <div class="spots">
@@ -265,11 +277,16 @@
         </div>
         <div class="map-box" id="map-box" hidden>
           <div class="map-head"><button type="button" class="btn btn-ghost btn-mini" id="locate">Use my location</button><p class="help" id="map-msg" aria-live="polite"></p></div>
-          <div class="map" id="map" role="group" aria-label="Map of these results"></div>
+          <div class="map" id="map" role="group" aria-label="Map of these results. Drag to move it."></div>
           <p class="fine map-credit">Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Your location stays on this page; it's never saved or sent.</p>
         </div>
         <div class="detail" id="detail">
-          <button type="button" class="btn-back" id="back-to-list"><span aria-hidden="true">←</span> All results</button>
+          <div class="detail-nav">
+            <button type="button" class="btn-back" id="back-to-list"><span aria-hidden="true">←</span> All results</button>
+            <span class="detail-count" id="detail-count"></span>
+            <button type="button" class="btn-hop" id="spot-prev" aria-label="Previous spot"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="btn-hop" id="spot-next" aria-label="Next spot"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
           <div id="results" class="results"></div>
         </div>
       </section>
@@ -300,13 +317,19 @@
 
     <!-- My orders: kept on this device only -->
     <section class="wrap view mine" id="view-mine" role="tabpanel" aria-labelledby="tab-mine" hidden>
-      <div class="mine-col">
-      <h2>My usual orders</h2>
+      <div class="subtabs" role="tablist" aria-label="My orders">
+        <button type="button" class="subtab" role="tab" id="mt-usual" aria-controls="mp-usual" aria-selected="true">Saved orders</button>
+        <button type="button" class="subtab" role="tab" id="mt-savings" aria-controls="mp-savings" aria-selected="false">My savings</button>
+        <button type="button" class="subtab" role="tab" id="mt-member" aria-controls="mp-member" aria-selected="false">Memberships</button>
+      </div>
+      <div class="subpanel" id="mp-usual" role="tabpanel" aria-labelledby="mt-usual" tabindex="0">
+      <h2 class="sr-only">My usual orders</h2>
       <p class="mine-lead">Tap <strong>Save</strong> on a spot to keep the order here and see when its price changes.</p>
       <div id="usual-list" class="usual-list"></div>
       <p class="help" id="usual-msg" aria-live="polite"></p>
-
-      <h2 class="mine-second">Is a delivery membership worth it?</h2>
+      </div>
+      <div class="subpanel" id="mp-member" role="tabpanel" aria-labelledby="mt-member" tabindex="0" hidden>
+      <h2>Is a delivery membership worth it?</h2>
       <p class="mine-lead">DashPass and Uber One charge monthly and drop the delivery fee. See if you order enough to come out ahead.</p>
       <form class="controls" id="member-form" novalidate>
         <div class="field">
@@ -331,8 +354,8 @@
       <p class="help" id="member-source"></p>
 
       </div>
-      <div class="mine-col">
-      <h2 class="mine-second">My savings</h2>
+      <div class="subpanel" id="mp-savings" role="tabpanel" aria-labelledby="mt-savings" tabindex="0" hidden>
+      <h2 class="sr-only">My savings</h2>
       <p class="mine-lead">Tap <strong>I got this</strong> on a spot when you order, and we'll add up what you saved over the apps. Kept on this device only.</p>
       <div class="summary" id="savings-summary"></div>
       <div class="table-wrap" id="savings-wrap" role="region" aria-label="My savings list" tabindex="0" hidden>
@@ -413,10 +436,10 @@
   </footer>
   <p class="toast" id="app-msg" role="status"></p>
 
-  <script src="data/austin-78745.js?v=2026-12-29f"></script>
-  <script src="data/gas.js?v=2026-12-29f"></script>
-  <script src="data/menu-watch.js?v=2026-12-29f"></script>
-  <script src="src/engine.js?v=2026-12-29f"></script>
-  <script src="src/app.js?v=2026-12-29f"></script>
+  <script src="data/austin-78745.js?v=2026-12-30a"></script>
+  <script src="data/gas.js?v=2026-12-30a"></script>
+  <script src="data/menu-watch.js?v=2026-12-30a"></script>
+  <script src="src/engine.js?v=2026-12-30a"></script>
+  <script src="src/app.js?v=2026-12-30a"></script>
 </body>
 </html>

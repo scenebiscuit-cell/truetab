@@ -312,3 +312,138 @@
 .app .field .label-row { margin-bottom: var(--space-1); }
 .app .field .label-row label { margin: 0; }
 #view-mine #member-form { grid-template-columns: 1fr 1fr; }
+
+/* ---------- 2026-12-30: 44 spots. Find, sort, hop between spots; intro and My orders fit ---------- */
+.app, .app main, .app .view, .detail, .spot-list { position: relative; } /* hidden screen-reader text stays inside its box, so it can't stretch the page */
+
+/* First-visit intro: fits most screens, and scrolls on the ones it doesn't. */
+.intro .app .intro-screen { flex: 1; min-height: 0; overflow-y: auto; width: 100%; padding-top: var(--space-5); padding-bottom: var(--space-5); }
+.intro .app { padding-bottom: 0; }
+.intro-screen .hero-mascot { margin-bottom: var(--space-4); }
+@media (max-width: 47.99rem) {
+  .intro-screen .intro-title { max-width: none; font-size: clamp(1.75rem, 8.6vw, 2.5rem); }
+  .intro-screen .lead { margin-top: var(--space-3); line-height: 1.4; }
+  .intro-points { margin-top: var(--space-4); gap: var(--space-3); }
+  .intro-points li { padding-top: var(--space-2); font-size: var(--text-sm); line-height: 1.45; }
+  .intro-actions { margin-top: var(--space-4); display: grid; grid-template-columns: 1.6fr 1fr; }
+  .intro-actions .btn { padding: 0 var(--space-3); }
+  .intro-screen .help { margin-top: var(--space-2); font-size: var(--text-sm); line-height: 1.4; }
+  .intro-screen .fine { margin-top: var(--space-2); }
+}
+@media (max-width: 47.99rem) and (min-height: 800px) {
+  .intro .app .intro-screen { padding-top: var(--space-7); }
+  .intro-points { margin-top: var(--space-6); gap: var(--space-4); }
+  .intro-points li { font-size: var(--text-md); }
+  .intro-actions { margin-top: var(--space-6); }
+}
+@media (min-width: 48rem) and (max-height: 820px) {
+  .intro-screen .hero-mascot { width: 88px; height: 88px; }
+  .intro-title { font-size: clamp(2.125rem, 7.5vh, 4rem); max-width: none; }
+  .intro-points, .intro-actions { margin-top: var(--space-5); }
+  .intro-screen .fine { margin-top: var(--space-2); }
+}
+
+/* Find, sort, map: one row above the chips. */
+.results-bar { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-2); }
+.results-bar .filter, .results-bar .summary { grid-column: 1 / -1; }
+.find { position: relative; min-width: 0; }
+.find svg { position: absolute; left: 12px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); fill: none; stroke: var(--ink-muted); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+.find input, .order select { width: 100%; min-height: var(--target-min); border: 2px solid var(--line-strong); border-radius: 999px; background-color: var(--paper-raised); color: var(--ink); font: 500 var(--text-md)/1.2 var(--font-sans); }
+.find input { padding: 0 var(--space-3) 0 40px; appearance: none; -webkit-appearance: none; }
+.find input::placeholder { color: var(--ink-muted); opacity: 1; }
+.find input:focus-visible, .order select:focus-visible { border-color: var(--accent); }
+.app .order select { padding: 0 2rem 0 var(--space-4); background-position: right 12px center; border-radius: 999px; }
+.spot-hit { color: var(--accent); font-weight: 600; }
+.spot-list .spot { scroll-margin: var(--space-2); }
+
+/* Inside a spot: back to the list on phones, and previous / next everywhere. */
+.detail-nav { display: flex; align-items: center; gap: var(--space-2); }
+.detail-nav .btn-back { margin-right: auto; }
+.detail-count { font-size: var(--text-sm); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.btn-hop { display: grid; place-items: center; width: var(--target-min); height: var(--target-min); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--accent); cursor: pointer; }
+.btn-hop svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.btn-hop:disabled { color: var(--line-strong); opacity: 0.6; cursor: default; }
+@media (hover: hover) { .btn-hop:not(:disabled):hover { background: var(--accent-soft); } }
+.no-spots .detail-nav { display: none; }
+@media (min-width: 48rem) { .detail-nav { display: none; } } /* the list is right beside it */
+.dir-link { position: relative; font-weight: 600; white-space: nowrap; }
+.dir-link::after { content: ""; position: absolute; inset: -12px -6px; } /* 44px to tap */
+
+/* Names wrap to a second line instead of being cut off. */
+.spot-main .spot-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.spot-list li { max-height: 116px; }
+
+/* My orders: three short tabs instead of one long page. */
+.app .mine .subpanel { padding: var(--space-4) 0 0; }
+.app #view-mine:not([hidden]) { display: block; }
+.app .mine .subpanel > h2:not(.sr-only) { margin-bottom: var(--space-2); }
+.app .mine .mine-lead { margin-top: 0; }
+#view-mine #member-form { max-width: 40rem; }
+@media (min-width: 64rem) { #view-mine #member-form { grid-template-columns: repeat(4, 1fr); max-width: none; align-items: start; } }
+
+@media (max-width: 47.99rem) {
+  .app .settings-line { white-space: nowrap; text-overflow: ellipsis; }
+  .app:not([data-stage="search"]) .search { padding-top: 0; padding-bottom: 0; }
+  .app .change-search { border: 0; background: none; box-shadow: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; padding: 0 var(--space-3); }
+  .app[data-stage="list"] .results-area:not([hidden]) { gap: var(--space-2); }
+  .app .btn-mini { padding: 0 var(--space-3); }
+  .find input { font-size: 1rem; }
+  .app .card .acts { grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+  .app .card .act { grid-auto-flow: row; gap: 3px; padding: 6px 2px; letter-spacing: 0.01em; min-height: 52px; }
+  .app .mine .subtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); }
+  .app .mine .subtab { font-size: var(--text-sm); padding: 0 var(--space-1); }
+}
+/* Very narrow phones: the sort box gives its room to the search box. */
+@media (max-width: 23.99rem) { .app .order select { padding: 0 1.7rem 0 var(--space-3); } .find input { padding-left: 34px; } .find svg { left: 10px; width: 18px; } }
+
+/* Tablets upright: mascot beside the headline, so the whole search fits under it. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .app .hero { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-5); align-items: center; }
+  .app .hero .hero-mascot { width: 104px; height: 104px; margin: 0; grid-row: 1 / span 4; }
+  .app .hero h1 { font-size: 2.75rem; }
+  .app .hero .lead, .app .hero-note { margin-top: var(--space-2); }
+  .app .hero .welcome-pick { width: 100%; }
+  .app .results-area:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+}
+
+/* Big monitors: use the width for the list and the open spot. */
+@media (min-width: 100rem) {
+  .app { --page-max: 98rem; }
+  .app #view-feed:not([hidden]):has(.results-area:not([hidden])) { grid-template-columns: 22rem minmax(0, 1fr); }
+}
+
+/* A phone on its side: the open spot stays in view while the list scrolls. */
+@media (max-height: 480px) {
+  .intro .app .intro-screen { overflow: visible; }
+  .app .settings-line { white-space: normal; max-height: none; }
+}
+@media (max-height: 480px) and (min-width: 48rem) {
+  .app .results-area:not([hidden]) { align-items: start; grid-template-rows: auto auto; margin-top: var(--space-4); }
+  .app .detail { position: sticky; top: var(--space-2); max-height: calc(100vh - 16px) !important; overflow-y: auto !important; }
+}
+
+/* Laptops: find, chips, sort and map share one row. */
+@media (min-width: 64rem) {
+  .results-bar { grid-template-columns: minmax(11rem, 17rem) minmax(0, 1fr) auto auto; column-gap: var(--space-3); }
+  .results-bar .filter { grid-column: 2; grid-row: 1; }
+  .results-bar .find { grid-column: 1; grid-row: 1; }
+  .results-bar .order { grid-column: 3; grid-row: 1; }
+  .results-bar #map-toggle { grid-column: 4; grid-row: 1; }
+}
+
+/* ---------- Map: groups, zoom, drag ---------- */
+.map { touch-action: none; cursor: grab; }
+.map:active { cursor: grabbing; }
+.map-layer { position: absolute; inset: 0; will-change: transform; }
+.map-group { position: absolute; transform: translate(-50%, -50%); width: var(--target-min); height: var(--target-min); padding: 0; border-radius: 50%; border: 3px solid #fff;
+  background: var(--ink); color: var(--paper); font: 800 var(--text-lg)/1 var(--font-display); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); cursor: pointer; }
+.map-pin { min-width: 34px; height: 34px; }
+.map-pin::after { content: ""; position: absolute; inset: -6px; } /* 44px to tap */
+.map-zoom { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+.map-btn { min-width: var(--target-min); height: var(--target-min); padding: 0; border: 2px solid var(--ink); border-radius: var(--radius-md); background: var(--paper-raised); color: var(--ink); font: 700 var(--text-xl)/1 var(--font-sans); cursor: pointer; }
+.map-btn:disabled { opacity: 0.45; cursor: default; }
+.map-btn.map-fit { position: absolute; left: 10px; top: 10px; padding: 0 var(--space-4); font: 700 var(--text-md)/1 var(--font-display); text-transform: uppercase; }
+.map-head { min-height: 0; }
+.map-head:has(#locate[hidden]) { margin-bottom: var(--space-2); }
+@media (max-height: 480px) { .map { touch-action: pan-y; } .app .map { height: 300px; } }
+.map-you { pointer-events: none; } /* taps go to the pin under it */

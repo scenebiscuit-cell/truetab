@@ -38,13 +38,19 @@ The home page (`src/home.css`, loaded only by `index.html`) fits on one screen (
 ### Parts
 
 - Each list row: result number, name, cuisine and cheapest way, what you'd order, "est." total, and one stamp (Top pick, BOGO, the deal check, or a budget tag when it doesn't fit). The open spot's row is tinted `accent-soft` with an ink outline. The first spot opens by itself on wide screens.
-- Each spot's card always shows its name, tags, estimated total, cheapest way, what pickup saves, and four actions (I got this, Save, Share, Split). Everything else is a tab: Order, Price, Options, Deal, Info. A small round ? beside a number opens a short note on how it was figured (one shared box, `.tip-box`); use it for math, not for instructions. Info holds the address, Directions, review links and where the prices came from. A price-may-be-off warning always stays in Order. Opening Split hides the tabs until it's closed.
+- Each spot's card always shows its name, tags, estimated total, cheapest way, what pickup saves, and four actions (I got this, Save, Share, Split). Everything else is a tab: Order, Price, Options, Deal, Info. A small round ? beside a number opens a short note on how it was figured (one shared box, `.tip-box`); use it for math, not for instructions. Info holds the address, review links and where the prices came from. A price-may-be-off warning always stays in Order. Opening Split hides the tabs until it's closed.
 - The hero has two versions. First visit: "What does your budget actually get you?" typed in. After someone has searched once on that device: their usual group ("Lunch for 4, up to $40"), filled into the form, over the best spot for them right now, which opens with one tap. It updates as they change the search.
 - The search has four step pills (Budget, When, Diet, Costs). Phones show only the current pill's name. Budget, adults and kids have − and + buttons (44px). **Tonight** and **Show results** stay in one place under every step; Show results is the only filled button.
 - Sort only appears when there's more than one way to sort.
 - Every tab is at least 44px tall and works with Left/Right/Home/End.
-- Above the list: cuisine chips in one sideways-scrolling row with counts, Show map, and one summary line. "All" is always selected at the start; a cuisine with no results is greyed out.
-- The map takes the open spot's place (on phones, the list's place). Teal numbered pins match the list; a pin opens that spot. Use my location sits above the map.
+- Above the list: a **Spot or dish** search box, a sort (Cheapest, Nearest) and Map, then one sideways-scrolling row of chips with counts, then one summary line. Laptops put all but the summary on one row. **In budget** comes first and hides everything over budget; then All and the cuisines. "All" is always selected at the start; a cuisine with no results is greyed out. A new search clears the box and the chips.
+- A row found by its menu says so in teal ("Has Pad Thai, $13.75") in place of the order preview. With a location shared, rows start with the distance.
+- Long names wrap to two lines; they're never cut off. Up and Down move through the list.
+- On phones an open spot has "2 of 41" and previous / next arrows beside All results.
+- **Top pick** stays with the best spot for the whole search, even when a filter or Nearest moves it down.
+- The map takes the open spot's place (on phones, the list's place). Teal numbered pins match the list; a pin opens that spot. Pins that would overlap become one round `ink` group with a count, and tapping it zooms in. Drag to move, pinch or scroll to zoom, or use the + and − buttons; Show all brings every spot back. Use my location sits above the map until it's used.
+- My orders has three tabs: Saved orders, My savings, Memberships.
+- Directions sits beside the area under each spot's name.
 - **Install** is in the top bar when the browser allows it. Share, Report a problem and Send your special are in How it works, About.
 - Compare a dish shows each portion size and its source under the dish name, so the table fits a phone.
 - Dropdowns use one teal chevron (drawn in CSS) on every browser; checkboxes and radios are 22px in the accent color.
