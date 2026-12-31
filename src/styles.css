@@ -523,7 +523,7 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
 .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
 .act { display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 6px 2px; border-radius: var(--radius-md); border: 1px solid var(--line);
   background: var(--paper-sunken); color: var(--ink); font: 700 var(--text-xs)/1.1 var(--font-sans); cursor: pointer; }
-@media (hover: hover) { .act:not(:disabled):hover { background: var(--line); } }
+@media (hover: hover) { .act:not(:disabled):not([aria-expanded="true"]):hover { background: var(--line); } }
 .act svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .act:disabled { color: var(--success); background: var(--success-soft); border-color: transparent; cursor: default; }
 .act[aria-expanded="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -585,9 +585,8 @@ fieldset.checks { border-color: var(--line); border-radius: var(--radius-lg); }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='%234fd1c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; accent-color: var(--accent); flex: 0 0 auto; }
 
-/* Links under each name: Directions is the one teal link; review sites are quieter, underlined on hover and focus. */
+/* Review links in Info: quiet, underlined on hover and focus. */
 .card-links a { text-decoration: none; }
-.card-links a:first-child { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .card-links a:not(:first-child) { color: var(--ink-muted); font-weight: 600; }
 .card-links a:hover, .card-links a:focus-visible { text-decoration: underline; color: var(--ink); }
 .card-links a:first-child:hover { color: var(--accent-hover); }

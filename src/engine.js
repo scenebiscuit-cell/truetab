@@ -735,35 +735,57 @@
     return { saving, afterGas, gas, vs: alt.channelLabel, miles, minutes: miles === null ? null : roughDriveMinutes(miles) };
   }
 
+  // Web map math: a place's pixel on the whole-world map at a zoom level, and back again.
+  function toWorld(p, z) {
+    const s = 256 * 2 ** z;
+    const sin = Math.sin((p.lat * Math.PI) / 180);
+    return { x: ((p.lng + 180) / 360) * s, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s };
+  }
+  function fromWorld(q, z) {
+    const s = 256 * 2 ** z;
+    return { lng: (q.x / s) * 360 - 180, lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * q.y) / s))) * 180) / Math.PI };
+  }
+
   /*
-   * A static map from OpenStreetMap tiles (no map library): the largest zoom (up to 16) that fits every point
-   * in a width x height box with `pad` pixels to spare, the 256px tiles to draw, and each point's pixel position.
+   * A map from OpenStreetMap tiles (no map library). Without `at`: the largest zoom (up to 16) that fits every
+   * point in a width x height box with `pad` pixels to spare. With `at` ({ zoom, center }): that exact view.
+   * Returns the 256px tiles to draw, each point's pixel position, and the view's zoom and center.
    */
-  function mapView(points, width, height, pad) {
-    const world = (p, z) => {
-      const s = 256 * 2 ** z;
-      const sin = Math.sin((p.lat * Math.PI) / 180);
-      return { x: ((p.lng + 180) / 360) * s, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s };
-    };
+  function mapView(points, width, height, pad, at) {
+    const span = (xy, k) => Math.max(...xy.map((q) => q[k])) - Math.min(...xy.map((q) => q[k]));
+    const mid = (xy, k) => (Math.max(...xy.map((q) => q[k])) + Math.min(...xy.map((q) => q[k]))) / 2;
     const room = { w: Math.max(1, width - 2 * (pad || 0)), h: Math.max(1, height - 2 * (pad || 0)) };
-    let zoom = 16;
-    for (; zoom > 1; zoom--) {
-      const xy = points.map((p) => world(p, zoom));
-      const w = Math.max(...xy.map((q) => q.x)) - Math.min(...xy.map((q) => q.x));
-      const h = Math.max(...xy.map((q) => q.y)) - Math.min(...xy.map((q) => q.y));
-      if (w <= room.w && h <= room.h) break;
+    let zoom = at ? at.zoom : 16;
+    for (; !at && zoom > 1; zoom--) {
+      const xy = points.map((p) => toWorld(p, zoom));
+      if (span(xy, "x") <= room.w && span(xy, "y") <= room.h) break;
     }
-    const xy = points.map((p) => world(p, zoom));
-    const cx = (Math.max(...xy.map((q) => q.x)) + Math.min(...xy.map((q) => q.x))) / 2;
-    const cy = (Math.max(...xy.map((q) => q.y)) + Math.min(...xy.map((q) => q.y))) / 2;
-    const left = cx - width / 2, top = cy - height / 2;
+    const xy = points.map((p) => toWorld(p, zoom));
+    const c = at ? toWorld(at.center, zoom) : { x: mid(xy, "x"), y: mid(xy, "y") };
+    const left = c.x - width / 2, top = c.y - height / 2;
     const tiles = [];
     for (let tx = Math.floor(left / 256); tx * 256 < left + width; tx++) {
       for (let ty = Math.floor(top / 256); ty * 256 < top + height; ty++) {
         tiles.push({ z: zoom, x: tx, y: ty, left: Math.round(tx * 256 - left), top: Math.round(ty * 256 - top) });
       }
     }
-    return { zoom, tiles, points: xy.map((q) => ({ left: Math.round(q.x - left), top: Math.round(q.y - top) })) };
+    return { zoom, center: fromWorld(c, zoom), tiles, points: xy.map((q) => ({ left: Math.round(q.x - left), top: Math.round(q.y - top) })) };
+  }
+
+  // The view after dragging the map by dx, dy pixels.
+  function mapMoved(view, dx, dy) {
+    const c = toWorld(view.center, view.zoom);
+    return { zoom: view.zoom, center: fromWorld({ x: c.x - dx, y: c.y - dy }, view.zoom) };
+  }
+
+  // Pins closer together than `size` pixels become one group, so none hide under another. Returns lists of indexes.
+  function groupPins(points, size) {
+    const groups = [];
+    points.forEach((p, i) => {
+      const near = groups.find((g) => Math.hypot(points[g[0]].left - p.left, points[g[0]].top - p.top) < size);
+      if (near) near.push(i); else groups.push([i]);
+    });
+    return groups;
   }
 
   // Google Maps directions to a restaurant (a plain link: no key, no script). Opens the Google Maps app on phones.
@@ -782,6 +804,44 @@
   function cuisineAllowed(restaurant, cuisines) {
     if (!cuisines) return true; // no filter set: show everything
     return (restaurant.cuisines || []).some((c) => cuisines.includes(c));
+  }
+
+  // "Jalapeño" and "jalapeno" are the same search; punctuation and capitals don't matter.
+  function plainWords(text) {
+    return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+  }
+
+  /**
+   * Narrow search results by what someone types: a spot's name, cuisine or area, or a dish on its menu.
+   * Every typed word has to start a word there ("chick taco" finds "Chicken tacos").
+   * Returns [{ result, dish }]; dish is the cheapest matching menu item, or null when the spot itself matched.
+   */
+  function findSpots(results, text, dishTypes) {
+    const typed = plainWords(text);
+    if (!typed.length) return results.map((result) => ({ result, dish: null }));
+    const matches = (str) => {
+      const words = plainWords(str);
+      return typed.every((t) => words.some((w) => w.startsWith(t)));
+    };
+    const out = [];
+    for (const result of results) {
+      const r = result.restaurant;
+      if (matches([r.name, r.neighborhood, ...(r.cuisines || [])].join(" "))) { out.push({ result, dish: null }); continue; }
+      const dishes = r.items
+        .filter((i) => matches(`${i.name} ${((dishTypes || {})[i.dishType] || {}).label || ""}`))
+        .map((i) => ({ name: i.name, price: (i.prices || {}).direct }))
+        .filter((d) => typeof d.price === "number")
+        .sort((a, b) => a.price - b.price);
+      if (dishes.length) out.push({ result, dish: dishes[0] });
+    }
+    return out;
+  }
+
+  /** Closest first; spots without a location go last, in the order they were. */
+  function nearestFirst(results, from) {
+    const far = (r) => (r.restaurant.location ? distanceMiles(from, r.restaurant.location) : Infinity);
+    return results.map((r, i) => ({ r, i, d: far(r) })).sort((a, b) => (a.d === b.d ? a.i - b.i : a.d - b.d)).map((x) => x.r);
   }
 
   /*
@@ -1259,10 +1319,14 @@
     gasCost,
     pickupCallout,
     mapView,
+    mapMoved,
+    groupPins,
     directionsUrl,
     checkoutBasis,
     mealItems,
     cuisineAllowed,
+    findSpots,
+    nearestFirst,
     search,
     dealCheck,
     perPortionMedians,

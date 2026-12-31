@@ -272,7 +272,7 @@
         ` At ${n} a month it saves about ${money(v.saved)} in delivery fees. You need ${v.breakEven} order${v.breakEven === 1 ? "" : "s"} a month to cover the price.`),
       el("p", {}, `Even with ${plan.label}, each of those orders costs est. ${money(v.overPickup)} more than picking it up, before tip.`));
     $("member-source").replaceChildren(
-      `Based on a typical ${money(v.perOrder)} delivery fee and a ${Math.round(data.defaultMarkupPct * 100)}% app markup. Both are estimates. Members may also pay a lower service fee, but the apps don't say how much, so it isn't counted. Small orders, some restaurants and longer trips may not qualify. Price before tax, checked ${plan.checked} (`,
+      `Based on a typical ${money(v.perOrder)} delivery fee and a ${Math.round(data.defaultMarkupPct * 100)}% app markup. Both are estimates. Members may also pay a lower service fee, but the apps don't say how much, so it isn't counted. Small orders, some restaurants and longer trips may not qualify. Price before tax, checked ${shortDate(plan.checked)} (`,
       el("a", { href: plan.source, target: "_blank", rel: "noopener" }, "source", el("span", { class: "sr-only" }, " (opens in a new tab)")), ").");
   }
   function setPlanPrice() {
@@ -389,7 +389,10 @@
   });
   function showResults() {
     resultsShown = true;
-    selectedId = null; // a new search opens on its first spot
+    selectedId = null; // a new search opens on its first spot, with nothing filtered out
+    findBox.value = "";
+    budgetOnly = false;
+    pickedCuisines.clear();
     setStage("list");
     $("results-area").hidden = false;
     renderFeed();
@@ -404,6 +407,10 @@
     if (!cards.some((c) => c.id === "r-" + id)) return null;
     selectedId = id;
     cards.forEach((c) => { c.hidden = c.id !== "r-" + id; });
+    const at = lastShown.findIndex((r) => r.restaurant.id === id);
+    $("detail-count").textContent = `${at + 1} of ${lastShown.length}`;
+    $("spot-prev").disabled = at <= 0;
+    $("spot-next").disabled = at >= lastShown.length - 1;
     $("spot-list").querySelectorAll(".spot").forEach((b) => {
       if (b.dataset.id === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
@@ -426,7 +433,7 @@
     if (history.state && history.state.spot) history.back(); else backToList();
   });
   window.addEventListener("popstate", () => { if (document.body.dataset.stage === "detail") backToList(); });
-  function spotRow(r, topPick, n, onOpen) {
+  function spotRow(r, topPick, n, onOpen, dish) {
     const b = r.best;
     const verdict = b.check ? VERDICT[b.check.verdict] : null;
     const st = STATUS[r.status];
@@ -434,8 +441,9 @@
       el("span", { class: "spot-n", "aria-hidden": "true" }, String(n + 1)),
       el("span", { class: "spot-main" },
         el("span", { class: "spot-name" }, r.restaurant.name),
-        el("span", { class: "spot-sub" }, `${(r.restaurant.cuisines || []).join(", ")} · ${b.channelLabel}`),
-        el("span", { class: "spot-order" }, b.order.lines.map((l) => `${l.qty} × ${l.name}`).join(", "))),
+        el("span", { class: "spot-sub" }, [milesAway(r), (r.restaurant.cuisines || []).join(", "), b.channelLabel].filter(Boolean).join(" · ")),
+        dish ? el("span", { class: "spot-hit" }, `Has ${dish.name}, ${money(dish.price)}`)
+          : el("span", { class: "spot-order" }, b.order.lines.map((l) => `${l.qty} × ${l.name}`).join(", "))),
       el("span", { class: "spot-side" },
         el("span", { class: "spot-price" }, el("small", {}, "est. "), money(b.price.total)),
         topPick ? el("span", { class: "tag tag-top" }, "Top pick")
@@ -445,6 +453,45 @@
     row.addEventListener("click", onOpen || (() => selectSpot(r.restaurant.id, true)));
     return el("li", {}, row);
   }
+  const milesAway = (r) => (userLoc && r.restaurant.location ? `${M.distanceMiles(userLoc, r.restaurant.location).toFixed(1)} mi` : null);
+  // Up and Down move through the list, like any list; Enter opens the spot.
+  $("spot-list").addEventListener("keydown", (e) => {
+    const rows = [...$("spot-list").querySelectorAll(".spot")];
+    const i = rows.indexOf(document.activeElement);
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: rows.length - 1 }[e.key];
+    if (i < 0 || to === undefined || !rows[to]) return;
+    e.preventDefault();
+    rows[to].focus();
+  });
+  // Previous and Next inside an open spot, so comparing two doesn't mean going back to the list.
+  function hop(by) {
+    const i = lastShown.findIndex((r) => r.restaurant.id === selectedId) + by;
+    if (!lastShown[i]) return;
+    selectSpot(lastShown[i].restaurant.id, true);
+    const row = $("spot-list").querySelector('[aria-current="true"]');
+    if (row) row.scrollIntoView({ block: "nearest" });
+  }
+  $("spot-prev").addEventListener("click", () => hop(-1));
+  $("spot-next").addEventListener("click", () => hop(1));
+
+  /* Find and sort: narrow the list by name or dish, or put the closest first. */
+  let budgetOnly = false; // the "In budget" chip
+  const findBox = $("find");
+  findBox.addEventListener("input", () => { selectedId = null; renderFeed(); $("spot-list").scrollTop = 0; });
+  findBox.addEventListener("keydown", (e) => { if (e.key === "Enter") findBox.blur(); }); // phones: Enter puts the keyboard away
+  $("order").addEventListener("change", () => {
+    selectedId = null; // open whatever is first now
+    $("spot-list").scrollTop = 0;
+    if ($("order").value !== "near" || userLoc) { renderFeed(); return; }
+    say("Finding your location…");
+    askLocation((ok) => {
+      if (ok) say("");
+      if (!ok) {
+        $("order").value = "price";
+        say("Nearest needs your location, and it wasn't shared. Showing cheapest first.");
+      }
+    });
+  });
 
   /* − and + beside the numbers. They fire the same input event as typing. */
   document.querySelectorAll(".step-btn").forEach((b) => b.addEventListener("click", () => {
@@ -578,7 +625,7 @@
   function settingsLine(q) {
     const label = (id) => $(id).selectedOptions[0].textContent.replace(/\s*\(.*\)$/, "");
     const parts = [
-      q.budget > 0 ? `up to ${money(q.budget)}` : "no budget limit",
+      q.budget > 0 ? `Up to ${money(q.budget).replace(/\.00$/, "")}` : "No budget limit",
       groupWords(q) || "nobody yet",
       label("mode"), $("when-day").value === "now" ? "right now" : `${DAYS[q.when.day]} at ${clock(q.when.minutes)}`];
     if (q.meal !== "auto") parts.push(label("meal").toLowerCase());
@@ -596,11 +643,19 @@
   }
 
   // Cuisine chips: "All" plus every cuisine, each with how many results it has right now.
-  function cuisineFilter(results) {
+  function cuisineFilter(results, q) {
     const count = (c) => results.filter((r) => (r.restaurant.cuisines || []).includes(c)).length;
     const chip = (label, pressed, onClick, disabled) => el("button", {
       type: "button", class: "chip", "aria-pressed": String(pressed), disabled: disabled ? true : null
     }, label);
+    const fit = results.filter((r) => r.status === "fits").length;
+    const inBudget = chip(`In budget (${fit})`, budgetOnly, null, !fit && !budgetOnly);
+    inBudget.addEventListener("click", () => {
+      budgetOnly = !budgetOnly;
+      renderFeed();
+      const again = $("cuisine-filter").firstChild;
+      if (again) again.focus({ preventScroll: true });
+    });
     const all = chip(`All (${results.length})`, pickedCuisines.size === 0, null);
     all.addEventListener("click", () => { pickedCuisines.clear(); renderFeed(); });
     const chips = [...allCuisines].sort((a, b) => count(b) - count(a)).map((c) => { // most spots first, empty ones last
@@ -615,7 +670,10 @@
       });
       return b;
     });
-    $("cuisine-filter").replaceChildren(all, ...chips);
+    const row = $("cuisine-filter");
+    const left = row.scrollLeft; // keep your place in the row
+    row.replaceChildren(...(q.budget > 0 && fit < results.length ? [inBudget] : []), all, ...chips);
+    row.scrollLeft = left;
   }
 
   function renderFeed() {
@@ -643,23 +701,29 @@
     }
     // Search every cuisine, then filter: the chips can show a count for each one.
     const all = M.search(data, q);
-    cuisineFilter(all.results);
+    if (!(q.budget > 0)) budgetOnly = false;
+    cuisineFilter(all.results, q);
     const picked = [...pickedCuisines];
-    const out = Object.assign({}, all, { results: picked.length ? all.results.filter((r) => M.cuisineAllowed(r.restaurant, picked)) : all.results });
+    const inCuisine = picked.length ? all.results.filter((r) => M.cuisineAllowed(r.restaurant, picked)) : all.results;
+    const found = M.findSpots(inCuisine.filter((r) => !budgetOnly || r.status === "fits"), findBox.value, data.dishTypes);
+    const dishes = new Map(found.map((f) => [f.result.restaurant.id, f.dish]));
+    const byDistance = $("order").value === "near" && userLoc && !tonight;
+    const out = Object.assign({}, all, { results: found.map((f) => f.result) });
+    if (byDistance) out.results = M.nearestFirst(out.results, userLoc);
     out.extraPortion = M.extraPortionCost(data, q);
     out.lunchDinner = M.lunchVsDinner(data, q);
     const fits = out.results.filter((r) => r.status === "fits").length;
     const summary = $("feed-summary");
-    const range = q.budgetMin > 0 && q.budget > 0 ? `${money(q.budgetMin)}–${money(q.budget)}`
+    const whole = (n) => money(n).replace(/\.00$/, "");
+    const range = q.budgetMin > 0 && q.budget > 0 ? `${whole(q.budgetMin)}–${whole(q.budget)}`
       : q.budget > 0 ? `the ${money(q.budget).replace(/\.00$/, "")} budget` : null;
     const spots = (n) => `${n} spot${n === 1 ? "" : "s"}`;
     summary.replaceChildren(
       ...(range && out.results.length
-        ? [el("strong", {}, `${fits} of ${spots(out.results.length)}`), ` fit${out.results.length === 1 ? "s" : ""} ${range}`]
-        : [el("strong", {}, spots(out.results.length))]),
-      ` for ${groupWords(q)}.`,
+        ? [el("strong", {}, `${fits} of ${spots(out.results.length)}`), ` fit${out.results.length === 1 ? "s" : ""} ${range}.`]
+        : [el("strong", {}, spots(out.results.length)), ` for ${groupWords(q)}.`]),
       out.hiddenBelow ? ` ${out.hiddenBelow} under your minimum.` : "",
-      out.closedNow ? ` ${out.closedNow} more ${out.closedNow === 1 ? "is" : "are"} closed ${$("when-day").value === "now" ? "right now" : "at that time"}.` : "",
+      out.closedNow ? ` ${out.closedNow} more closed ${$("when-day").value === "now" ? "now" : "then"}.` : "",
       out.people >= M.CATERING_FROM ? " For a group this big, call ahead so the kitchen is ready." : "",
       (() => {
         const n = out.results.filter((x) => x.best.bogo).length;
@@ -667,16 +731,29 @@
       })()
     );
     if (!out.results.length) {
-      const why = picked.length ? "None of the cuisines you picked match. Try All cuisines."
+      const typed = findBox.value.trim();
+      const why = typed && inCuisine.length ? `No spot or dish here matches "${typed}".`
+        : budgetOnly && inCuisine.length ? "None of these fit your budget. Turn off In budget, or raise what you'll spend."
+        : picked.length ? "None of the cuisines you picked match. Try All cuisines."
         : q.meal === "breakfast" ? "No breakfast spots match then. Try another time, or set Meal to Anything (step 2)."
         : q.dealsOnly ? "No deals or buy-one-get-one offers match right now. Untick Deals only (step 2) or try another time."
         : out.hiddenBelow && !all.results.length ? "Every spot costs less than your minimum spend. Lower it in step 4."
         : out.closedNow && !all.results.length ? "Every spot is closed then. Try another day or time (step 2)."
         : "Nothing matches. Try a different diet setting or another way to eat.";
-      box.append(el("div", { class: "empty" }, el("p", {}, why)));
+      const filtered = typed || budgetOnly || picked.length;
+      const reset = filtered ? el("button", { type: "button", class: "btn btn-ghost" }, "Show every spot") : null;
+      if (reset) reset.addEventListener("click", () => {
+        findBox.value = "";
+        budgetOnly = false;
+        pickedCuisines.clear();
+        renderFeed();
+        findBox.focus({ preventScroll: true });
+      });
+      box.append(el("div", { class: "empty" }, el("p", {}, why), reset));
       return;
     }
     let shown = out.results;
+    $("order").closest(".order").hidden = !!tonight; // Tonight has its own order: deals first
     if (tonight) {
       shown = M.tonightOrder(out.results, TONIGHT_TOP);
       const n = out.results.length;
@@ -688,9 +765,11 @@
       }
     }
     $("results-area").classList.remove("no-spots");
+    // Top pick belongs to the best spot for the whole search, wherever filters or sorting put it.
+    const bestFit = !tonight && all.results[0].status === "fits" ? all.results[0] : null;
     shown.forEach((r, i) => {
-      const top = i === 0 && r.status === "fits" && !tonight;
-      $("spot-list").append(spotRow(r, top, i));
+      const top = r === bestFit;
+      $("spot-list").append(spotRow(r, top, i, null, dishes.get(r.restaurant.id)));
       box.append(card(r, out, q, top, i));
     });
     lastShown = shown;
@@ -886,7 +965,9 @@
           el("h3", {}, r.restaurant.name),
           el("p", { class: "meta" }, [(r.restaurant.cuisines || []).join(", "), r.restaurant.neighborhood,
             rating && typeof rating.stars === "number" ? `${rating.stars.toFixed(1)} stars (${rating.count.toLocaleString()} ${rating.source} ratings)` : null
-          ].filter(Boolean).join(" · "))),
+          ].filter(Boolean).join(" · "),
+            M.directionsUrl(r.restaurant) ? [" · ", el("a", { class: "dir-link", href: M.directionsUrl(r.restaurant), target: "_blank", rel: "noopener" }, "Directions",
+              el("span", { class: "sr-only" }, ` to ${r.restaurant.name} in Google Maps (opens in a new tab)`))] : null)),
         tags),
       el("div", { class: "price-row" },
         el("div", {},
@@ -973,12 +1054,10 @@
 
   // Under the name: Directions and the three review sites, as one short row of links.
   function headLinks(rest) {
-    const dir = M.directionsUrl(rest);
     const sites = reviewSites(rest);
-    if (!dir && !sites.length) return null;
+    if (!sites.length) return null;
     const newTab = (t) => el("span", { class: "sr-only" }, t);
     return el("p", { class: "card-links" },
-      dir ? el("a", { href: dir, target: "_blank", rel: "noopener" }, "Directions", newTab(` to ${rest.name} in Google Maps (opens in a new tab)`)) : null,
       sites.map(([name, url]) => el("a", { href: url, target: "_blank", rel: "noopener" }, name, newTab(` reviews of ${rest.name} (opens in a new tab)`))));
   }
 
@@ -1114,7 +1193,8 @@
   function showMap(open) {
     mapOpen = open;
     $("map-toggle").setAttribute("aria-expanded", String(open));
-    $("map-toggle").textContent = open ? "Hide map" : "Show map";
+    $("map-toggle").textContent = open ? "List" : "Map";
+    if (wide.matches && open) $("map-toggle").textContent = "Close map";
     $("map-box").hidden = !open;
     $("results-area").classList.toggle("map-open", open);
     drawMap(lastShown);
@@ -1127,35 +1207,125 @@
     e.preventDefault();
     selectSpot(pin.getAttribute("href").slice("#r-".length), true);
   });
-  $("locate").addEventListener("click", () => {
-    if (!navigator.geolocation) { $("map-msg").textContent = "This browser can't share a location. The map and results still work."; return; }
+  $("locate").addEventListener("click", () => askLocation());
+  function askLocation(done) {
+    if (!navigator.geolocation) { $("map-msg").textContent = "This browser can't share a location. The map and results still work."; if (done) done(false); return; }
     $("map-msg").textContent = "Asking for your location…";
     navigator.geolocation.getCurrentPosition((pos) => {
       userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      $("map-msg").textContent = "Using your location for distances (straight line; drive times are rough).";
+      $("map-msg").textContent = "Distances are in a straight line.";
       renderFeed();
+      if (done) done(true);
     }, () => {
       $("map-msg").textContent = "Location not shared. The map and results still work without it.";
+      if (done) done(false);
     }, { timeout: 10000, maximumAge: 300000 });
-  });
+  }
+  const MAP_CLOSEST = 18;
+  let mapAt = null;   // where the visitor moved the map to; null = fit every spot
+  let mapNow = null;  // the view on screen
+  let mapList = "";   // which spots it shows, so a new list fits the map again
   function drawMap(shown) {
     const box = $("map");
     if (!mapOpen) return;
     const pins = shown.map((r, i) => ({ r, n: i + 1, loc: r.restaurant.location })).filter((x) => x.loc);
     const missing = shown.filter((r) => !r.restaurant.location).map((r) => r.restaurant.name);
+    const list = pins.map((p) => p.r.restaurant.id).sort().join();
+    if (list !== mapList) { mapAt = null; mapList = list; }
     // Only fit your location in when it's nearby, so the map doesn't zoom out to another city.
     const near = userLoc && pins.some((p) => M.distanceMiles(userLoc, p.loc) < 30);
     const pts = pins.map((p) => p.loc).concat(near ? [userLoc] : []);
     if (!pts.length) { box.replaceChildren(el("p", { class: "help map-empty" }, "None of these spots are on the map yet.")); return; }
     const w = box.clientWidth || 600, h = box.clientHeight || 360;
-    const v = M.mapView(pts, w, h, 36);
-    box.replaceChildren(
-      ...v.tiles.map((t) => el("img", { src: `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png`, alt: "", width: "256", height: "256", loading: "lazy", style: `left:${t.left}px;top:${t.top}px` })),
-      ...pins.map((p, i) => el("a", { class: "map-pin", href: "#r-" + p.r.restaurant.id, style: `left:${v.points[i].left}px;top:${v.points[i].top}px` },
-        String(p.n), el("span", { class: "sr-only" }, `. ${p.r.restaurant.name}, estimated ${money(p.r.best.price.total)}`))),
-      ...(near ? [el("span", { class: "map-you", style: `left:${v.points[pins.length].left}px;top:${v.points[pins.length].top}px`, role: "img", "aria-label": "You" })] : []));
+    const v = mapNow = M.mapView(pts, w, h, 40, mapAt);
+    const spots = v.points.slice(0, pins.length);
+    const groups = v.zoom >= MAP_CLOSEST ? spots.map((_, i) => [i]) : M.groupPins(spots, 38);
+    const place = (i) => `left:${v.points[i].left}px;top:${v.points[i].top}px`;
+    const layer = el("div", { class: "map-layer" },
+      ...v.tiles.map((t) => el("img", { src: `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png`, alt: "", width: "256", height: "256", draggable: "false", style: `left:${t.left}px;top:${t.top}px` })),
+      ...groups.map((g) => {
+        const p = pins[g[0]];
+        if (g.length === 1) {
+          return el("a", { class: "map-pin", href: "#r-" + p.r.restaurant.id, draggable: "false", style: place(g[0]) },
+            String(p.n), el("span", { class: "sr-only" }, `. ${p.r.restaurant.name}, estimated ${money(p.r.best.price.total)}`));
+        }
+        const b = el("button", { type: "button", class: "map-group", style: place(g[0]) }, String(g.length), el("span", { class: "sr-only" }, " spots here. Zoom in"));
+        b.addEventListener("click", () => {
+          const fit = M.mapView(g.map((i) => pins[i].loc), w, h, 48);
+          mapAt = { zoom: Math.min(MAP_CLOSEST, Math.max(fit.zoom, v.zoom + 1)), center: fit.center };
+          drawMap(lastShown);
+          $("map").querySelector(".map-pin, .map-group").focus({ preventScroll: true });
+        });
+        return b;
+      }),
+      ...(near ? [el("span", { class: "map-you", style: place(pins.length), role: "img", "aria-label": "You" })] : []));
+    const zoomBtn = (label, text, by) => {
+      const b = el("button", { type: "button", class: "map-btn", "aria-label": label, disabled: (by > 0 ? v.zoom >= MAP_CLOSEST : v.zoom <= 9) ? true : null }, text);
+      b.addEventListener("click", () => {
+        zoomMap(by);
+        const again = $("map").querySelector(`[aria-label="${label}"]`);
+        if (again && !again.disabled) again.focus({ preventScroll: true });
+      });
+      return b;
+    };
+    const fitAll = mapAt ? el("button", { type: "button", class: "map-btn map-fit" }, "Show all") : null;
+    if (fitAll) fitAll.addEventListener("click", () => { mapAt = null; drawMap(lastShown); });
+    box.replaceChildren(layer, el("div", { class: "map-zoom" }, zoomBtn("Zoom in", "+", 1), zoomBtn("Zoom out", "−", -1)), ...(fitAll ? [fitAll] : []));
+    $("locate").hidden = !!userLoc;
     if (missing.length) $("map-msg").textContent = `Not on the map yet: ${missing.join(", ")}.`;
   }
+  function zoomMap(by) {
+    if (!mapNow) return;
+    mapAt = { zoom: Math.min(MAP_CLOSEST, Math.max(9, mapNow.zoom + by)), center: mapNow.center };
+    drawMap(lastShown);
+  }
+  /* Drag to move, pinch or scroll to zoom. A drag never counts as a tap on a pin. */
+  (function moveMap() {
+    const box = $("map");
+    const down = new Map();
+    let start = null, pinch = 0, moved = false, wheelAt = 0;
+    const apart = () => { const [a, b] = [...down.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    box.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".map-btn")) return;
+      down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (down.size === 1) { start = { x: e.clientX, y: e.clientY }; moved = false; pinch = 0; }
+      if (down.size === 2) { pinch = apart(); moved = true; }
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!down.has(e.pointerId)) return;
+      down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (down.size !== 1 || pinch || !start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      const layer = box.querySelector(".map-layer");
+      if (layer) layer.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    const end = (e) => {
+      if (!down.has(e.pointerId)) return;
+      if (down.size === 2 && pinch) {
+        const by = Math.round(Math.log2(apart() / pinch) * 1.5);
+        down.clear();
+        if (by) zoomMap(by);
+        return;
+      }
+      down.delete(e.pointerId);
+      if (moved && !pinch && start && mapNow) {
+        if (e.type === "pointerup") mapAt = M.mapMoved(mapNow, e.clientX - start.x, e.clientY - start.y);
+        drawMap(lastShown);
+      }
+      start = null;
+    };
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    box.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    box.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      if (e.timeStamp - wheelAt < 250) return;
+      wheelAt = e.timeStamp;
+      zoomMap(e.deltaY < 0 ? 1 : -1);
+    }, { passive: false });
+  })();
   let resizeTimer = null;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
@@ -1195,7 +1365,7 @@
     if (g.status === "ok") {
       return el("p", { class: "gas" }, `${g.roundTrip} mi round trip, about ${money(g.cost)} in gas (Texas average ${money(g.price)}, week of ${shortDate(g.week)}). Not included in the total.`);
     }
-    return el("p", { class: "gas" }, `${g.roundTrip} mi round trip. ` + (g.status === "outside" ? "Gas prices are Texas only for now." : "Gas price unavailable this week."));
+    return el("p", { class: "gas" }, `${g.roundTrip} mi round trip. ` + (g.status === "outside" ? "Gas prices are Texas only for now." : ""));
   }
   function readDriveMin() {
     const v = parseFloat($("drive-min").value);
