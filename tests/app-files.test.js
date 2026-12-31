@@ -46,3 +46,15 @@ test("the intro screen shows on a first visit only, never in the installed app o
   assert.equal(run({ hash: "#r-somos" }), false);
   assert.equal(run({ blocked: true }), true); // storage turned off: the page still works
 });
+
+test("every page carries the same logo that scripts/icon.js draws", () => {
+  const { LETTERS, TAB, files } = require("../scripts/icon.js");
+  const root = path.join(__dirname, "..");
+  for (const page of ["index", "calendar", "check", "post", "report"]) {
+    const html = fs.readFileSync(path.join(root, `${page}.html`), "utf8");
+    assert.ok(html.includes(`class="logo-ink" d="${LETTERS}"`) && html.includes(`class="logo-tab" d="${TAB}"`), page);
+  }
+  for (const [name, text] of Object.entries(files)) {
+    assert.equal(fs.readFileSync(path.join(root, "img", name), "utf8").replace(/\r\n/g, "\n"), text, `run node scripts/icon.js (${name})`);
+  }
+});

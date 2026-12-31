@@ -25,14 +25,14 @@
 /* ---------- Search ---------- */
 .app .hero { padding: 0; }
 .app .hero h1 { font-size: clamp(2.125rem, 1.2rem + 3.6vw, 4.5rem); max-width: none; }
-.hero-mascot { display: block; border-radius: var(--radius-lg); margin-bottom: var(--space-5); }
+.hero-mascot { display: block; margin-bottom: var(--space-5); }
 /* Welcome back: the headline is the visitor's own group, and the best spot sits under it. */
 .welcome-pick { max-width: 34rem; margin-top: var(--space-3); }
 .welcome-pick:empty, .returning .hero-note { display: none; }
 .welcome-pick .spot { min-height: 80px; border-color: var(--ink); }
 .welcome-pick .spot { grid-template-columns: minmax(0, 1fr) auto; }
 .welcome-pick .spot-n { display: none; }
-.returning .hero-mascot { width: 88px; height: 88px; }
+.returning .hero-mascot { width: 110px; height: auto; }
 .hero-note { margin: var(--space-4) 0 0; }
 .app .search { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
 .app .search > * { flex: none; }
@@ -252,7 +252,7 @@
   .spot-order { display: none; }
   .app .card-panel .lines li { padding-top: var(--space-1); padding-bottom: var(--space-1); }
   .app .card-panel { padding-top: var(--space-2); }
-  .hero-mascot { width: 96px; height: 96px; }
+  .hero-mascot { width: 120px; height: auto; }
   .app .foot { display: none; } /* its credit and links are also in How it works, About */
   .app .card-head .tags { flex-wrap: nowrap; max-width: none; }
 }

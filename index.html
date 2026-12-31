@@ -5,16 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TrueTab: what your budget actually gets you in Austin</title>
   <meta name="description" content="Compare Austin restaurant prices across pickup and delivery apps, all-in, for one person or a whole family.">
-  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TrueTab">
+  <meta property="og:title" content="TrueTab: know the tab before you order">
+  <meta property="og:description" content="The cheapest way to feed your group in South Austin, fees and tax included.">
+  <meta property="og:url" content="https://scenebiscuit.com/truetab/">
+  <meta property="og:image" content="https://scenebiscuit.com/truetab/img/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TrueTab. Know the tab before you order.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/favicon.svg?v=2026-12-31a" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png?v=2026-12-31a">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#f5efe3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#10151d" media="(prefers-color-scheme: dark)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:ital,wght@0,400..800;1,400&display=swap">
-  <link rel="stylesheet" href="src/styles.css?v=2026-12-29f">
-  <link rel="stylesheet" href="src/home.css?v=2026-12-29f">
+  <link rel="stylesheet" href="src/styles.css?v=2026-12-31a">
+  <link rel="stylesheet" href="src/home.css?v=2026-12-31a">
   <script>
     // Pick the theme before the page paints, so it never flashes the wrong one.
     (function () {
@@ -38,7 +48,7 @@
 
   <header class="top">
     <div class="wrap top-row">
-      <span class="brand" role="heading" aria-level="1">TrueTab</span>
+      <span class="brand" role="heading" aria-level="1"><svg class="logo" viewBox="0 0 472 130" role="img" aria-label="TrueTab"><path class="logo-ink" d="M0 11H60M30 0V100M79 100V11H100Q117 11 117 28V36Q117 53 100 53H79M100 53Q117 53 117 70V100M149 0V72Q149 89 166 89H170Q187 89 187 72V0M256 11H219V89H256M219 50H251M355 100V28Q355 11 372 11H376Q393 11 393 28V100M355 64H393M423 11H444Q459 11 459 26V35Q459 50 444 50H423M444 50Q461 50 461 66V72Q461 89 444 89H423M423 0V100"/><path class="logo-tab" d="M267 0H335V22H316V130L308.5 120L301 130L293.5 120L286 130V22H267Z"/></svg></span>
       <div class="tabs" role="tablist" aria-label="Views">
         <button type="button" class="tab" id="tab-feed" aria-selected="true" aria-controls="view-feed" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M17 3c-2 1-3 4-3 7s1 4 3 4v7"/></svg><span>Feed my group</span></button>
         <button type="button" class="tab" id="tab-dish" aria-selected="false" aria-controls="view-dish" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/></svg><span>Compare a dish</span></button>
@@ -59,7 +69,7 @@
 
     <!-- First visit only (html.intro, set in the head script): what TrueTab is, then into the app. -->
     <section class="wrap intro-screen" id="intro-screen" aria-labelledby="intro-title">
-      <img class="hero-mascot" src="img/icon.svg" alt="" width="132" height="132">
+      <img class="hero-mascot" src="img/mascot.svg" alt="" width="165" height="132">
       <h2 class="intro-title" id="intro-title">What does your budget <span class="mark">actually</span> get you?</h2>
       <p class="lead">The cheapest way to feed your group in South Austin, fees and tax included.</p>
       <ul class="intro-points">
@@ -78,7 +88,7 @@
     <!-- Feed my group -->
     <section class="wrap view feed" id="view-feed" role="tabpanel" aria-labelledby="tab-feed">
       <div class="hero">
-        <img class="hero-mascot" src="img/icon.svg" alt="" width="132" height="132">
+        <img class="hero-mascot" src="img/mascot.svg" alt="" width="165" height="132">
         <h1>What does your budget <span class="mark">actually</span> get you?</h1>
         <p class="lead">The cheapest way to feed your group in South Austin, fees and tax included.</p>
         <div class="welcome-pick" id="welcome-pick"></div>
@@ -413,10 +423,10 @@
   </footer>
   <p class="toast" id="app-msg" role="status"></p>
 
-  <script src="data/austin-78745.js?v=2026-12-29f"></script>
-  <script src="data/gas.js?v=2026-12-29f"></script>
-  <script src="data/menu-watch.js?v=2026-12-29f"></script>
-  <script src="src/engine.js?v=2026-12-29f"></script>
-  <script src="src/app.js?v=2026-12-29f"></script>
+  <script src="data/austin-78745.js?v=2026-12-31a"></script>
+  <script src="data/gas.js?v=2026-12-31a"></script>
+  <script src="data/menu-watch.js?v=2026-12-31a"></script>
+  <script src="src/engine.js?v=2026-12-31a"></script>
+  <script src="src/app.js?v=2026-12-31a"></script>
 </body>
 </html>
