@@ -1240,11 +1240,14 @@
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, S, S);
 
-    // Header: TRUETAB wordmark (teal T) and the area, over a heavy ink rule.
-    font(800, 64, true);
-    ctx.fillStyle = TEAL; ctx.fillText("T", P, 118);
-    const tW = ctx.measureText("T").width;
-    ctx.fillStyle = INK; ctx.fillText("RUETAB", P + tW, 118);
+    // Header: the logo (same paths as the top bar's) and the area, over a heavy ink rule.
+    ctx.save();
+    ctx.translate(P, 58); ctx.scale(0.6, 0.6);
+    ctx.strokeStyle = INK; ctx.lineWidth = 22;
+    ctx.stroke(new Path2D(document.querySelector(".logo-ink").getAttribute("d")));
+    ctx.fillStyle = TEAL;
+    ctx.fill(new Path2D(document.querySelector(".logo-tab").getAttribute("d")));
+    ctx.restore();
     font(700, 30, true); ctx.fillStyle = MUTED; ctx.textAlign = "right";
     ctx.fillText("SOUTH AUSTIN", S - P, 112);
     ctx.textAlign = "left";
@@ -1319,6 +1322,12 @@
     for (const f of foot) { ctx.fillText(f, P, fy); fy += 30; }
     font(800, 40, true); ctx.fillStyle = TEAL;
     ctx.fillText(t.site.toUpperCase(), P, S - 40);
+    const line = "KNOW THE TAB BEFORE YOU ORDER";
+    const siteW = ctx.measureText(t.site.toUpperCase()).width;
+    font(800, 32, true);
+    if (siteW + ctx.measureText(line).width + 32 <= S - 2 * P) { // skipped if a wider backup font is in use
+      ctx.fillStyle = INK; ctx.textAlign = "right"; ctx.fillText(line, S - P, S - 40); ctx.textAlign = "left";
+    }
     return new Promise((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error("no image"))), "image/png"));
   }
   async function shareImage(r) {
