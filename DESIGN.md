@@ -4,11 +4,11 @@ TrueTab is **Aaron Draplin meets modern Apple**: Draplin's field-badge graphics 
 
 ## Logo
 
-One idea: **the T is a printed tab.** Nick asked for branding that's more compelling and less typical (2026-12-31).
+Two parts, one job each: **the taco is the food, the torn T is the tab.** Nick asked for branding that's more compelling and less typical, and picked the taco (2026-12-31).
 
 - **Wordmark:** TRUETAB in thick letters drawn for TrueTab (not a font). The second T is teal, longer than the rest and torn at the end like a receipt, which also splits the name into True and Tab. Ink and teal on light, cream and bright teal on dark. 36px tall in the top bar, 32px on phones. Never retype it in a font, recolor single letters, tilt it or put it in a box.
-- **Mascot:** the same T with a face: a teal printer bar with a cream receipt coming out. Dot eyes set wide apart, tiny smile, pink blush, as Nick picked for the first mascot. No arms, no hat jokes, nothing borrowed from a known character. On the intro screen (tablets and up) it hangs from the top bar's heavy line and its paper prints out once; still for reduced motion.
-- **App icon:** the mascot on flat mustard, inside Android's safe circle. Browser tabs use a closer crop.
+- **Mascot:** a street taco with a bite out of its right side: two soft corn tortillas with char marks, chopped meat, white onion and cilantro, thick ink outline, tilted a little. Dot eyes, tiny smile, pink blush, the face Nick picked for the first mascot. No hard shell, lettuce or cheese, no arms, and no receipt edge on it (Nick: the receipt doesn't connect with the taco). Nothing borrowed from a known character. It sits big beside the headline on the intro screen (tablets and up).
+- **App icon:** the mascot on flat teal, inside Android's safe circle. Browser tabs use a closer crop. Check any new version small and blurred: an earlier one looked like a pill bottle from far away.
 - **Line:** "Know the tab before you order." Used on link previews and share images, not in the app itself, where the headline does that job.
 - Files: `node scripts/icon.js` writes `img/logo.svg`, `mascot.svg`, `icon.svg` and `favicon.svg`. The pages carry the wordmark inline so it follows the theme; a test keeps them identical. `icon-180/192/512.png` are screenshots of `icon.svg` at those sizes, and `share.png` (link previews) is a screenshot of `scripts/share-image.html` at 1200 x 630.
 
@@ -20,7 +20,7 @@ One idea: **the T is a printed tab.** Nick asked for branding that's more compel
 - Two typefaces: **Barlow Condensed** 700–800, ALL CAPS, for anything that names or counts (headings, the brand, prices, buttons, tabs, chips, tags, labels); **Figtree** for everything you read (sentences, help, order lines, tables). Numbers use tabular figures so prices line up.
 - Rounded: 8px small, 12px inputs and action buttons, 20px cards and panels, full pills for buttons, tabs, chips and tags.
 - Selected states are solid `ink` pills with `paper` text (page tabs, step pills, card tabs, cuisine chips). In the dark theme, step pills, card tabs and chips are solid `accent` (teal) instead, so they stand apart from the grey ones.
-- Tags are small stamps: condensed caps with a 2px outline in their own color. **Top pick** is burnt orange with an ink outline, tilted 3° like a sticker; it's the only thing on the page that isn't straight.
+- Tags are small stamps: condensed caps with a 2px outline in their own color. **Top pick** is burnt orange with an ink outline, tilted 3° like a sticker; it and the mascot are the only things on the page that aren't straight.
 - Soft shadows only (an offset and a blur, never a hard block shadow): a light lift on cards, the search panel and primary buttons, a deeper one on the top pick. The top bar is frosted glass on wide screens.
 - Dark theme: deep navy paper (#10151d), slate cards, cream ink and lines, a brighter teal, orange and the same mustard.
 - The hero headline is condensed caps; its highlight ("actually") is a mustard `marker` underline in light, teal text in dark. On load it types itself in letter by letter (about 1.5s, with a teal caret), then the underline draws in. Pure CSS timing after app.js splits the letters; skipped for reduced motion; screen readers get the whole line at once.

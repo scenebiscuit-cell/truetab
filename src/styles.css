@@ -744,15 +744,11 @@ html { scrollbar-color: var(--line-strong) var(--paper); }
 .intro-screen .help { margin-top: var(--space-3); }
 .intro-screen .fine { margin-top: var(--space-5); }
 @media (min-width: 64rem) { .intro-points { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); max-width: none; } }
-/* Tablets and up: the mascot hangs from the top bar's heavy line and its paper prints out, once. */
+/* Tablets and up: the mascot sits big beside the headline. */
 @media (min-width: 48rem) {
   .intro .intro-screen { position: relative; }
-  .intro-screen .hero-mascot { position: absolute; top: -4px; right: var(--fluid-gutter); width: clamp(144px, 17vw, 236px); height: auto; margin: 0; }
+  .intro-screen .hero-mascot { position: absolute; top: var(--space-5); right: var(--fluid-gutter); width: clamp(180px, 24vw, 330px); height: auto; margin: 0; }
 }
-@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
-  .intro-screen .hero-mascot { animation: print-tab 900ms steps(14) 200ms backwards; }
-}
-@keyframes print-tab { from { clip-path: inset(0 0 74% 0); } to { clip-path: inset(0); } }
 
 /* ---------- Delivery membership check (My orders) ---------- */
 #member-form { margin-top: var(--space-4); }
