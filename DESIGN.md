@@ -50,6 +50,9 @@ The home page (`src/home.css`, loaded only by `index.html`) fits on one screen (
 - **Top pick** stays with the best spot for the whole search, even when a filter or Nearest moves it down.
 - The map takes the open spot's place (on phones, the list's place). Teal numbered pins match the list; a pin opens that spot. Pins that would overlap become one round `ink` group with a count, and tapping it zooms in. Drag to move, pinch or scroll to zoom, or use the + and − buttons; Show all brings every spot back. Use my location sits above the map until it's used.
 - My orders has three tabs: Saved orders, My savings, Memberships.
+- On phones the main buttons never leave the screen: Find food and Tonight on the first-visit screen, and Tonight and Show results under the search, stay pinned to the bottom when the content above is taller than the screen.
+- On phones a first-time visitor goes from the intro straight to the search; the headline isn't repeated. Returning visitors keep their welcome ("Lunch for 4, up to $40").
+- Tonight has its own order (deals first), so the sort box is hidden while Tonight is showing.
 - Directions sits beside the area under each spot's name.
 - **Install** is in the top bar when the browser allows it. Share, Report a problem and Send your special are in How it works, About.
 - Compare a dish shows each portion size and its source under the dish name, so the table fits a phone.

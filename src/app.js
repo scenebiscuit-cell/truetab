@@ -483,7 +483,9 @@
     selectedId = null; // open whatever is first now
     $("spot-list").scrollTop = 0;
     if ($("order").value !== "near" || userLoc) { renderFeed(); return; }
+    say("Finding your location…");
     askLocation((ok) => {
+      if (ok) say("");
       if (!ok) {
         $("order").value = "price";
         say("Nearest needs your location, and it wasn't shared. Showing cheapest first.");
@@ -712,7 +714,8 @@
     out.lunchDinner = M.lunchVsDinner(data, q);
     const fits = out.results.filter((r) => r.status === "fits").length;
     const summary = $("feed-summary");
-    const range = q.budgetMin > 0 && q.budget > 0 ? `${money(q.budgetMin)}–${money(q.budget)}`
+    const whole = (n) => money(n).replace(/\.00$/, "");
+    const range = q.budgetMin > 0 && q.budget > 0 ? `${whole(q.budgetMin)}–${whole(q.budget)}`
       : q.budget > 0 ? `the ${money(q.budget).replace(/\.00$/, "")} budget` : null;
     const spots = (n) => `${n} spot${n === 1 ? "" : "s"}`;
     summary.replaceChildren(
@@ -750,6 +753,7 @@
       return;
     }
     let shown = out.results;
+    $("order").closest(".order").hidden = !!tonight; // Tonight has its own order: deals first
     if (tonight) {
       shown = M.tonightOrder(out.results, TONIGHT_TOP);
       const n = out.results.length;

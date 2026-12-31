@@ -447,3 +447,43 @@
 .map-head:has(#locate[hidden]) { margin-bottom: var(--space-2); }
 @media (max-height: 480px) { .map { touch-action: pan-y; } .app .map { height: 300px; } }
 .map-you { pointer-events: none; } /* taps go to the pin under it */
+
+/* ---------- 2026-12-31: small-phone pass ---------- */
+/* First visit: Find food and Tonight stay in reach, whatever the screen height. */
+.intro-actions { position: sticky; bottom: calc(-1 * var(--space-5)); z-index: 1; padding: var(--space-3) 0 var(--space-5); margin-bottom: calc(-1 * var(--space-3)); background: var(--paper); }
+@media (max-height: 480px) { .intro-actions { position: static; } }
+
+@media (max-width: 47.99rem) {
+  /* The intro just said the headline; after it, phones go straight to the search. Returning visitors keep their welcome. */
+  .app:not(.returning) .hero { display: none; }
+  /* Memberships: the tab already names it. */
+  .app .mine #mp-member > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Narrow phones (320 to 359px wide): labels and buttons shrink instead of being cut off or wrapping. */
+@media (max-width: 22.49rem) {
+  .app .tabs .tab { font-size: var(--text-xs); letter-spacing: 0.01em; }
+  .go { grid-template-columns: 1fr 1.9fr; gap: var(--space-2); }
+  .go .btn { font-size: var(--text-md); padding: 0 var(--space-2); white-space: nowrap; }
+  .intro-actions .btn { font-size: var(--text-lg); }
+  .app .steps .step { padding-left: var(--space-2); padding-right: var(--space-2); }
+}
+/* Short phones: returning visitors' welcome and the open spot give up a little air. */
+@media (max-width: 47.99rem) and (max-height: 740px) {
+  .returning .hero h1 { font-size: 1.5rem; }
+  .returning .welcome-pick { margin-top: var(--space-2); }
+  .returning .welcome-pick .spot { min-height: 48px; }
+  .app .card h3 { font-size: 1.5rem; }
+  .app .card .act { min-height: var(--target-min); }
+  .detail-nav .btn-back, .btn-hop { min-height: var(--target-min); }
+}
+/* Phones: Tonight and Show results stay in reach when a step is taller than the screen. */
+@media (max-width: 47.99rem) {
+  .app[data-stage="search"] .go { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 1; background: var(--paper-raised); padding-bottom: var(--space-4); margin-bottom: calc(-1 * var(--space-4)); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+}
+@media (max-width: 47.99rem) and (max-height: 740px) {
+  .returning.app[data-stage="search"] .feed:not([hidden]) { gap: var(--space-2); }
+  .returning.app .search { padding-top: var(--space-3); }
+  .returning.app .search, .returning.app .search .step-panel:not([hidden]), .returning.app .search .controls { gap: var(--space-2); }
+}
+@media (max-height: 480px) { .app[data-stage="search"] .go { position: static; } }
+@media (max-width: 47.99rem) { #view-dish .controls { grid-template-columns: 1.35fr 1fr; } }
